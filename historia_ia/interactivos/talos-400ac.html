@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ΤΑΛΩΣ 400 A.C. | El Autómata Divino · Experiencia Inmersiva</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bronze: #cd7f32;
+            --bronze-light: #e6b87a;
+            --bronze-dark: #8b4513;
+            --ichor: #ff4d00;
+            --divine-gold: #ffd700;
+            --deep-blue: #0a0a1a;
+            --panel-bg: rgba(20, 20, 35, 0.85);
+            --neon-cyan: #00f0ff;
+            --neon-orange: #ff6600;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--deep-blue);
+            font-family: 'Inter', sans-serif;
+            color: #eee;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 9999;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 1s ease-out;
+        }
+        .loader-text {
+            font-family: 'Cinzel', serif; font-size: 3rem;
+            color: var(--bronze-light); text-shadow: 0 0 20px var(--bronze);
+            animation: pulse 2s infinite; letter-spacing: 0.5rem;
+        }
+        .loader-bar { width: 300px; height: 4px; background: rgba(205,127,50,0.2); margin-top: 2rem; border-radius: 2px; overflow: hidden; position: relative; }
+        .loader-progress { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, var(--bronze), var(--divine-gold)); width: 0%; animation: load 3s ease-out forwards; box-shadow: 0 0 10px var(--divine-gold); }
+
+        @keyframes load { to { width: 100%; } }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; text-shadow: 0 0 20px var(--bronze); }
+            50% { opacity: 0.7; text-shadow: 0 0 40px var(--divine-gold), 0 0 60px var(--ichor); }
+        }
+
+        #particles-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        .navbar {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(10,10,26,0.6); backdrop-filter: blur(20px);
+            border: 1px solid rgba(212,175,55,0.3); z-index: 1000;
+            padding: 1rem 2rem; display: flex; gap: 2rem; border-radius: 50px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 30px rgba(212,175,55,0.1);
+            transition: all 0.3s ease;
+        }
+        .navbar:hover { background: rgba(20,20,40,0.8); box-shadow: 0 15px 50px rgba(0,0,0,0.6), 0 0 40px rgba(212,175,55,0.2); border-color: rgba(212,175,55,0.5); }
+        .navbar a {
+            color: #f0e6d0; text-decoration: none; font-family: 'Orbitron', sans-serif;
+            font-weight: 600; font-size: 0.85rem; letter-spacing: 2px; padding: 0.5rem 1rem;
+            border-radius: 25px; transition: all 0.3s; position: relative; overflow: hidden; text-transform: uppercase;
+        }
+        .navbar a::before { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background: var(--divine-gold); transition: all 0.3s; transform: translateX(-50%); box-shadow: 0 0 10px var(--divine-gold); }
+        .navbar a:hover::before { width: 80%; }
+        .navbar a:hover { color: var(--divine-gold); text-shadow: 0 0 10px rgba(255,215,0,0.5); transform: translateY(-2px); }
+
+        section { padding: 8rem 2rem 6rem; max-width: 1400px; margin: 0 auto; position: relative; z-index: 10; }
+
+        .section-title {
+            font-family: 'Cinzel', serif; font-size: 4rem; margin-bottom: 1rem; text-align: center;
+            background: linear-gradient(135deg, var(--divine-gold) 0%, var(--bronze) 50%, var(--ichor) 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-shadow: 0 10px 30px rgba(205,127,50,0.3); opacity: 0; transform: translateY(50px); letter-spacing: 0.1em;
+        }
+        .section-sub { text-align: center; max-width: 800px; margin: 0 auto 4rem auto; color: #aaa; font-size: 1.2rem; line-height: 1.8; opacity: 0; transform: translateY(30px); }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 3rem; align-items: start; }
+
+        .card {
+            background: var(--panel-bg); backdrop-filter: blur(20px); border-radius: 30px; padding: 2.5rem;
+            border: 1px solid rgba(212,175,55,0.3);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative; overflow: hidden; opacity: 0; transform: translateY(50px); transition: all 0.4s ease;
+        }
+        .card::before { content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px; background: linear-gradient(45deg, var(--bronze), transparent, var(--divine-gold), transparent); border-radius: 30px; opacity: 0; z-index: -1; transition: opacity 0.4s; filter: blur(10px); }
+        .card:hover::before { opacity: 0.5; }
+        .card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 30px 60px -15px rgba(0,0,0,0.8), 0 0 40px rgba(212,175,55,0.2); border-color: rgba(212,175,55,0.6); }
+        .card h3 { font-family: 'Orbitron', sans-serif; color: var(--divine-gold); margin-bottom: 1.5rem; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .card p { line-height: 1.8; color: #ccc; font-size: 1.1rem; }
+
+        .canvas-container {
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a1a 100%); border-radius: 30px;
+            overflow: hidden; height: 600px; position: relative; border: 2px solid rgba(212,175,55,0.3);
+            box-shadow: 0 0 60px rgba(0,0,0,0.8), inset 0 0 100px rgba(205,127,50,0.1);
+        }
+        .canvas-container::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(255,215,0,0.05) 0%, transparent 50%, rgba(255,77,0,0.05) 100%); pointer-events: none; border-radius: 30px; }
+        .canvas-label { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 1rem 2rem; border-radius: 50px; border: 1px solid var(--bronze); font-family: 'Orbitron', sans-serif; color: var(--divine-gold); font-size: 0.9rem; letter-spacing: 3px; backdrop-filter: blur(10px); z-index: 100; }
+
+        .plano-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; perspective: 1000px; }
+        .plano-card { background: linear-gradient(135deg, rgba(30,30,42,0.9) 0%, rgba(20,20,35,0.9) 100%); border-radius: 24px; padding: 2rem; text-align: center; border: 1px solid rgba(212,175,55,0.2); transform-style: preserve-3d; transition: all 0.5s ease; cursor: pointer; position: relative; overflow: hidden; }
+        .plano-card::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.1), transparent); transition: left 0.5s; }
+        .plano-card:hover::before { left: 100%; }
+        .plano-card:hover { transform: rotateY(10deg) rotateX(5deg) translateY(-10px); border-color: var(--divine-gold); box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 30px rgba(255,215,0,0.2); }
+        .plano-card img { width: 100%; max-width: 300px; height: 200px; object-fit: contain; background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%); border-radius: 16px; margin-bottom: 1.5rem; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); }
+        .plano-card h3 { font-family: 'Orbitron', sans-serif; color: var(--bronze-light); margin-bottom: 1rem; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ======================== SIMULADOR ======================== */
+        .simulador-container {
+            background: linear-gradient(135deg, rgba(10,15,30,0.95) 0%, rgba(20,10,10,0.95) 100%);
+            border-radius: 40px; padding: 3rem; border: 2px solid rgba(212,175,55,0.3);
+            box-shadow: 0 0 80px rgba(0,0,0,0.8), inset 0 0 100px rgba(205,127,50,0.05);
+            position: relative; overflow: hidden;
+        }
+        .simulador-container::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(212,175,55,0.03) 2px, rgba(212,175,55,0.03) 4px); pointer-events: none; animation: scan 20s linear infinite; }
+        @keyframes scan { 0% { transform: translateY(0); } 100% { transform: translateY(50px); } }
+        .terminal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(212,175,55,0.3); }
+        .terminal-title { font-family: 'Orbitron', sans-serif; color: var(--divine-gold); font-size: 1.5rem; letter-spacing: 3px; text-transform: uppercase; }
+        .status-indicator { display: flex; align-items: center; gap: 10px; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #0f0; }
+        .status-dot { width: 12px; height: 12px; background: #0f0; border-radius: 50%; box-shadow: 0 0 10px #0f0; animation: blink 1s infinite; }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .status-dot.danger { background: #f00; box-shadow: 0 0 10px #f00; }
+        #simOutput { background: rgba(0,0,0,0.6); border-radius: 20px; padding: 2rem; margin: 2rem 0; font-family: 'Courier New', monospace; font-size: 1.1rem; min-height: 150px; border: 1px solid rgba(212,175,55,0.2); color: #aaffaa; line-height: 1.6; position: relative; overflow: hidden; text-shadow: 0 0 5px rgba(170,255,170,0.5); }
+        .control-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .control-btn { background: linear-gradient(135deg, rgba(205,127,50,0.2) 0%, rgba(139,69,19,0.2) 100%); border: 2px solid var(--bronze); color: var(--bronze-light); padding: 1.2rem 1.5rem; font-family: 'Orbitron', sans-serif; font-size: 0.95rem; font-weight: 700; border-radius: 15px; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px; position: relative; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .control-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.4), transparent); transition: left 0.5s; }
+        .control-btn:hover::before { left: 100%; }
+        .control-btn:hover { background: linear-gradient(135deg, rgba(205,127,50,0.4) 0%, rgba(139,69,19,0.4) 100%); transform: translateY(-3px) scale(1.05); box-shadow: 0 10px 30px rgba(205,127,50,0.4); border-color: var(--divine-gold); color: var(--divine-gold); }
+        .control-btn:active { transform: translateY(-1px) scale(1.02); }
+        .control-btn.danger { border-color: #ff4444; color: #ff8888; }
+        .control-btn.danger:hover { background: linear-gradient(135deg, rgba(255,68,68,0.3) 0%, rgba(139,0,0,0.3) 100%); box-shadow: 0 10px 30px rgba(255,68,68,0.4); }
+        .control-btn.active { background: linear-gradient(135deg, rgba(205,127,50,0.6) 0%, rgba(139,69,19,0.6) 100%); border-color: var(--divine-gold); box-shadow: 0 0 30px rgba(255,215,0,0.3); }
+        .ichor-meter { margin-top: 2rem; padding: 1.5rem; background: rgba(0,0,0,0.5); border-radius: 15px; border: 1px solid rgba(212,175,55,0.2); }
+        .ichor-label { font-family: 'Orbitron', sans-serif; color: var(--divine-gold); margin-bottom: 1rem; display: flex; justify-content: space-between; }
+        .ichor-bar-container { height: 20px; background: rgba(0,0,0,0.5); border-radius: 10px; overflow: hidden; border: 1px solid rgba(212,175,55,0.3); }
+        .ichor-bar { height: 100%; background: linear-gradient(90deg, #ff4d00, #ff8800, #ffd700); width: 100%; transition: width 0.5s ease, box-shadow 0.5s; box-shadow: 0 0 20px rgba(255,77,0,0.5); }
+
+        /* ======================== VIDEOJUEGO ======================== */
+        .game-container {
+            position: relative; width: 100%; height: 700px; background: #000;
+            border-radius: 30px; overflow: hidden; border: 3px solid var(--bronze);
+            box-shadow: 0 0 100px rgba(205,127,50,0.3); display: none;
+        }
+        .game-container.active { display: block; }
+        #gameCanvas { width: 100%; height: 100%; image-rendering: pixelated; filter: contrast(1.1) saturate(1.2); cursor: crosshair; display: block; }
+        .game-ui { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; font-family: 'Orbitron', monospace; }
+
+        .game-hud {
+            position: absolute; top: 20px; right: 20px;
+            background: linear-gradient(135deg, rgba(18,9,3,0.97), rgba(8,4,0,0.95));
+            border: 2px solid #d4940a; border-radius: 15px; padding: 1.5rem;
+            color: #d4940a; font-size: 0.9rem; min-width: 280px;
+            box-shadow: 0 0 40px rgba(212,148,10,0.3); backdrop-filter: blur(10px); pointer-events: auto;
+        }
+        .game-hud h3 { color: #ffd700; margin-bottom: 1rem; text-align: center; font-size: 1.1rem; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 0 20px rgba(212,148,10,0.5); border-bottom: 1px solid #d4940a55; padding-bottom: 0.5rem; }
+        .stat-row { display: flex; justify-content: space-between; margin: 0.8rem 0; align-items: center; }
+        .stat-label { color: #d4940a88; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; }
+        .stat-value { color: #ffd700; font-weight: 700; font-size: 1.3rem; text-shadow: 0 0 15px rgba(255,215,0,0.6); }
+        .game-bar-wrap { width: 100%; height: 12px; background: rgba(0,0,0,0.7); border: 1px solid #d4940a55; border-radius: 6px; overflow: hidden; margin: 0.5rem 0; }
+        .game-bar-fill { height: 100%; background: linear-gradient(90deg, #ff4400, #d4940a, #ffcc66); transition: width 0.3s; box-shadow: 0 0 15px rgba(212,148,10,0.6); }
+
+        /* Barra de temperatura */
+        .game-bar-fill.heat { background: linear-gradient(90deg, #0044ff, #00aaff, #ff4400, #ff0000); }
+
+        .game-minimap { position: absolute; bottom: 20px; left: 20px; width: 200px; height: 200px; border-radius: 50%; border: 2px solid #d4940a; box-shadow: 0 0 35px rgba(212,148,10,0.3); overflow: hidden; background: rgba(8,4,2,0.9); }
+        #minimapCanvas { width: 100%; height: 100%; }
+        .game-event-log { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); max-width: 700px; text-align: center; z-index: 90; pointer-events: none; }
+        .game-ev { color: #ffd700; background: linear-gradient(135deg, rgba(18,9,3,0.97), rgba(8,4,0,0.92)); padding: 0.8rem 2rem; margin: 0.5rem; border: 1px solid #d4940a55; border-radius: 8px; font-size: 0.9rem; letter-spacing: 2px; display: inline-block; animation: evIn 0.4s ease, evOut 0.5s ease 3s forwards; box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 20px rgba(212,148,10,0.2); text-transform: uppercase; }
+        @keyframes evIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes evOut { to { opacity: 0; transform: translateY(-10px); } }
+
+        /* Combo counter */
+        .combo-display { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none; z-index: 200; }
+        .combo-pop { font-family: 'Cinzel', serif; font-size: 3rem; color: #ffd700; text-shadow: 0 0 30px #ff8800, 0 0 60px #ff4400; animation: comboPop 1.2s ease forwards; text-align: center; white-space: nowrap; }
+        @keyframes comboPop { 0% { opacity: 0; transform: scale(0.5); } 20% { opacity: 1; transform: scale(1.3); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.8) translateY(-40px); } }
+
+        /* Botones de habilidades en el juego */
+        .game-skills {
+            position: absolute; bottom: 20px; right: 20px;
+            display: flex; flex-direction: column; gap: 10px;
+            pointer-events: auto; z-index: 100;
+        }
+        .skill-btn {
+            background: linear-gradient(135deg, rgba(18,9,3,0.95), rgba(8,4,0,0.9));
+            border: 2px solid #d4940a; border-radius: 12px; padding: 0.8rem 1.2rem;
+            color: #ffd700; font-family: 'Orbitron', sans-serif; font-size: 0.75rem;
+            cursor: pointer; transition: all 0.3s; letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(212,148,10,0.2); min-width: 160px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .skill-btn:hover:not(:disabled) { border-color: #ffd700; box-shadow: 0 0 30px rgba(255,215,0,0.4); transform: translateX(-3px); }
+        .skill-btn:disabled { opacity: 0.4; cursor: not-allowed; border-color: #555; color: #555; }
+        .skill-btn .cooldown-bar { position: absolute; bottom: 0; left: 0; height: 3px; background: #ffd700; border-radius: 0 0 10px 10px; transition: width 0.1s linear; }
+        .skill-btn { position: relative; overflow: hidden; }
+
+        /* Intro screen */
+        .game-intro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 60% 40%, rgba(30,15,5,0.95), rgba(0,0,0,0.98) 70%); z-index: 1000; gap: 2rem; pointer-events: auto; transition: opacity 0.5s; }
+        .game-intro.hidden { opacity: 0; pointer-events: none; }
+        .game-intro h1 { font-family: 'Cinzel', serif; font-size: clamp(2.5rem, 6vw, 5rem); background: linear-gradient(180deg, #ffe066 0%, #d4940a 40%, #7a4a00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; letter-spacing: 0.3em; filter: drop-shadow(0 0 50px rgba(212,148,10,0.7)); animation: glowTitle 3s ease-in-out infinite; }
+        @keyframes glowTitle { 0%,100% { filter: drop-shadow(0 0 30px rgba(212,148,10,0.5)); } 50% { filter: drop-shadow(0 0 80px rgba(212,148,10,1)); } }
+        .game-intro h1 span { display: block; font-size: 0.3em; margin-top: 1rem; letter-spacing: 0.6em; font-family: 'Orbitron', sans-serif; font-weight: 400; color: #d4940a; }
+        .game-intro p { color: #d4940acc; font-size: 1.1rem; text-align: center; max-width: 600px; line-height: 1.8; padding: 1rem 2rem; border-left: 3px solid #d4940a55; border-right: 3px solid #d4940a55; font-style: italic; }
+        .game-start-btn { padding: 1.5rem 5rem; background: linear-gradient(180deg, rgba(212,148,10,0.9), rgba(100,60,0,0.8)); border: 2px solid #ffd700; color: #1a0900; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; letter-spacing: 0.5em; cursor: pointer; transition: all 0.4s; text-transform: uppercase; box-shadow: 0 0 60px rgba(212,148,10,0.5), inset 0 1px 0 rgba(255,255,255,0.4); position: relative; overflow: hidden; border-radius: 5px; }
+        .game-start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 80px rgba(212,148,10,0.9); }
+        .game-start-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transform: translateX(-150%); transition: 0.7s; }
+        .game-start-btn:hover::before { transform: translateX(150%); }
+
+        /* Game over / victoria */
+        .game-over-screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.88); z-index: 2000; gap: 1.5rem; }
+        .game-over-screen.visible { display: flex; }
+        .game-over-title { font-family: 'Cinzel', serif; font-size: 4rem; letter-spacing: 0.3em; text-align: center; }
+        .game-over-title.defeat { color: #ff2200; text-shadow: 0 0 40px #ff2200; }
+        .game-over-title.victory { color: #ffd700; text-shadow: 0 0 40px #ffd700; }
+        .game-over-stats { color: #d4940a; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; text-align: center; line-height: 2; }
+        .game-restart-btn { padding: 1rem 3rem; background: transparent; border: 2px solid #d4940a; color: #ffd700; font-family: 'Orbitron', sans-serif; font-size: 1rem; cursor: pointer; border-radius: 8px; transition: all 0.3s; letter-spacing: 3px; }
+        .game-restart-btn:hover { background: rgba(212,148,10,0.2); box-shadow: 0 0 30px rgba(212,148,10,0.5); }
+
+        .mode-selector { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center; }
+
+        /* Timeline */
+        .timeline { position: relative; padding: 2rem 0; }
+        .timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, transparent, var(--bronze), transparent); transform: translateX(-50%); }
+        .timeline-item { display: flex; justify-content: flex-end; padding-right: 50%; position: relative; margin-bottom: 4rem; opacity: 0; transform: translateX(-50px); }
+        .timeline-item:nth-child(even) { justify-content: flex-start; padding-right: 0; padding-left: 50%; transform: translateX(50px); }
+        .timeline-content { background: var(--panel-bg); padding: 2rem; border-radius: 20px; border: 1px solid rgba(212,175,55,0.3); max-width: 400px; margin: 0 2rem; position: relative; backdrop-filter: blur(10px); }
+        .timeline-content::before { content: ''; position: absolute; width: 20px; height: 20px; background: var(--divine-gold); border-radius: 50%; top: 50%; transform: translateY(-50%); box-shadow: 0 0 20px var(--divine-gold); }
+        .timeline-item:nth-child(odd) .timeline-content::before { right: -60px; }
+        .timeline-item:nth-child(even) .timeline-content::before { left: -60px; }
+        .timeline-date { font-family: 'Orbitron', sans-serif; color: var(--divine-gold); font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .timeline-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: #fff; margin-bottom: 1rem; }
+
+        footer { text-align: center; padding: 4rem 2rem; background: radial-gradient(circle at center, #0f0f1f 0%, #000 100%); border-top: 2px solid rgba(212,175,55,0.3); position: relative; overflow: hidden; margin-top: 4rem; }
+        footer::before { content: 'ΤΑΛΩΣ'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: 'Cinzel', serif; font-size: 15vw; opacity: 0.03; pointer-events: none; color: var(--divine-gold); }
+        .footer-content { position: relative; z-index: 1; }
+        .footer-quote { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--bronze-light); font-style: italic; margin-bottom: 2rem; text-shadow: 0 0 20px rgba(205,127,50,0.3); }
+
+        .glitch { position: relative; animation: glitch-skew 1s infinite; }
+        @keyframes glitch-skew { 0% { transform: skew(0deg); } 20% { transform: skew(-2deg); } 40% { transform: skew(2deg); } 60% { transform: skew(0deg); } 80% { transform: skew(1deg); } 100% { transform: skew(0deg); } }
+
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+        .comparison-item { background: rgba(20,20,35,0.6); border-radius: 20px; padding: 2rem; border: 1px solid rgba(212,175,55,0.2); transition: all 0.3s; }
+        .comparison-item:hover { transform: translateY(-5px); border-color: var(--bronze); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .comparison-item h4 { font-family: 'Orbitron', sans-serif; color: var(--divine-gold); margin-bottom: 1rem; font-size: 1.3rem; }
+        .vs-divider { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-family: 'Orbitron', sans-serif; font-size: 2rem; color: var(--ichor); font-weight: 900; text-shadow: 0 0 20px var(--ichor); }
+
+        @media (max-width: 768px) {
+            .navbar { flex-wrap: wrap; gap: 0.5rem; padding: 0.8rem; border-radius: 20px; }
+            .navbar a { font-size: 0.7rem; padding: 0.3rem 0.8rem; }
+            .section-title { font-size: 2.5rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .timeline::before { left: 20px; }
+            .timeline-item, .timeline-item:nth-child(even) { justify-content: flex-start; padding-left: 50px; padding-right: 0; transform: translateX(0); }
+            .timeline-item:nth-child(even) .timeline-content::before, .timeline-item .timeline-content::before { left: -40px; }
+            .game-hud { min-width: 200px; padding: 1rem; font-size: 0.8rem; top: 10px; right: 10px; }
+            .game-minimap { width: 120px; height: 120px; bottom: 10px; left: 10px; }
+            .game-container { height: 500px; }
+            .comparison-grid { grid-template-columns: 1fr; }
+            .vs-divider { position: relative; left: auto; top: auto; transform: none; text-align: center; margin: 1rem 0; }
+            .game-skills { bottom: 10px; right: 10px; }
+            .skill-btn { font-size: 0.65rem; padding: 0.6rem 0.8rem; min-width: 130px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-text">ΤΑΛΩΣ</div>
+        <div style="font-family:'Cinzel',serif;color:var(--bronze);margin-top:1rem;letter-spacing:0.3rem;">INICIALIZANDO SISTEMAS DIVINOS</div>
+        <div class="loader-bar"><div class="loader-progress"></div></div>
+    </div>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <nav class="navbar">
+        <a href="#inicio">Inicio</a>
+        <a href="#historia">Historia</a>
+        <a href="#entorno">Entorno 3D</a>
+        <a href="#planos">Anatomía</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#legado">Legado</a>
+    </nav>
+
+    <section id="inicio">
+        <h1 class="section-title glitch">ΤΑΛΩΣ 400 A.C.</h1>
+        <p class="section-sub">El primer autómata de la historia · Forjado por Hefesto · Guardián de Creta</p>
+        <div class="grid-2">
+            <div class="card">
+                <h3>⚡ Sistema Divino</h3>
+                <p>Talos representa la convergencia perfecta entre <strong>mitología y tecnología ancestral</strong>. Construido con aleación de bronce celestial por Hefesto, el dios herrero, este autómata de tres veces el tamaño humano patrullaba la isla de Creta con precisión mecánica, siguiendo un circuito programado de tres vueltas diarias.</p>
+                <p style="margin-top:1rem">Su sistema circulatorio contenía <strong>ichor</strong>, fluido divino que fluía por una única vena de bronce desde el cuello hasta el tobillo, sellada por un clavo de cobre. Esta "programación biológica" anticipó los conceptos de código fuente y vulnerabilidad de sistemas por miles de años.</p>
+            </div>
+            <div class="card">
+                <h3>🧠 Arquitectura Cognitiva</h3>
+                <p>Dotado de una <strong>psyche mecánica</strong> (alma artificial), Talos podía distinguir entre amigos y enemigos, evaluar amenazas y ejecutar protocolos de defensa. Su "inteligencia" residía en la Matriz de Éter, un núcleo de toma de decisiones grabado por los dioses.</p>
+                <div style="margin-top:1.5rem;padding:1rem;background:rgba(0,0,0,0.4);border-radius:15px;border-left:4px solid var(--ichor)">
+                    <p style="font-style:italic;color:var(--bronze-light)">"¿Es esta la manifestación física del sueño humano de crear vida artificial, anticipando la singularidad tecnológica milenios antes de la era digital?"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="historia">
+        <h2 class="section-title">Cronología del Bronce</h2>
+        <p class="section-sub">Del mito a la máquina · La evolución del autómata divino</p>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">400 A.C. · Época Clásica</div>
+                    <h3 class="timeline-title">Forja Divina</h3>
+                    <p>Hefesto, dios de la tecnología y el fuego, forja a Talos en su taller volcánico. Utiliza bronce indestructible y le insufla ichor, sangre de los dioses inmortales.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">Mitos de Creta</div>
+                    <h3 class="timeline-title">Guardián de Minos</h3>
+                    <p>El rey Minos recibe a Talos como regalo de Zeus. El autómata comienza su patrullaje eterno: tres circuitos diarios alrededor de la isla, arrojando rocas a invasores.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">Expedición Argonauta</div>
+                    <h3 class="timeline-title">El Engaño de Medea</h3>
+                    <p>Medea utiliza su conocimiento de magia y tecnología para hipnotizar a Talos. Extrae el clavo del tobillo, drenando el ichor y deactivando al coloso. Primera "hackeo" de la historia.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">Era Moderna</div>
+                    <h3 class="timeline-title">Resurgimiento Digital</h3>
+                    <p>Talos inspira la nomenclatura de sistemas de seguridad informática (proyecto TALOS), robótica militar y ética de la IA autónoma.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="entorno">
+        <h2 class="section-title">Laboratorio de Hefesto</h2>
+        <p class="section-sub">Visualización tridimensional del autómata y su entorno cretense</p>
+        <div class="canvas-container" id="threeCanvasEntorno">
+            <div class="canvas-label">🔍 MODELO TÁCTICO INTERACTIVO · ROTAR PARA EXPLORAR</div>
+        </div>
+        <div class="grid-2" style="margin-top:3rem">
+            <div class="card">
+                <h3>🌊 Entorno Operativo</h3>
+                <p>La costa sur de Creta, con sus acantilados de 300 metros sobre el mar Libio, servía como plataforma defensiva natural. Talos se posicionaba en puntos estratégicos entre las rocas volcánicas negras, camuflándose contra el basalto hasta que su bronce reflejaba el sol en señal de alerta.</p>
+            </div>
+            <div class="card">
+                <h3>⚙️ Subsistemas Visibles</h3>
+                <p>El modelo 3D muestra los <strong>engranajes articulares</strong> visibles a través de paneles de bronce transparente, el <strong>conducto de ichor</strong> brillando en naranja divino, y el <strong>clavo del tobillo</strong> marcado en rojo como punto de vulnerabilidad crítica.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="planos">
+        <h2 class="section-title">Anatomía Mecánica</h2>
+        <p class="section-sub">Esquemas técnicos del sistema biometálico</p>
+        <div class="plano-wrapper">
+            <div class="plano-card">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231a1a2e' width='400' height='300'/%3E%3Cpath d='M200 50 L200 250 M200 100 L240 80 M200 140 L240 120 M200 180 L240 160' stroke='%23cd7f32' stroke-width='3' fill='none'/%3E%3Ccircle cx='200' cy='80' r='15' fill='%23ff4d00' opacity='0.8'%3E%3Canimate attributeName='opacity' values='0.8;0.3;0.8' dur='2s' repeatCount='indefinite'/%3E%3C/circle%3E%3Cpath d='M195 245 L205 245 L200 255 Z' fill='%23ffd700'/%3E%3Ctext x='200' y='280' text-anchor='middle' fill='%23e6b87a' font-family='monospace' font-size='14'%3ESISTEMA CIRCULATORIO%3C/text%3E%3C/svg%3E" alt="Sistema Ichor">
+                <h3>Sistema Circulatorio</h3>
+                <p>Canal único de 3cm de diámetro transportando ichor radiactivo. Temperatura interna: 1200°C. Flujo unidireccional sin sistema de bombeo, basado en capilaridad divina.</p>
+            </div>
+            <div class="plano-card">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231a1a2e' width='400' height='300'/%3E%3Crect x='150' y='100' width='100' height='120' rx='10' fill='none' stroke='%23cd7f32' stroke-width='3'/%3E%3Ccircle cx='200' cy='140' r='20' fill='none' stroke='%23ffd700' stroke-width='2'/%3E%3Cpath d='M150 140 L120 100 M250 140 L280 100' stroke='%238b4513' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='200' cy='140' r='5' fill='%23ff4d00'%3E%3Canimate attributeName='r' values='5;8;5' dur='1s' repeatCount='indefinite'/%3E%3C/circle%3E%3Ctext x='200' y='280' text-anchor='middle' fill='%23e6b87a' font-family='monospace' font-size='14'%3EMATRIZ DE CONTROL%3C/text%3E%3C/svg%3E" alt="CPU Divina">
+                <h3>Unidad Central</h3>
+                <p>Núcleo de éter cristalino almacenando instrucciones divinas. Capacidad de procesamiento equivalente a 10^15 operaciones/mitosegundo. Inmune a campos electromagnéticos.</p>
+            </div>
+            <div class="plano-card">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%231a1a2e' width='400' height='300'/%3E%3Cpath d='M120 200 L280 200 L260 150 L140 150 Z' fill='none' stroke='%23cd7f32' stroke-width='3'/%3E%3Ccircle cx='200' cy='175' r='15' fill='%23ffd700'/%3E%3Cpath d='M120 200 L100 220 M280 200 L300 220' stroke='%238b4513' stroke-width='6'/%3E%3Crect x='190' y='140' width='20' height='10' fill='%23ff4d00'/%3E%3Ctext x='200' y='280' text-anchor='middle' fill='%23e6b87a' font-family='monospace' font-size='14'%3EPUNTO DE VULNERABILIDAD%3C/text%3E%3C/svg%3E" alt="Tobillo">
+                <h3>Clavo del Destino</h3>
+                <p>Punto único de fallo crítico. Tapón de bronce manteniendo presión de 5000 PSI. Extracción causa pérdida catastrófica de fluido y desactivación inmediata del sistema.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SIMULADOR PRINCIPAL -->
+    <section id="simulador">
+        <h2 class="section-title">Terminal de Control</h2>
+        <p class="section-sub">Selecciona modo de simulación: Protocolo Estándar o Videojuego Inmersivo 2030</p>
+
+        <div class="mode-selector">
+            <button class="control-btn active" onclick="showSimulator('standard')" id="btnStandard">⚙️ Simulador Táctico</button>
+            <button class="control-btn" onclick="showSimulator('game')" id="btnGame">🎮 Videojuego 2030</button>
+        </div>
+
+        <!-- Simulador Estándar -->
+        <div id="simStandard" class="simulador-container">
+            <div class="terminal-header">
+                <div class="terminal-title">/// TALOS_DEFENSE_SYSTEM ///</div>
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">OPERATIVO</span>
+                </div>
+            </div>
+            <div id="simOutput">
+                <div style="color:#666">[SISTEMA] Inicializando núcleo de ichor...</div>
+                <div style="color:#666">[SISTEMA] Cargando protocolos de defensa...</div>
+                <div style="color:#0f0;margin-top:10px">[LISTO] Talos activo. Patrullando sector norte de Creta.</div>
+                <div style="color:var(--bronze);margin-top:10px">Esperando comandos del operador...</div>
+            </div>
+            <div class="ichor-meter">
+                <div class="ichor-label">
+                    <span>NIVEL DE ICHOR</span>
+                    <span id="ichorPercent">100%</span>
+                </div>
+                <div class="ichor-bar-container">
+                    <div class="ichor-bar" id="ichorBar"></div>
+                </div>
+            </div>
+            <div class="control-panel">
+                <button class="control-btn" id="btnAproximar" onclick="playSound('scan')">📡 Escanear Amistoso</button>
+                <button class="control-btn" id="btnEnemigo" onclick="playSound('alert')">⚔️ Enganchar Enemigo</button>
+                <button class="control-btn danger" id="btnTobillo" onclick="playSound('critical')">⚠️ Acceder al Tobillo</button>
+                <button class="control-btn" id="btnDiagnostico" onclick="playSound('beep')">🔬 Diagnóstico Completo</button>
+                <button class="control-btn" id="btnReiniciar" onclick="location.reload()" style="display:none">🔄 Reiniciar Sistema</button>
+            </div>
+            <div style="margin-top:2rem;padding:1.5rem;background:rgba(0,20,40,0.5);border-radius:15px;border:1px solid rgba(0,255,255,0.2);font-family:'Courier New',monospace;font-size:0.9rem;color:#0ff">
+                <div style="margin-bottom:0.5rem;color:var(--divine-gold)">> ANÁLISIS DE SEGURIDAD:</div>
+                <div id="securityAnalysis">• Vulnerabilidad crítica detectada en extremidad inferior derecha</div>
+                <div>• Redundancia: AUSENTE</div>
+                <div>• Criptografía: Divina (irrompible)</div>
+                <div>• Estado emocional: [NO APLICABLE]</div>
+            </div>
+        </div>
+
+        <!-- VIDEOJUEGO TALOS 2030 -->
+        <div id="simGame" class="game-container">
+            <canvas id="gameCanvas"></canvas>
+
+            <div class="game-ui">
+                <!-- HUD -->
+                <div class="game-hud">
+                    <h3>⚙ Estado del Autómata</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">PATRULLAS</span>
+                        <span class="stat-value" id="gameVueltas">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">NAVES HUNDIDAS</span>
+                        <span class="stat-value" id="gameIntrusos" style="color:#ff4444">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">COMBO</span>
+                        <span class="stat-value" id="gameCombo" style="color:#ff8800">x1</span>
+                    </div>
+                    <div class="stat-row" style="margin-top:1rem">
+                        <span class="stat-label">ICHOR DIVINO</span>
+                        <span class="stat-value" id="gameIchorPct">100%</span>
+                    </div>
+                    <div class="game-bar-wrap">
+                        <div class="game-bar-fill" id="gameIchorBar" style="width:100%"></div>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">TEMPERATURA</span>
+                        <span class="stat-value" id="gameTempVal" style="color:#88bbff">0°</span>
+                    </div>
+                    <div class="game-bar-wrap">
+                        <div class="game-bar-fill heat" id="gameTempBar" style="width:0%"></div>
+                    </div>
+                    <div class="stat-row" style="margin-top:0.5rem">
+                        <span class="stat-label">PODER</span>
+                        <span class="stat-value" id="gamePowerMode" style="color:#ffd700">🔥 ACTIVO</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">PUNTOS</span>
+                        <span class="stat-value" id="gameScore" style="color:#00ffcc">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">OLA</span>
+                        <span class="stat-value" id="gameWave" style="color:#cc88ff">1</span>
+                    </div>
+                </div>
+
+                <!-- Minimapa -->
+                <div class="game-minimap">
+                    <canvas id="minimapCanvas" width="200" height="200"></canvas>
+                </div>
+
+                <!-- Habilidades -->
+                <div class="game-skills">
+                    <button class="skill-btn" id="skillFireball" onclick="useSkill('fireball')">
+                        🔥 LLAMARADA [F]
+                        <div class="cooldown-bar" id="cdFireball" style="width:100%"></div>
+                    </button>
+                    <button class="skill-btn" id="skillShield" onclick="useSkill('shield')">
+                        🛡️ ÉGIDA [S]
+                        <div class="cooldown-bar" id="cdShield" style="width:100%"></div>
+                    </button>
+                    <button class="skill-btn" id="skillBoulder" onclick="useSkill('boulder')">
+                        🪨 AVALANCHA [A]
+                        <div class="cooldown-bar" id="cdBoulder" style="width:100%"></div>
+                    </button>
+                    <button class="skill-btn" id="skillRage" onclick="useSkill('rage')">
+                        ⚡ FURIA DIVINA [R]
+                        <div class="cooldown-bar" id="cdRage" style="width:100%"></div>
+                    </button>
+                </div>
+
+                <!-- Event Log -->
+                <div class="game-event-log" id="gameEventLog"></div>
+
+                <!-- Combo display -->
+                <div class="combo-display" id="comboDisplay"></div>
+
+                <!-- Intro Screen -->
+                <div class="game-intro" id="gameIntro">
+                    <h1>ΤΑΛΩΣ <span>LA CAÍDA DEL GUARDIÁN 2030</span></h1>
+                    <p>Yace derrotado en las rocas de Creta. Su vena de ichor divino se derrama sobre las piedras mientras las olas rompen a su alrededor. Medea lo ha engañado, arrancando el clavo de su tobillo. Pero mientras quede una gota de esencia divina, el guardián se levantará.</p>
+                    <button class="game-start-btn" id="btnResucitar">[ RESUCITAR GUARDIÁN ]</button>
+                </div>
+
+                <!-- Game Over -->
+                <div class="game-over-screen" id="gameOverScreen">
+                    <div class="game-over-title" id="gameOverTitle">CAÍDO</div>
+                    <div class="game-over-stats" id="gameOverStats"></div>
+                    <button class="game-restart-btn" onclick="restartGame()">[ RESUCITAR DE NUEVO ]</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="legado">
+        <h2 class="section-title">Evolución Tecnológica</h2>
+        <p class="section-sub">De la forja mítica a los algoritmos cuánticos</p>
+        <div class="grid-2">
+            <div class="card">
+                <h3>🏛️ Influencia Cultural</h3>
+                <p>El mito de Talos sentó las bases narrativas para:</p>
+                <ul style="margin-left:1.5rem;margin-top:1rem;line-height:2;color:#aaa">
+                    <li>El <strong>Gólem</strong> de la tradición judía</li>
+                    <li>Los <strong>autómatas</strong> de Al-Jazari en el Islam medieval</li>
+                    <li><strong>Frankenstein</strong> de Mary Shelley</li>
+                    <li>Los <strong>Robots</strong> de Capek y Asimov</li>
+                    <li>La <strong>IA moderna</strong> y sus dilemas éticos</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>🔬 Legado Científico</h3>
+                <p>Conceptos técnicos derivados:</p>
+                <ul style="margin-left:1.5rem;margin-top:1rem;line-height:2;color:#aaa">
+                    <li><strong>Sistemas autónomos</strong> de defensa (drones, torretas)</li>
+                    <li><strong>Punto único de fallo</strong> (SPOF) en ingeniería</li>
+                    <li><strong>Autenticación biométrica</strong> (distinguir amigo/enemigo)</li>
+                    <li><strong>Interruptores de emergencia</strong> (el "clavo" moderno)</li>
+                    <li><strong>Cyberseguridad</strong> (protección de sistemas críticos)</li>
+                </ul>
+            </div>
+        </div>
+        <div style="position:relative;margin-top:4rem">
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h4>🥉 Era Antigua (400 A.C.)</h4>
+                    <ul style="list-style:none;padding:0;color:#ccc;line-height:1.8">
+                        <li>• Material: Bronce aleado</li>
+                        <li>• Energía: Ichor divino</li>
+                        <li>• Control: Instrucciones grabadas</li>
+                        <li>• Autonomía: 24h (3 circuitos)</li>
+                        <li>• Inteligencia: Emulada (estados)</li>
+                        <li>• Vulnerabilidad: Física (clavo)</li>
+                    </ul>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="comparison-item">
+                    <h4>🤖 Era Moderna (2026)</h4>
+                    <ul style="list-style:none;padding:0;color:#ccc;line-height:1.8">
+                        <li>• Material: Titanio/carbono</li>
+                        <li>• Energía: Baterías de litio</li>
+                        <li>• Control: Redes neuronales</li>
+                        <li>• Autonomía: Variable (días)</li>
+                        <li>• Inteligencia: ML/IA generativa</li>
+                        <li>• Vulnerabilidad: Cibernética (hacks)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-quote">"El bronce resplandecía como relámpago bajo el sol de Creta"</div>
+            <p style="color:#666;font-family:'Orbitron',sans-serif;letter-spacing:2px;font-size:0.9rem">ΤΕΛΟΣ · PROYECTO TALOS · 400 A.C. / 2030 D.C.</p>
+            <p style="color:#444;margin-top:1rem;font-size:0.8rem">Simulación didáctica avanzada · Mitología griega & Robótica moderna</p>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+    // ---------- AUDIO ----------
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+        if (audioContext.state === 'suspended') audioContext.resume();
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const filter = audioContext.createBiquadFilter();
+        osc.connect(filter); filter.connect(gain); gain.connect(audioContext.destination);
+        const now = audioContext.currentTime;
+        switch(type) {
+            case 'scan': osc.type='sine'; osc.frequency.setValueAtTime(440,now); osc.frequency.exponentialRampToValueAtTime(880,now+0.1); gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.01,now+0.3); osc.start(now); osc.stop(now+0.3); break;
+            case 'alert': osc.type='sawtooth'; osc.frequency.setValueAtTime(200,now); osc.frequency.linearRampToValueAtTime(150,now+0.2); filter.type='lowpass'; filter.frequency.value=1000; gain.gain.setValueAtTime(0.2,now); gain.gain.exponentialRampToValueAtTime(0.01,now+0.5); osc.start(now); osc.stop(now+0.5); break;
+            case 'critical': osc.type='sawtooth'; osc.frequency.setValueAtTime(100,now); osc.frequency.exponentialRampToValueAtTime(50,now+1); filter.type='lowpass'; filter.frequency.value=200; gain.gain.setValueAtTime(0.3,now); gain.gain.exponentialRampToValueAtTime(0.01,now+2); osc.start(now); osc.stop(now+2); break;
+            case 'beep': osc.type='sine'; osc.frequency.setValueAtTime(1200,now); gain.gain.setValueAtTime(0.05,now); gain.gain.exponentialRampToValueAtTime(0.01,now+0.1); osc.start(now); osc.stop(now+0.1); break;
+        }
+    }
+
+    // ---------- PARTÍCULAS FONDO ----------
+    const particleCanvas = document.getElementById('particles-canvas');
+    const ctx = particleCanvas.getContext('2d');
+    particleCanvas.width = window.innerWidth;
+    particleCanvas.height = window.innerHeight;
+    const particles = [];
+    class Particle {
+        constructor() { this.reset(); }
+        reset() { this.x=Math.random()*particleCanvas.width; this.y=Math.random()*particleCanvas.height; this.size=Math.random()*3+1; this.speedX=(Math.random()-0.5)*0.5; this.speedY=(Math.random()-0.5)*0.5; this.life=Math.random()*0.5+0.5; this.color=Math.random()>0.5?'rgba(255,215,0,':'rgba(205,127,50,'; }
+        update() { this.x+=this.speedX; this.y+=this.speedY; this.life-=0.002; if(this.life<=0||this.x<0||this.x>particleCanvas.width||this.y<0||this.y>particleCanvas.height) this.reset(); }
+        draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fillStyle=this.color+this.life+')'; ctx.fill(); }
+    }
+    for(let i=0;i<100;i++) particles.push(new Particle());
+    function animateParticles() { ctx.clearRect(0,0,particleCanvas.width,particleCanvas.height); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animateParticles); }
+    animateParticles();
+    window.addEventListener('resize',()=>{particleCanvas.width=window.innerWidth;particleCanvas.height=window.innerHeight;});
+
+    // ---------- LOADER ----------
+    window.addEventListener('load',()=>{
+        setTimeout(()=>{
+            document.getElementById('loader').style.opacity='0';
+            setTimeout(()=>{document.getElementById('loader').style.display='none'; initAnimations();},1000);
+        },3000);
+    });
+
+    // ---------- GSAP ----------
+    function initAnimations(){
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.section-title').forEach(t=>gsap.to(t,{opacity:1,y:0,duration:1,ease:"power3.out",scrollTrigger:{trigger:t,start:"top 80%",toggleActions:"play none none reverse"}}));
+        gsap.utils.toArray('.section-sub').forEach(t=>gsap.to(t,{opacity:1,y:0,duration:1,delay:0.2,ease:"power3.out",scrollTrigger:{trigger:t,start:"top 80%",toggleActions:"play none none reverse"}}));
+        gsap.utils.toArray('.card').forEach((c,i)=>gsap.to(c,{opacity:1,y:0,duration:0.8,delay:i*0.1,ease:"power3.out",scrollTrigger:{trigger:c,start:"top 85%",toggleActions:"play none none reverse"}}));
+        gsap.utils.toArray('.timeline-item').forEach(item=>gsap.to(item,{opacity:1,x:0,duration:1,ease:"power3.out",scrollTrigger:{trigger:item,start:"top 80%",toggleActions:"play none none reverse"}}));
+    }
+
+    // ---------- MODO SIMULADOR ----------
+    function showSimulator(mode){
+        const standard=document.getElementById('simStandard');
+        const game=document.getElementById('simGame');
+        const btnS=document.getElementById('btnStandard');
+        const btnG=document.getElementById('btnGame');
+        if(mode==='standard'){
+            standard.style.display='block'; game.style.display='none'; game.classList.remove('active');
+            btnS.classList.add('active'); btnG.classList.remove('active');
+        } else {
+            standard.style.display='none'; game.style.display='block'; game.classList.add('active');
+            btnS.classList.remove('active'); btnG.classList.add('active');
+            // *** FIX CRÍTICO: esperar un frame para que el DOM actualice las dimensiones ***
+            requestAnimationFrame(()=>{
+                requestAnimationFrame(()=>{
+                    if(!window.gameInitialized) initGameSystem();
+                    else resizeGame();
+                });
+            });
+        }
+    }
+
+    // ---------- SIMULADOR ESTÁNDAR ----------
+    let ichorHealth=100, isActive=true;
+    const simOutput=document.getElementById('simOutput');
+    const ichorBar=document.getElementById('ichorBar');
+    const ichorPercent=document.getElementById('ichorPercent');
+    function updateTerminal(msg,type='info'){
+        const color={'info':'#0f0','warning':'#ff0','danger':'#f00','system':'#0ff'}[type];
+        const timestamp=new Date().toLocaleTimeString('es-ES',{hour12:false});
+        simOutput.innerHTML+=`<div style="color:${color};margin-top:8px;border-left:2px solid ${color};padding-left:10px">[${timestamp}] ${msg}</div>`;
+        simOutput.scrollTop=simOutput.scrollHeight;
+    }
+    document.getElementById('btnAproximar').addEventListener('click',()=>{
+        if(!isActive){updateTerminal('ERROR: Sistema desactivado.','danger');return;}
+        updateTerminal('Escaneando embarcación...','system');
+        setTimeout(()=>{updateTerminal('Firma térmica: Humana. Armamento: Negativo. Clasificación: AMIGO.','info'); updateTerminal('Talos mantiene posición.','info');},800);
+    });
+    document.getElementById('btnEnemigo').addEventListener('click',()=>{
+        if(!isActive){updateTerminal('ERROR: Sistema desactivado.','danger');return;}
+        updateTerminal('¡ALERTA ROJA! Objetivo hostil detectado.','danger');
+        setTimeout(()=>{updateTerminal('Calculando trayectoria de rocas...','system'); updateTerminal('Sistema de lanzamiento activado. Masa proyectil: 340kg.','warning'); updateTerminal('IMPACTO CONFIRMADO. Amenaza neutralizada.','danger');},1000);
+    });
+    document.getElementById('btnTobillo').addEventListener('click',()=>{
+        if(!isActive) return;
+        ichorHealth-=100; isActive=false;
+        ichorBar.style.width='0%'; ichorPercent.textContent='0%';
+        updateTerminal('Has extraído el clavo del tobillo... El ichor divino fluye sin control.','danger');
+        updateTerminal('Talos se desploma. Vulnerabilidad sistémica crítica.','danger');
+        document.getElementById('btnTobillo').style.display='none';
+        document.getElementById('btnReiniciar').style.display='block';
+    });
+    document.getElementById('btnDiagnostico').addEventListener('click',()=>{
+        if(!isActive){updateTerminal('Diagnóstico: Fallo catastrófico. Requiere reinicio divino.','danger');return;}
+        updateTerminal('Iniciando secuencia de diagnóstico completo...','system');
+        setTimeout(()=>updateTerminal('Integridad estructural: 98%','info'),500);
+        setTimeout(()=>updateTerminal('Flujo de ichor: Óptimo','info'),800);
+        setTimeout(()=>updateTerminal('Matriz de control: Operativa','info'),1100);
+        setTimeout(()=>updateTerminal('DIAGNÓSTICO COMPLETO: Sistema en condiciones óptimas.','system'),1400);
+    });
+    </script>
+
+    <!-- ==================== VIDEOJUEGO COMPLETO ==================== -->
+    <script>
+    // ============================================================
+    //  TALOS 2030 - SISTEMA DE JUEGO COMPLETO Y CORREGIDO
+    // ============================================================
+    window.gameInitialized = false;
+    let gameRunning = false;
+    let gameCanvas, gameCtx, miniCanvas, miniCtx;
+    let W = 800, H = 600, cx, cy, R;
+    let talosAngle = 0, talosRising = 0, talosState = 'fallen';
+    let intruders = [], gameParticles = [], projectiles = [];
+    let waves = [], stars = [], clouds = [], rocks = [], seaFoam = [];
+    let vueltas = 0, lastVuelta = 0, gameTime = 0, cameraShake = 0;
+    let gameIchorLevel = 100;
+    let gameScore = 0, combo = 1, comboTimer = 0;
+    let heatLevel = 0; // temperatura Talos
+    let currentWave = 1, waveTimer = 0, waveSpawnCount = 0;
+    let shieldActive = false, shieldTimer = 0;
+    let rageActive = false, rageTimer = 0;
+    let medea = { visible: true, gestPhase: 0 };
+    let gameAudioCtx = null;
+    let animationId = null;
+
+    // Cooldowns de habilidades (en frames)
+    const SKILLS = {
+        fireball: { cd: 0, maxCd: 180, active: false },
+        shield:   { cd: 0, maxCd: 300, active: false },
+        boulder:  { cd: 0, maxCd: 240, active: false },
+        rage:     { cd: 0, maxCd: 500, active: false }
+    };
+
+    const CFG = {
+        talosSpeed: .0035, waveCount: 60, starCount: 280, cloudCount: 8,
+        rockCount: 25, detectionRange: 175, ichorRecharge: .06, gravity: .18
+    };
+
+    const rand = (a,b) => Math.random()*(b-a)+a;
+    const lerp = (a,b,t) => a+(b-a)*t;
+    const GOLD='#d4940a', VERDIGRIS='#4a8a7a', BRONZE='#cd7f32', ICHOR='#ffaa33';
+    const COPPER='#b87333', BRONZE_DARK='#6b4220', BRONZE_LIGHT='#e8a855';
+    const GEAR_COLOR='#c8952a', GEAR_DARK='#7a5515', PATIN='#3a7a68';
+
+    // ---- INIT ----
+    function initGameSystem() {
+        if (window.gameInitialized) return;
+        gameCanvas  = document.getElementById('gameCanvas');
+        gameCtx     = gameCanvas.getContext('2d');
+        miniCanvas  = document.getElementById('minimapCanvas');
+        miniCtx     = miniCanvas.getContext('2d');
+
+        document.getElementById('btnResucitar').addEventListener('click', startGame);
+
+        // Teclado
+        window.addEventListener('keydown', handleKeydown);
+
+        window.gameInitialized = true;
+        console.log('[TALOS] Sistema inicializado');
+    }
+
+    function resizeGame() {
+        const container = document.getElementById('simGame');
+        if (!container || container.style.display === 'none') return;
+        W  = gameCanvas.width  = container.clientWidth  || 800;
+        H  = gameCanvas.height = container.clientHeight || 600;
+        cx = W / 2;
+        cy = H * .56;
+        R  = Math.min(W, H) * .36;
+        console.log(`[TALOS] Canvas: ${W}x${H}  cx:${cx} cy:${cy} R:${R}`);
+    }
+
+    function handleKeydown(e) {
+        if (!gameRunning) return;
+        const map = { f:'fireball', s:'shield', a:'boulder', r:'rage' };
+        const sk = map[e.key.toLowerCase()];
+        if (sk) { e.preventDefault(); useSkill(sk); }
+    }
+
+    // ---- AUDIO ----
+    function initAudio() {
+        if (!gameAudioCtx) gameAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (gameAudioCtx.state === 'suspended') gameAudioCtx.resume();
+    }
+
+    function playGameSound(type) {
+        if (!gameAudioCtx) return;
+        const osc  = gameAudioCtx.createOscillator();
+        const gain = gameAudioCtx.createGain();
+        osc.connect(gain); gain.connect(gameAudioCtx.destination);
+        const now = gameAudioCtx.currentTime;
+        switch(type) {
+            case 'explosion': {
+                const buf = gameAudioCtx.createBuffer(1, gameAudioCtx.sampleRate*.5, gameAudioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+                const ns = gameAudioCtx.createBufferSource(); ns.buffer=buf;
+                const flt = gameAudioCtx.createBiquadFilter(); flt.type='lowpass'; flt.frequency.value=1000;
+                const g2 = gameAudioCtx.createGain(); g2.gain.setValueAtTime(.3,now); g2.gain.exponentialRampToValueAtTime(.01,now+.5);
+                ns.connect(flt); flt.connect(g2); g2.connect(gameAudioCtx.destination); ns.start(); break;
+            }
+            case 'rise': osc.type='sine'; osc.frequency.setValueAtTime(50,now); osc.frequency.exponentialRampToValueAtTime(200,now+1); gain.gain.setValueAtTime(.3,now); gain.gain.linearRampToValueAtTime(0,now+1); osc.start(); osc.stop(now+1); break;
+            case 'alert': osc.type='square'; osc.frequency.setValueAtTime(440,now); osc.frequency.setValueAtTime(554,now+.1); osc.frequency.setValueAtTime(659,now+.2); gain.gain.setValueAtTime(.1,now); gain.gain.exponentialRampToValueAtTime(.01,now+.3); osc.start(); osc.stop(now+.3); break;
+            case 'skill': osc.type='sine'; osc.frequency.setValueAtTime(800,now); osc.frequency.exponentialRampToValueAtTime(1600,now+.15); gain.gain.setValueAtTime(.15,now); gain.gain.exponentialRampToValueAtTime(.01,now+.2); osc.start(); osc.stop(now+.2); break;
+        }
+    }
+
+    // ---- START ----
+    function startGame() {
+        initAudio();
+        const intro = document.getElementById('gameIntro');
+        intro.classList.add('hidden');
+        document.getElementById('gameOverScreen').classList.remove('visible');
+
+        gameRunning = true; gameTime = 0;
+        talosState = 'fallen'; talosRising = 0;
+        gameIchorLevel = 100; vueltas = 0; lastVuelta = 0; talosAngle = 0;
+        gameScore = 0; combo = 1; comboTimer = 0; heatLevel = 0;
+        currentWave = 1; waveTimer = 0; waveSpawnCount = 0;
+        shieldActive = false; rageActive = false;
+        Object.keys(SKILLS).forEach(k => { SKILLS[k].cd = 0; });
+        intruders = []; gameParticles = []; projectiles = [];
+        waves = []; stars = []; clouds = []; rocks = []; seaFoam = [];
+
+        document.getElementById('gameIntrusos').textContent = '0';
+        document.getElementById('gameScore').textContent = '0';
+        document.getElementById('gameWave').textContent = '1';
+
+        resizeGame();
+        initStars(); initWaves(); initClouds(); initRocks(); initSeaFoam();
+        updateGameHUD();
+
+        logGameEvent('⚡ Talos yace caído · Haz clic en el mar para enviar enemigos');
+        setTimeout(()=>logGameEvent('💡 Teclas: F=Llamarada  S=Escudo  A=Avalancha  R=Furia'),2000);
+
+        if (animationId) cancelAnimationFrame(animationId);
+        gameLoop();
+    }
+
+    function restartGame() {
+        startGame();
+    }
+
+    // ---- HUD ----
+    function updateGameHUD() {
+        const ip = document.getElementById('gameIchorPct');
+        const ib = document.getElementById('gameIchorBar');
+        const vu = document.getElementById('gameVueltas');
+        const pm = document.getElementById('gamePowerMode');
+        const sc = document.getElementById('gameScore');
+        const wv = document.getElementById('gameWave');
+        const cb = document.getElementById('gameCombo');
+        const tv = document.getElementById('gameTempVal');
+        const tb = document.getElementById('gameTempBar');
+
+        if(ip) ip.textContent = Math.round(gameIchorLevel)+'%';
+        if(ib) ib.style.width = Math.max(0,gameIchorLevel)+'%';
+        if(vu) vu.textContent = vueltas;
+        if(sc) sc.textContent = gameScore;
+        if(wv) wv.textContent = currentWave;
+        if(cb) cb.textContent = 'x'+combo;
+        if(tv) tv.textContent = Math.round(heatLevel)+'°';
+        if(tb) tb.style.width = Math.min(100,heatLevel)+'%';
+
+        if(pm) {
+            if(rageActive)         { pm.textContent='⚡ FURIA!';    pm.style.color='#ff00ff'; }
+            else if(shieldActive)  { pm.textContent='🛡️ PROTEGIDO'; pm.style.color='#00aaff'; }
+            else if(gameIchorLevel<25) { pm.textContent='⚠️ CRÍTICO'; pm.style.color='#ff0000'; }
+            else if(gameIchorLevel<50) { pm.textContent='🔸 DÉBIL';   pm.style.color='#ff8800'; }
+            else                   { pm.textContent='🔥 PODEROSO'; pm.style.color='#ffd700'; }
+        }
+
+        // cooldown bars
+        Object.keys(SKILLS).forEach(k => {
+            const bar = document.getElementById('cd'+k.charAt(0).toUpperCase()+k.slice(1));
+            const btn = document.getElementById('skill'+k.charAt(0).toUpperCase()+k.slice(1));
+            if(bar) bar.style.width = ((SKILLS[k].maxCd - SKILLS[k].cd) / SKILLS[k].maxCd * 100)+'%';
+            if(btn) btn.disabled = SKILLS[k].cd > 0;
+        });
+    }
+
+    function logGameEvent(msg) {
+        const log = document.getElementById('gameEventLog');
+        if(!log) return;
+        const item = document.createElement('div');
+        item.className='game-ev'; item.textContent=msg;
+        log.appendChild(item);
+        setTimeout(()=>{ if(item.parentNode) item.parentNode.removeChild(item); },3700);
+    }
+
+    function showCombo(n) {
+        const d = document.getElementById('comboDisplay');
+        if(!d) return;
+        d.innerHTML='';
+        if(n<=1) return;
+        const el = document.createElement('div');
+        el.className='combo-pop';
+        el.textContent = (n>=5?'⚡ ':'') + 'COMBO x'+n + (n>=10?' 🔥':'');
+        d.appendChild(el);
+        setTimeout(()=>{ if(el.parentNode) el.parentNode.removeChild(el); },1200);
+    }
+
+    // ---- HABILIDADES ----
+    function useSkill(name) {
+        if(!gameRunning || SKILLS[name].cd > 0) return;
+        if(talosState === 'fallen') { logGameEvent('⚠️ Talos está caído — no puede usar habilidades'); return; }
+        if(gameIchorLevel < 10)     { logGameEvent('❌ Ichor insuficiente'); return; }
+
+        SKILLS[name].cd = SKILLS[name].maxCd;
+        playGameSound('skill');
+
+        switch(name) {
+            case 'fireball': {
+                // Lanzar bola de fuego a todos los intrusos cercanos
+                const tx = cx + R*Math.cos(talosAngle);
+                const ty = cy + R*Math.sin(talosAngle);
+                let fired = 0;
+                intruders.filter(s=>!s.sunk&&!s.detected).forEach(s=>{
+                    projectiles.push(new Projectile(tx, ty, s.x, s.y, 'fireball'));
+                    fired++;
+                });
+                gameIchorLevel = Math.max(0, gameIchorLevel - 8);
+                heatLevel = Math.min(100, heatLevel + 20);
+                logGameEvent(fired>0 ? `🔥 Llamarada! ${fired} objetivo${fired>1?'s':''} alcanzado${fired>1?'s':''}` : '🔥 Llamarada disparada');
+                cameraShake = 8;
+                spawnGameParticle(tx, ty, 'fire', 20);
+                break;
+            }
+            case 'shield': {
+                shieldActive = true;
+                shieldTimer = 300; // 5 segundos aprox
+                gameIchorLevel = Math.max(0, gameIchorLevel - 12);
+                logGameEvent('🛡️ ¡Égida activada! Talos es invulnerable');
+                spawnGameParticle(cx+R*Math.cos(talosAngle), cy+R*Math.sin(talosAngle), 'steam', 15);
+                break;
+            }
+            case 'boulder': {
+                // Avalancha: destruye todas las naves en el mar
+                let count = 0;
+                intruders.filter(s=>!s.sunk&&!s.detected).forEach(s=>{
+                    s.sunk = true; s.sinkP = 0;
+                    spawnGameParticle(s.x, s.y, 'debris', 20);
+                    spawnGameParticle(s.x, s.y, 'fire', 10);
+                    addScore(150);
+                    count++;
+                });
+                gameIchorLevel = Math.max(0, gameIchorLevel - 15);
+                cameraShake = 18;
+                logGameEvent(count>0 ? `🪨 ¡Avalancha! ${count} nave${count>1?'s':''} destruida${count>1?'s':''}` : '🪨 Avalancha de rocas lanzada');
+                break;
+            }
+            case 'rage': {
+                rageActive = true;
+                rageTimer = 400;
+                CFG.talosSpeed = .008; // velocidad doble
+                gameIchorLevel = Math.max(0, gameIchorLevel - 20);
+                logGameEvent('⚡ ¡FURIA DIVINA! Velocidad y poder máximos');
+                spawnGameParticle(cx+R*Math.cos(talosAngle), cy+R*Math.sin(talosAngle), 'spark', 30);
+                cameraShake = 15;
+                break;
+            }
+        }
+        updateGameHUD();
+    }
+
+    function addScore(pts) {
+        const bonus = Math.floor(pts * combo);
+        gameScore += bonus;
+        updateGameHUD();
+    }
+
+    // ---- CLASES ----
+    class Projectile {
+        constructor(x, y, tx, ty, type) {
+            this.x = x; this.y = y;
+            this.type = type;
+            const dist = Math.hypot(tx-x, ty-y);
+            const speed = type==='fireball' ? 6 : 4;
+            this.vx = (tx-x)/dist*speed;
+            this.vy = (ty-y)/dist*speed;
+            this.life = 120;
+            this.target = {x:tx, y:ty};
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            this.life--;
+            // Buscar impacto con intrusos
+            intruders.forEach(s => {
+                if(!s.sunk && !s.detected && Math.hypot(this.x-s.x, this.y-s.y)<40) {
+                    s.detect();
+                    this.life = 0;
+                    spawnGameParticle(this.x, this.y, 'fire', 15);
+                    spawnGameParticle(this.x, this.y, 'spark', 10);
+                }
+            });
+            return this.life>0;
+        }
+        draw(ctx) {
+            ctx.save();
+            if(this.type==='fireball') {
+                ctx.shadowColor='#ff4400'; ctx.shadowBlur=20;
+                ctx.fillStyle='#ff6600';
+                ctx.beginPath(); ctx.arc(this.x, this.y, 8, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle='#ffcc00';
+                ctx.beginPath(); ctx.arc(this.x, this.y, 4, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+        }
+    }
+
+    class GameParticle {
+        constructor(x, y, type) {
+            this.x=x; this.y=y; this.type=type;
+            this.life=rand(40,100); this.maxLife=this.life;
+            switch(type) {
+                case 'spark':  { const a=rand(0,Math.PI*2),sp=rand(3,8); this.vx=Math.cos(a)*sp; this.vy=Math.sin(a)*sp-3; this.col=`hsl(${rand(35,55)},100%,${rand(50,75)}%)`; this.size=rand(2,5); break; }
+                case 'ichor':  { const ia=rand(0,Math.PI*2); this.vx=Math.cos(ia)*rand(.5,2.5); this.vy=Math.sin(ia)*rand(.5,2.5); this.col=`hsla(${rand(20,40)},100%,58%,${rand(.6,1)})`; this.size=rand(3,9); break; }
+                case 'steam':  { this.vx=rand(-.6,.6); this.vy=rand(-1.2,-2.8); this.col=`rgba(200,200,220,${rand(.2,.45)})`; this.size=rand(10,22); break; }
+                case 'fire':   { this.vx=rand(-.8,.8); this.vy=rand(-3,-6); this.col=`hsla(${rand(0,28)},100%,${rand(40,65)}%,${rand(.7,1)})`; this.size=rand(5,14); break; }
+                case 'water':  { this.vx=rand(-1.5,1.5); this.vy=rand(-4,-1.5); this.col=`rgba(100,180,255,${rand(.4,.8)})`; this.size=rand(2,7); break; }
+                case 'debris': { this.vx=rand(-2,2); this.vy=rand(-5,-2); this.col=`hsl(${rand(20,40)},${rand(20,40)}%,${rand(28,48)}%)`; this.size=rand(4,10); this.rot=rand(0,Math.PI*2); this.rs=rand(-.2,.2); break; }
+                default:       { this.vx=0; this.vy=-1; this.col='#fff'; this.size=3; }
+            }
+        }
+        update() {
+            this.x+=this.vx; this.y+=this.vy; this.vx*=.96; this.vy*=.96;
+            if(this.type!=='steam'&&this.type!=='fire') this.vy+=CFG.gravity*.35;
+            if(this.type==='steam'||this.type==='fire') this.size*=1.025;
+            if(this.type==='debris') this.rot+=this.rs;
+            return --this.life>0;
+        }
+        draw(ctx) {
+            const a=this.life/this.maxLife;
+            ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=this.col;
+            if(this.type==='spark'||this.type==='ichor') { ctx.shadowColor=this.col; ctx.shadowBlur=14; }
+            if(this.type==='debris') { ctx.translate(this.x,this.y); ctx.rotate(this.rot); ctx.fillRect(-this.size/2,-this.size/2,this.size,this.size); }
+            else { ctx.beginPath(); ctx.arc(this.x,this.y,this.size*a,0,Math.PI*2); ctx.fill(); }
+            ctx.restore();
+        }
+    }
+
+    function spawnGameParticle(x,y,type,n) { for(let i=0;i<n;i++) gameParticles.push(new GameParticle(x,y,type)); }
+
+    class EnemyShip {
+        constructor(x, y, waveNum) {
+            this.x=x; this.y=y;
+            this.speed=rand(.45,1.1)*(1+waveNum*.08);
+            this.angle=Math.atan2(cy-y,cx-x);
+            this.detected=false; this.sunk=false; this.sinkP=0;
+            this.type=Math.random()>.6?'trireme':Math.random()>.5?'pentekonter':'merchant';
+            this.oarePhase=rand(0,Math.PI*2);
+            this.onFire=false;
+            // Tipos especiales en oleadas altas
+            this.isBoss = waveNum >= 4 && Math.random() < .15;
+            this.hp = this.isBoss ? 3 : 1;
+            this.maxHp = this.hp;
+        }
+        update() {
+            if(this.sunk) { this.sinkP+=.015; return this.sinkP<1; }
+            if(!this.detected) {
+                const dx=cx-this.x, dy=cy-this.y, d=Math.hypot(dx,dy);
+                if(d>15) { this.x+=dx/d*this.speed; this.y+=dy/d*this.speed; this.angle=Math.atan2(dy,dx); }
+                if(Math.random()<.35) spawnGameParticle(this.x-Math.cos(this.angle)*30, this.y-Math.sin(this.angle)*30,'water',2);
+            }
+            if(this.onFire&&Math.random()<.25) spawnGameParticle(rand(this.x-15,this.x+15),rand(this.y-25,this.y),'fire',2);
+            return true;
+        }
+        draw(ctx) {
+            ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.angle+Math.PI/2);
+            if(this.sunk) { ctx.globalAlpha=1-this.sinkP; ctx.scale(1-this.sinkP*.35,1-this.sinkP*.55); }
+            if(this.isBoss) ctx.scale(1.6,1.6);
+            if(this.type==='trireme') this.drawTrireme(ctx);
+            else if(this.type==='pentekonter') this.drawPentekonter(ctx);
+            else this.drawMerchant(ctx);
+            // HP bar para boss
+            if(this.isBoss && !this.sunk) {
+                ctx.rotate(-(this.angle+Math.PI/2)); ctx.rotate(0);
+                ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(-20,-45,40,7);
+                ctx.fillStyle=this.hp>1?'#ff4444':'#ff0000';
+                ctx.fillRect(-20,-45,40*(this.hp/this.maxHp),7);
+            }
+            ctx.restore();
+        }
+        drawTrireme(ctx) {
+            const s=26;
+            ctx.fillStyle='#4a3828'; ctx.beginPath();
+            ctx.moveTo(0,-s); ctx.lineTo(-s*.62,0); ctx.lineTo(-s*.52,s); ctx.lineTo(s*.52,s); ctx.lineTo(s*.62,0); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle='#6a5040'; ctx.lineWidth=2; ctx.stroke();
+            ctx.strokeStyle='#3a2818'; ctx.lineWidth=1.8;
+            for(let lv=-1;lv<=1;lv++) for(let i=-4;i<=4;i+=2) {
+                const oa=Math.sin(gameTime*.012+this.oarePhase+i*.3)*.32;
+                ctx.save(); ctx.translate(i*s*.12,lv*s*.35); ctx.rotate(oa);
+                ctx.beginPath(); ctx.moveTo(-s*.42,0); ctx.lineTo(-s*.92,0); ctx.stroke(); ctx.restore();
+            }
+            ctx.fillStyle='#5a4a3a'; ctx.fillRect(-3,-s*.8,6,s*1.2);
+            ctx.fillStyle=this.detected?'rgba(200,170,130,.25)':'rgba(200,170,130,.72)';
+            ctx.beginPath(); ctx.moveTo(0,-s*.7); ctx.lineTo(-s*.52,-s*.2); ctx.lineTo(0,-s*.3); ctx.lineTo(s*.52,-s*.2); ctx.closePath(); ctx.fill();
+        }
+        drawPentekonter(ctx) {
+            const s=20;
+            ctx.fillStyle='#4a3828'; ctx.beginPath(); ctx.ellipse(0,0,s*.42,s*1.2,0,0,Math.PI*2); ctx.fill();
+            ctx.strokeStyle='#3a2818'; ctx.lineWidth=1.5;
+            for(let sd of [-1,1]) for(let i=-7;i<=7;i+=2) {
+                const oa=Math.sin(gameTime*.012+this.oarePhase+i*.22)*.28*sd;
+                ctx.save(); ctx.translate(sd*s*.35,i*s*.12); ctx.rotate(oa);
+                ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(sd*s*.42,0); ctx.stroke(); ctx.restore();
+            }
+        }
+        drawMerchant(ctx) {
+            const s=24;
+            ctx.fillStyle='#5a4838'; ctx.beginPath();
+            ctx.moveTo(0,-s*.85); ctx.lineTo(-s*.68,-s*.18); ctx.lineTo(-s*.58,s*.58); ctx.lineTo(s*.58,s*.58); ctx.lineTo(s*.68,-s*.18); ctx.closePath(); ctx.fill();
+            ctx.fillStyle='#6a5848'; ctx.fillRect(-4,-s*1.05,8,s*1.75);
+            ctx.fillStyle=this.detected?'rgba(195,165,125,.25)':'rgba(195,165,125,.78)';
+            ctx.fillRect(-s*.68,-s*.98,s*1.36,s*1.15);
+        }
+        detect() {
+            if(this.detected||this.sunk) return;
+            if(!shieldActive && gameIchorLevel<=20) return; // Sin poder no puede atacar
+
+            // Boss necesita varios impactos
+            if(this.isBoss) {
+                this.hp--;
+                spawnGameParticle(this.x,this.y,'fire',10);
+                cameraShake=6;
+                if(this.hp>0) { logGameEvent(`⚔️ ¡Nave Capitana dañada! ${this.hp} vida${this.hp>1?'s':''}restante${this.hp>1?'s':''}`); return; }
+            }
+
+            this.detected=true;
+            const intrusosEl=document.getElementById('gameIntrusos');
+            if(intrusosEl) intrusosEl.textContent=parseInt(intrusosEl.textContent)+1;
+            spawnGameParticle(this.x,this.y,'fire',25);
+            spawnGameParticle(this.x,this.y,'debris',15);
+
+            // Combo
+            comboTimer=180;
+            combo++;
+            addScore(this.isBoss?500:100);
+            showCombo(combo);
+
+            if(talosState==='fallen') {
+                talosState='rising'; cameraShake=22;
+                playGameSound('rise');
+                logGameEvent('⚡ ¡TALOS SE LEVANTA! El guardián despierta');
+            } else {
+                playGameSound('alert');
+            }
+
+            // Calentar
+            heatLevel=Math.min(100,heatLevel+10);
+
+            setTimeout(()=>{
+                this.sunk=true; this.onFire=true;
+                playGameSound('explosion');
+                spawnGameParticle(this.x,this.y,'fire',30);
+                spawnGameParticle(this.x,this.y,'water',20);
+                spawnGameParticle(this.x,this.y,'debris',20);
+                cameraShake=12;
+                gameIchorLevel=Math.min(100,gameIchorLevel+5);
+                updateGameHUD();
+            },2000);
+        }
+    }
+
+    // ---- SISTEMA DE OLEADAS ----
+    function updateWaveSystem() {
+        waveTimer++;
+        const baseInterval = Math.max(80, 200 - currentWave*15);
+        const maxPerWave   = 3 + currentWave*2;
+
+        if(waveTimer >= baseInterval && waveSpawnCount < maxPerWave) {
+            spawnEnemy();
+            waveTimer = 0;
+            waveSpawnCount++;
+        }
+
+        // Avanzar oleada cuando se destruyen todos
+        const activeShips = intruders.filter(s=>!s.sunk||s.sinkP<1).length;
+        if(waveSpawnCount >= maxPerWave && activeShips === 0) {
+            currentWave++;
+            waveSpawnCount=0; waveTimer=0;
+            document.getElementById('gameWave').textContent=currentWave;
+            logGameEvent(`🌊 ¡OLA ${currentWave}! Los enemigos se vuelven más fuertes`);
+            gameIchorLevel=Math.min(100,gameIchorLevel+15);
+            gameScore+=currentWave*50;
+            updateGameHUD();
+        }
+    }
+
+    function spawnEnemy() {
+        const angle = rand(0,Math.PI*2);
+        const dist  = R*1.5+rand(0,R*.4);
+        const x = cx+Math.cos(angle)*dist;
+        const y = cy+Math.sin(angle)*dist;
+        // Comprobar que está dentro del canvas
+        if(x<0||x>W||y<0||y>H) return;
+        intruders.push(new EnemyShip(x,y,currentWave));
+    }
+
+    // ---- ENTORNO ----
+    function initStars() { stars=[]; for(let i=0;i<CFG.starCount;i++) stars.push({x:Math.random()*W,y:Math.random()*H*.5,size:rand(.4,2.2),b:rand(.3,1),ts:rand(.01,.05),tp:rand(0,Math.PI*2),col:Math.random()>.9?'#ffe4b5':'#ffffff'}); }
+    function drawStars(ctx) { stars.forEach(s=>{s.tp+=s.ts;const a=s.b*(.4+Math.sin(s.tp)*.6);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=s.col;ctx.shadowColor=s.col;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(s.x,s.y,s.size,0,Math.PI*2);ctx.fill();ctx.restore();}); }
+    function initClouds() { clouds=[]; for(let i=0;i<CFG.cloudCount;i++) clouds.push({x:Math.random()*W,y:rand(20,H*.3),w:rand(200,500),h:rand(60,130),speed:rand(.1,.4),op:rand(.08,.3),layers:Math.floor(rand(3,7))}); }
+    function drawClouds(ctx) { clouds.forEach(c=>{c.x+=c.speed;if(c.x>W+c.w)c.x=-c.w;ctx.save();ctx.globalAlpha=c.op;for(let i=0;i<c.layers;i++){const ox=(i-c.layers/2)*c.w*.25,oy=Math.sin(i*1.4)*c.h*.35,r=c.h*(.5+Math.sin(i)*.25),g=ctx.createRadialGradient(c.x+ox,c.y+oy,0,c.x+ox,c.y+oy,r*2.5);g.addColorStop(0,'rgba(230,215,200,.55)');g.addColorStop(.5,'rgba(180,165,145,.2)');g.addColorStop(1,'rgba(150,140,130,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x+ox,c.y+oy,r*2.5,0,Math.PI*2);ctx.fill();}ctx.restore();}); }
+    function initRocks() { rocks=[]; for(let i=0;i<CFG.rockCount;i++){const a=rand(0,Math.PI*2),d=R*.55+rand(0,R*.9),rk={x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,size:rand(18,75),rot:rand(0,Math.PI*2),col:`hsl(${rand(18,30)},${rand(12,22)}%,${rand(18,32)}%)`,pts:[]};const np=Math.floor(rand(6,10));for(let j=0;j<np;j++){const ang=(j/np)*Math.PI*2,r2=rk.size*(.55+Math.random()*.65);rk.pts.push({x:Math.cos(ang)*r2,y:Math.sin(ang)*r2});}rocks.push(rk);} }
+    function drawRocks(ctx) { rocks.forEach(r=>{ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();r.pts.forEach((p,i)=>i?ctx.lineTo(p.x+4,p.y+7):ctx.moveTo(p.x+4,p.y+7));ctx.closePath();ctx.fill();ctx.fillStyle=r.col;ctx.beginPath();r.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();ctx.globalAlpha=.25;ctx.fillStyle='#7aaa9a';ctx.beginPath();ctx.arc(-r.size*.18,-r.size*.22,r.size*.12,0,Math.PI*2);ctx.fill();ctx.restore();}); }
+    function initWaves() { waves=[]; for(let i=0;i<CFG.waveCount;i++) waves.push({angle:rand(0,Math.PI*2),radius:R*1.3+rand(0,R*1.3),speed:rand(.001,.006),amp:rand(12,35),freq:rand(3,7),phase:rand(0,Math.PI*2),size:rand(2,7),breaker:Math.random()>.65}); }
+    function drawWaves(ctx) {
+        waves.forEach(w=>{
+            w.angle+=w.speed; w.phase+=.014;
+            const wr=w.radius+Math.sin(w.phase)*w.amp;
+            const x=cx+Math.cos(w.angle)*wr, y=cy+Math.sin(w.angle)*wr;
+            const a=.15+Math.sin(w.angle*w.freq+w.phase)*.12;
+            const sz=w.size*(1+Math.sin(w.phase*2)*.35);
+            ctx.save();
+            if(w.breaker){ ctx.globalAlpha=a*.55;ctx.fillStyle='#7ec8ff';ctx.shadowColor='#7ec8ff';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,sz*2.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=a*.8;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,sz,0,Math.PI*2);ctx.fill();}
+            else{ ctx.globalAlpha=a;ctx.fillStyle='#5aaaf0';ctx.shadowColor='#5aaaf0';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,sz,0,Math.PI*2);ctx.fill();}
+            ctx.restore();
+        });
+    }
+    function initSeaFoam() { seaFoam=[]; for(let i=0;i<40;i++) seaFoam.push({x:rand(cx-R*2,cx+R*2),y:rand(cy-R*2,cy+R*2),life:rand(0,100),maxLife:rand(70,140),size:rand(2,10),vx:rand(-.3,.3),vy:rand(-.3,.3)}); }
+    function drawSeaFoam(ctx) {
+        seaFoam=seaFoam.filter(f=>{
+            f.x+=f.vx;f.y+=f.vy;f.life++;
+            const a=Math.sin((f.life/f.maxLife)*Math.PI)*.55;
+            ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(f.x,f.y,f.size*(1+Math.sin(f.life*.09)*.25),0,Math.PI*2);ctx.fill();ctx.restore();
+            return f.life<f.maxLife;
+        });
+        if(Math.random()<.1) seaFoam.push({x:cx+rand(-R*1.7,R*1.7),y:cy+rand(-R*1.7,R*1.7),life:0,maxLife:rand(70,140),size:rand(2,10),vx:rand(-.3,.3),vy:rand(-.3,.3)});
+    }
+
+    // ---- ISLA ----
+    function drawIsland(ctx) {
+        const seaG=ctx.createRadialGradient(cx,cy,R*.25,cx,cy,R*2.6);
+        seaG.addColorStop(0,'#0e2d52');seaG.addColorStop(.28,'#091e3a');seaG.addColorStop(.6,'#050f22');seaG.addColorStop(1,'#020710');
+        ctx.fillStyle=seaG; ctx.fillRect(0,0,W,H);
+        ctx.save();ctx.globalAlpha=.1+Math.sin(gameTime*.0009)*.04;ctx.fillStyle='#d8e8ff';ctx.beginPath();ctx.ellipse(cx+R*.35,cy-R*.92,R*.85,R*.22,-.18,0,Math.PI*2);ctx.fill();ctx.restore();
+        ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=55;ctx.shadowOffsetY=18;
+        ctx.beginPath();ctx.moveTo(cx-R*.48,cy-R*.08);ctx.bezierCurveTo(cx-R*.58,cy-R*.48,cx+R*.28,cy-R*.58,cx+R*.58,cy-R*.18);ctx.bezierCurveTo(cx+R*.68,cy+R*.28,cx+R*.38,cy+R*.58,cx-R*.18,cy+R*.48);ctx.bezierCurveTo(cx-R*.48,cy+R*.38,cx-R*.58,cy+R*.08,cx-R*.48,cy-R*.08);ctx.closePath();
+        const isG=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.72);
+        isG.addColorStop(0,'#5c4232');isG.addColorStop(.38,'#3e2a1c');isG.addColorStop(.7,'#2c2018');isG.addColorStop(1,'#1c1510');
+        ctx.fillStyle=isG; ctx.fill(); ctx.strokeStyle=GOLD+'2a'; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+
+        // Escudo visual
+        if(shieldActive) {
+            ctx.save();
+            ctx.globalAlpha=.18+Math.sin(gameTime*.04)*.08;
+            ctx.strokeStyle='#00aaff'; ctx.lineWidth=4;
+            ctx.shadowColor='#00aaff'; ctx.shadowBlur=30;
+            ctx.beginPath(); ctx.arc(cx,cy,R*.75,0,Math.PI*2); ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    // ---- TALOS ----
+    function drawFallenTalos(ctx) {
+        const tx=cx+R*Math.cos(talosAngle);
+        const ty=cy+R*Math.sin(talosAngle);
+        const sc=Math.min(W,H)*.048;
+        ctx.save(); ctx.translate(tx,ty);
+        const fallA=talosState==='fallen'?Math.PI/2.1:talosState==='rising'?lerp(Math.PI/2.1,0,talosRising):0;
+        ctx.rotate(fallA);
+
+        function bronzeGrad(cx2,cy2,r2){
+            const g=ctx.createRadialGradient(cx2-sc*.25,cy2-sc*.3,0,cx2,cy2,r2);
+            g.addColorStop(0,'#f5dca0');g.addColorStop(.18,BRONZE_LIGHT);g.addColorStop(.35,COPPER);
+            g.addColorStop(.55,VERDIGRIS);g.addColorStop(.72,BRONZE_DARK);g.addColorStop(.88,PATIN);g.addColorStop(1,'#1e0e04');
+            return g;
+        }
+
+        // Glow de ichor
+        ctx.save();
+        let glowMult = rageActive ? 2 : 1;
+        ctx.globalAlpha=(gameIchorLevel/100)*(.25+Math.sin(gameTime*.004)*.1)*glowMult;
+        const glowCol = rageActive ? 'rgba(255,0,255,' : 'rgba(255,140,30,';
+        const glowG=ctx.createRadialGradient(0,0,0,0,0,sc*2.8);
+        glowG.addColorStop(0,glowCol+'0.8)');glowG.addColorStop(.5,glowCol+'0.2)');glowG.addColorStop(1,glowCol+'0)');
+        ctx.fillStyle=glowG;ctx.beginPath();ctx.arc(0,0,sc*2.8,0,Math.PI*2);ctx.fill();ctx.restore();
+
+        // Sombra
+        ctx.save();ctx.globalAlpha=.3*(1-talosRising*.4);ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(sc*.4,sc*1.4,sc*1.4,sc*.4,.15,0,Math.PI*2);ctx.fill();ctx.restore();
+
+        const legSpread=talosState==='fallen'?.55:lerp(.55,0,talosRising);
+
+        // Pierna izquierda
+        ctx.save();
+        const lg=bronzeGrad(-sc*.28,sc*.8,sc*.8);
+        ctx.strokeStyle=lg; ctx.lineWidth=sc*.28; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(-sc*.28,sc*.7); ctx.lineTo(-sc*.38+legSpread*sc*.6,sc*1.5); ctx.stroke();
+        ctx.fillStyle=lg;ctx.beginPath();ctx.arc(-sc*.35+legSpread*sc*.35,sc*1.08,sc*.18,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+
+        // Torso
+        ctx.save();
+        const tg=bronzeGrad(0,sc*.2,sc*.9);
+        ctx.strokeStyle=tg; ctx.lineWidth=sc*.34; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(-sc*.28,sc*.7); ctx.lineTo(0,-sc*.2); ctx.stroke();
+        // Engranajes de pecho
+        [-.15,.15].forEach(ox=>{
+            ctx.beginPath(); ctx.arc(ox*sc,-sc*.05,sc*.14,0,Math.PI*2);
+            ctx.fillStyle=GEAR_COLOR; ctx.fill();
+            ctx.beginPath(); ctx.arc(ox*sc,-sc*.05,sc*.07,0,Math.PI*2);
+            ctx.fillStyle=GEAR_DARK; ctx.fill();
+        });
+        ctx.restore();
+
+        // Brazo derecho
+        ctx.save();
+        const ag=bronzeGrad(sc*.35,sc*.1,sc*.5);
+        ctx.strokeStyle=ag; ctx.lineWidth=sc*.22; ctx.lineCap='round';
+        const armRaise=talosState==='fallen'?0:lerp(0,1,talosRising);
+        ctx.beginPath(); ctx.moveTo(0,-sc*.1); ctx.lineTo(sc*.5+armRaise*sc*.3,(sc*.4-armRaise*sc*.4)); ctx.stroke();
+        ctx.restore();
+
+        // Cabeza
+        ctx.save(); ctx.translate(0,-sc*.9);
+        const headTilt=talosState==='fallen'?-.35:lerp(-.35,0,talosRising);
+        ctx.rotate(headTilt);
+        const hg=bronzeGrad(0,-sc*.12,sc*.58);
+        ctx.fillStyle=hg; ctx.beginPath();
+        ctx.moveTo(-sc*.44,sc*.25);ctx.quadraticCurveTo(-sc*.56,sc*.05,-sc*.55,-sc*.15);ctx.quadraticCurveTo(-sc*.5,-sc*.52,-sc*.2,-sc*.65);ctx.quadraticCurveTo(0,-sc*.72,sc*.2,-sc*.65);ctx.quadraticCurveTo(sc*.5,-sc*.52,sc*.55,-sc*.15);ctx.quadraticCurveTo(sc*.56,sc*.05,sc*.44,sc*.25);ctx.closePath();ctx.fill();
+
+        // Ojos
+        const eyeInt=talosState==='fallen'?.15:talosState==='rising'?lerp(.15,1,talosRising):(gameIchorLevel/100);
+        const eyeCol=rageActive?'#ff00ff':gameIchorLevel<30?'#ff2200':'#ffd700';
+        [[-sc*.15,sc*.04],[sc*.15,sc*.04]].forEach(([ox,oy])=>{
+            ctx.fillStyle='#0d0500';ctx.beginPath();ctx.ellipse(ox,oy,sc*.13,sc*.11,0,0,Math.PI*2);ctx.fill();
+            ctx.save();ctx.globalAlpha=.3+eyeInt*.7;ctx.fillStyle=eyeCol;ctx.shadowColor=eyeCol;ctx.shadowBlur=25*eyeInt;
+            ctx.beginPath();ctx.ellipse(ox,oy,sc*.1,sc*.09,0,0,Math.PI*2);ctx.fill();ctx.restore();
+        });
+
+        // Casco
+        ctx.fillStyle=BRONZE; ctx.beginPath();
+        ctx.moveTo(-sc*.35,-sc*.55);ctx.lineTo(-sc*.5,-sc*.82);ctx.lineTo(0,-sc*.92);ctx.lineTo(sc*.5,-sc*.82);ctx.lineTo(sc*.35,-sc*.55);ctx.closePath();ctx.fill();
+        ctx.restore();
+
+        // Vena de ichor
+        ctx.save();
+        const ichorPulse=Math.sin(gameTime*.007)*(.3+gameIchorLevel*.003);
+        ctx.strokeStyle=rageActive?'#ff00ff':ICHOR;
+        ctx.lineWidth=sc*.09;ctx.lineCap='round';
+        ctx.shadowColor=rageActive?'#ff00ff':ICHOR;ctx.shadowBlur=18+ichorPulse*8;ctx.globalAlpha=.65+ichorPulse*.35;
+        const ankleX=-sc*.3+legSpread*sc*.8, ankleY=sc*1.6;
+        ctx.beginPath();ctx.moveTo(ankleX,ankleY);ctx.quadraticCurveTo(-sc*.4,sc*.5,-sc*.32,sc*.1);ctx.quadraticCurveTo(-sc*.2,-sc*.2,-sc*.12,-sc*.55);ctx.stroke();
+        if(talosState==='fallen'&&Math.random()<.04) spawnGameParticle(tx+Math.cos(fallA)*ankleX-Math.sin(fallA)*ankleY,ty+Math.sin(fallA)*ankleX+Math.cos(fallA)*ankleY,'ichor',3);
+        ctx.restore();
+
+        // Clavo
+        ctx.save();ctx.translate(ankleX+sc*.5,ankleY+sc*.35);ctx.rotate(Math.sin(gameTime*.003)*.08+.4);
+        ctx.shadowColor=GOLD;ctx.shadowBlur=15;ctx.fillStyle=GOLD;
+        ctx.beginPath();ctx.moveTo(-sc*.12,-sc*.04);ctx.lineTo(sc*.12,-sc*.04);ctx.lineTo(sc*.12,sc*.04);ctx.lineTo(-sc*.12,sc*.04);ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+    }
+
+    function drawMedea(ctx) {
+        if(!medea.visible) return;
+        const tx=cx+R*Math.cos(talosAngle);
+        const ty=cy+R*Math.sin(talosAngle);
+        const sc=Math.min(W,H)*.048;
+        const fallA=talosState==='fallen'?Math.PI/2.1:talosState==='rising'?lerp(Math.PI/2.1,0,talosRising):0;
+        const ox=Math.cos(fallA-Math.PI*.3)*sc*1.4, oy=Math.sin(fallA-Math.PI*.3)*sc*1.4-sc*.8;
+        const mx=tx+ox, my=ty+oy;
+        medea.gestPhase+=.025;
+        ctx.save();ctx.translate(mx,my);
+        // Aura
+        ctx.save();ctx.globalAlpha=.12+Math.sin(medea.gestPhase*.7)*.06;
+        const ag=ctx.createRadialGradient(0,-sc*.3,0,0,-sc*.3,sc*.8);
+        ag.addColorStop(0,'rgba(150,100,220,.8)');ag.addColorStop(.5,'rgba(80,50,160,.3)');ag.addColorStop(1,'rgba(80,50,160,0)');
+        ctx.fillStyle=ag;ctx.beginPath();ctx.arc(0,-sc*.3,sc*.8,0,Math.PI*2);ctx.fill();ctx.restore();
+        // Vestido
+        const dg=ctx.createLinearGradient(-sc*.25,-sc*.5,sc*.25,sc*.3);
+        dg.addColorStop(0,'#9060c8');dg.addColorStop(.4,'#7040a8');dg.addColorStop(.8,'#502888');dg.addColorStop(1,'#301860');
+        ctx.fillStyle=dg;ctx.beginPath();ctx.moveTo(-sc*.14,-sc*.1);ctx.quadraticCurveTo(-sc*.28,sc*.15,-sc*.22,sc*.42);ctx.lineTo(sc*.22,sc*.42);ctx.quadraticCurveTo(sc*.28,sc*.15,sc*.14,-sc*.1);ctx.closePath();ctx.fill();
+        // Cabeza
+        ctx.fillStyle='#c8a080';ctx.beginPath();ctx.arc(0,-sc*.45,sc*.22,0,Math.PI*2);ctx.fill();
+        // Cabello
+        ctx.fillStyle='#1a0830';ctx.beginPath();ctx.arc(0,-sc*.52,sc*.24,Math.PI,Math.PI*2);ctx.fill();
+        // Brazo gesticulando
+        const ga=Math.sin(medea.gestPhase)*.5;
+        ctx.save();ctx.translate(sc*.18,-sc*.15);ctx.rotate(ga);
+        ctx.strokeStyle='#c8a080';ctx.lineWidth=sc*.09;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sc*.35,-sc*.3);ctx.stroke();ctx.restore();
+        ctx.restore();
+    }
+
+    // ---- MINIMAPA ----
+    function drawMinimap() {
+        if(!miniCtx) return;
+        miniCtx.fillStyle='rgba(8,4,2,.96)';miniCtx.fillRect(0,0,200,200);
+        const sc2=200/(R*3.2), mcx=100, mcy=100;
+        miniCtx.fillStyle='#3a2515';miniCtx.beginPath();miniCtx.arc(mcx,mcy,R*.48*sc2,0,Math.PI*2);miniCtx.fill();
+        miniCtx.fillStyle='#22160d';
+        rocks.forEach(r=>{const rx=mcx+(r.x-cx)*sc2,ry=mcy+(r.y-cy)*sc2;miniCtx.beginPath();miniCtx.arc(rx,ry,2.5,0,Math.PI*2);miniCtx.fill();});
+        miniCtx.strokeStyle=GOLD+'44';miniCtx.lineWidth=2;miniCtx.setLineDash([4,5]);miniCtx.beginPath();miniCtx.arc(mcx,mcy,R*sc2,0,Math.PI*2);miniCtx.stroke();miniCtx.setLineDash([]);
+        const ttx=mcx+R*Math.cos(talosAngle)*sc2, tty=mcy+R*Math.sin(talosAngle)*sc2;
+        miniCtx.fillStyle=rageActive?'#ff00ff':talosState==='fallen'?'#ff4444':GOLD;
+        miniCtx.shadowColor=miniCtx.fillStyle;miniCtx.shadowBlur=8;
+        miniCtx.beginPath();miniCtx.arc(ttx,tty,talosState==='fallen'?5.5:4.5,0,Math.PI*2);miniCtx.fill();miniCtx.shadowBlur=0;
+        intruders.forEach(s=>{const sx=mcx+(s.x-cx)*sc2,sy=mcy+(s.y-cy)*sc2;miniCtx.fillStyle=s.isBoss?'#ff00ff':s.detected?'#ff4444':s.sunk?'#555':'#ddd';miniCtx.beginPath();miniCtx.arc(sx,sy,s.isBoss?6:s.detected?4.5:3,0,Math.PI*2);miniCtx.fill();});
+        miniCtx.strokeStyle=GOLD+'77';miniCtx.lineWidth=2;miniCtx.strokeRect(0,0,200,200);
+    }
+
+    // ---- CLICK PARA ENVIAR NAVES ----
+    function handleGameClick(e) {
+        if(!gameRunning) return;
+        const rect=gameCanvas.getBoundingClientRect();
+        const scaleX=W/rect.width, scaleY=H/rect.height;
+        const x=(e.clientX-rect.left)*scaleX;
+        const y=(e.clientY-rect.top)*scaleY;
+        if(Math.hypot(x-cx,y-cy)>R*.6) {
+            const ship=new EnemyShip(x,y,currentWave);
+            intruders.push(ship);
+            spawnGameParticle(x,y,'water',8);
+            const names={trireme:'Trirreme de guerra',pentekonter:'Pentecontera',merchant:'Nave mercante'};
+            logGameEvent(`🚢 ${ship.isBoss?'🔴 NAVE CAPITANA':''}${names[ship.type]} avistada`);
+        }
+    }
+
+    // ---- GAME OVER ----
+    function checkGameOver() {
+        // Muerte por sobrecalentamiento
+        if(heatLevel>=100 && !shieldActive) {
+            endGame(false,'⚠️ TALOS FUNDIDO POR SOBRECALENTAMIENTO');
+            return true;
+        }
+        // Muerte por ichor agotado (naves llegan a la isla sin poder)
+        const reached = intruders.filter(s=>!s.sunk&&!s.detected&&Math.hypot(s.x-cx,s.y-cy)<R*.2).length;
+        if(reached>=3 && gameIchorLevel<5) {
+            endGame(false,'💀 CRETA HA CAÍDO — TALOS DESACTIVADO');
+            return true;
+        }
+        return false;
+    }
+
+    function endGame(victory, reason) {
+        gameRunning = false;
+        if(animationId) cancelAnimationFrame(animationId);
+        const screen = document.getElementById('gameOverScreen');
+        const title  = document.getElementById('gameOverTitle');
+        const stats  = document.getElementById('gameOverStats');
+        title.textContent = victory ? '¡VICTORIA!' : 'CAÍDO';
+        title.className = 'game-over-title '+(victory?'victory':'defeat');
+        stats.innerHTML = `
+            ${reason}<br><br>
+            PUNTUACIÓN: ${gameScore}<br>
+            PATRULLAS: ${vueltas}<br>
+            NAVES HUNDIDAS: ${document.getElementById('gameIntrusos').textContent}<br>
+            OLEADAS COMPLETADAS: ${currentWave-1}
+        `;
+        screen.classList.add('visible');
+        CFG.talosSpeed = .0035; // reset velocidad
+    }
+
+    // ---- GAME LOOP ----
+    function gameLoop() {
+        if(!gameRunning) return;
+        gameTime+=16;
+
+        // Actualizar timers
+        if(comboTimer>0) { comboTimer--; if(comboTimer<=0) combo=1; }
+        if(shieldActive) { shieldTimer--; if(shieldTimer<=0) { shieldActive=false; logGameEvent('🛡️ Égida desactivada'); } }
+        if(rageActive)   { rageTimer--;  if(rageTimer<=0)   { rageActive=false; CFG.talosSpeed=.0035; logGameEvent('⚡ Furia divina terminada'); } }
+
+        // Enfriamiento
+        if(heatLevel>0 && !rageActive) heatLevel=Math.max(0,heatLevel-.08);
+
+        // Cooldowns
+        Object.keys(SKILLS).forEach(k=>{ if(SKILLS[k].cd>0) SKILLS[k].cd--; });
+
+        // Camera shake
+        let sx=0,sy=0;
+        if(cameraShake>0){sx=rand(-cameraShake,cameraShake);sy=rand(-cameraShake,cameraShake);cameraShake*=.94;if(cameraShake<.5)cameraShake=0;}
+        gameCtx.save(); gameCtx.translate(sx,sy);
+
+        // Dibujar escena
+        drawIsland(gameCtx);
+        drawStars(gameCtx);
+        drawClouds(gameCtx);
+        drawRocks(gameCtx);
+        drawWaves(gameCtx);
+        drawSeaFoam(gameCtx);
+        drawFallenTalos(gameCtx);
+        drawMedea(gameCtx);
+
+        // Proyectiles
+        projectiles=projectiles.filter(p=>{const a=p.update();if(a)p.draw(gameCtx);return a;});
+
+        // Intrusos
+        intruders=intruders.filter(ship=>{
+            const alive=ship.update();
+            if(alive){
+                ship.draw(gameCtx);
+                // Detección por proximidad a Talos
+                const ttx=cx+R*Math.cos(talosAngle), tty=cy+R*Math.sin(talosAngle);
+                if(Math.hypot(ship.x-ttx,ship.y-tty)<CFG.detectionRange&&!ship.detected&&!ship.sunk){
+                    ship.detect();
+                    if(ship.isBoss) logGameEvent('⚔️ ¡Nave Capitana en combate!');
+                    else logGameEvent('⚔️ Nave enemiga detectada · Talos ataca');
+                }
+            }
+            return alive;
+        });
+
+        // Partículas
+        gameParticles=gameParticles.filter(p=>{const a=p.update();if(a)p.draw(gameCtx);return a;});
+        gameCtx.restore();
+
+        // Minimapa
+        drawMinimap();
+
+        // Movimiento de Talos
+        const speed = rageActive ? CFG.talosSpeed*2 : CFG.talosSpeed;
+        talosAngle -= speed;
+
+        // Animación levantamiento
+        if(talosState==='rising'){
+            talosRising+=.007;
+            if(talosRising>=1){talosRising=1;talosState='active';logGameEvent('✓ Talos completamente restaurado · ¡Guardián activo!');}
+        }
+
+        // Patrullas completadas
+        if(talosAngle<=lastVuelta-Math.PI*2){
+            lastVuelta=talosAngle;vueltas++;
+            gameIchorLevel=Math.min(100,gameIchorLevel+28);
+            gameScore+=vueltas*25;
+            updateGameHUD();
+            logGameEvent(`🛡️ Patrulla ${vueltas} completada · Ichor +28%`);
+        }
+
+        // Recarga ichor
+        if(gameIchorLevel<100&&talosState!=='fallen') gameIchorLevel=Math.min(100,gameIchorLevel+CFG.ichorRecharge);
+
+        // Sistema de oleadas automático
+        if(talosState!=='fallen') updateWaveSystem();
+
+        // HUD y checks
+        updateGameHUD();
+        if(gameTime%300===0) checkGameOver();
+
+        animationId=requestAnimationFrame(gameLoop);
+    }
+
+    // Registrar click DESPUÉS de definir la función
+    document.addEventListener('DOMContentLoaded', ()=>{
+        const gc=document.getElementById('gameCanvas');
+        if(gc) gc.addEventListener('click', handleGameClick);
+    });
+    // Por si el DOM ya está listo
+    if(document.readyState!=='loading'){
+        const gc=document.getElementById('gameCanvas');
+        if(gc) gc.addEventListener('click', handleGameClick);
+    }
+    </script>
+
+    <!-- Three.js Scene -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        const container = document.getElementById('threeCanvasEntorno');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a1a);
+        scene.fog = new THREE.FogExp2(0x0a0a1a, 0.015);
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth/container.clientHeight, 0.1, 1000);
+        camera.position.set(6,4,8);
+        const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled=true;
+        renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+        renderer.toneMapping=THREE.ACESFilmicToneMapping;
+        container.appendChild(renderer.domElement);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping=true; controls.dampingFactor=0.05;
+        controls.autoRotate=true; controls.autoRotateSpeed=0.5;
+        controls.minDistance=3; controls.maxDistance=15;
+        controls.target.set(0,1.5,0);
+        scene.add(new THREE.AmbientLight(0x404060,0.5));
+        const sunLight=new THREE.DirectionalLight(0xfff5e0,2);
+        sunLight.position.set(5,10,5); sunLight.castShadow=true;
+        sunLight.shadow.mapSize.width=2048; sunLight.shadow.mapSize.height=2048;
+        scene.add(sunLight);
+        const rimLight=new THREE.SpotLight(0x4488ff,5);
+        rimLight.position.set(-5,5,-5); rimLight.lookAt(0,0,0); scene.add(rimLight);
+        const ichorLight=new THREE.PointLight(0xff4d00,2,10);
+        ichorLight.position.set(0,1,0.5); scene.add(ichorLight);
+        const talosGroup=new THREE.Group();
+        const bronzeMat=new THREE.MeshStandardMaterial({color:0xcd7f32,metalness:0.9,roughness:0.3});
+        const ichorMat=new THREE.MeshStandardMaterial({color:0xff4d00,emissive:0xff2200,emissiveIntensity:2,transparent:true,opacity:0.9});
+        const darkMetalMat=new THREE.MeshStandardMaterial({color:0x2a1a0a,metalness:0.8,roughness:0.7});
+        const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.8,1.8,8),bronzeMat); torso.position.y=1.4; torso.castShadow=true; talosGroup.add(torso);
+        const chest=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.8,0.4),bronzeMat); chest.position.set(0,1.8,0.4); chest.castShadow=true; talosGroup.add(chest);
+        const core=new THREE.Mesh(new THREE.SphereGeometry(0.2,16,16),ichorMat); core.position.set(0,1.8,0.6); talosGroup.add(core);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(0.5,32,32),bronzeMat); head.position.y=2.6; head.castShadow=true; talosGroup.add(head);
+        const crown=new THREE.Mesh(new THREE.TorusGeometry(0.35,0.05,8,16),bronzeMat); crown.position.y=2.8; crown.rotation.x=Math.PI/2; talosGroup.add(crown);
+        const eyeGeo=new THREE.SphereGeometry(0.08,16,16);
+        const lEye=new THREE.Mesh(eyeGeo,ichorMat); lEye.position.set(-0.2,2.7,0.4);
+        const rEye=new THREE.Mesh(eyeGeo,ichorMat); rEye.position.set(0.2,2.7,0.4);
+        talosGroup.add(lEye); talosGroup.add(rEye);
+        const shoulderGeo=new THREE.SphereGeometry(0.3,16,16);
+        const lSh=new THREE.Mesh(shoulderGeo,bronzeMat); lSh.position.set(-1,2,0);
+        const rSh=new THREE.Mesh(shoulderGeo,bronzeMat); rSh.position.set(1,2,0);
+        talosGroup.add(lSh); talosGroup.add(rSh);
+        const armGeo=new THREE.CylinderGeometry(0.2,0.15,1.2,8);
+        const lArm=new THREE.Mesh(armGeo,bronzeMat); lArm.position.set(-1.3,1.4,0); lArm.rotation.z=0.3;
+        const rArm=new THREE.Mesh(armGeo,bronzeMat); rArm.position.set(1.3,1.4,0); rArm.rotation.z=-0.3;
+        talosGroup.add(lArm); talosGroup.add(rArm);
+        const elbowGeo=new THREE.TorusGeometry(0.15,0.05,8,16);
+        const lElbow=new THREE.Mesh(elbowGeo,darkMetalMat); lElbow.position.set(-1.45,0.9,0); lElbow.rotation.z=0.3;
+        const rElbow=new THREE.Mesh(elbowGeo,darkMetalMat); rElbow.position.set(1.45,0.9,0); rElbow.rotation.z=-0.3;
+        talosGroup.add(lElbow); talosGroup.add(rElbow);
+        const hipGeo=new THREE.SphereGeometry(0.35,16,16);
+        const lHip=new THREE.Mesh(hipGeo,bronzeMat); lHip.position.set(-0.4,0.6,0);
+        const rHip=new THREE.Mesh(hipGeo,bronzeMat); rHip.position.set(0.4,0.6,0);
+        talosGroup.add(lHip); talosGroup.add(rHip);
+        const legGeo=new THREE.CylinderGeometry(0.25,0.2,1.4,8);
+        const lLeg=new THREE.Mesh(legGeo,bronzeMat); lLeg.position.set(-0.4,0,0);
+        const rLeg=new THREE.Mesh(legGeo,bronzeMat); rLeg.position.set(0.4,0,0);
+        talosGroup.add(lLeg); talosGroup.add(rLeg);
+        const ankleGeo=new THREE.CylinderGeometry(0.22,0.22,0.3,8);
+        const lAnkle=new THREE.Mesh(ankleGeo,bronzeMat); lAnkle.position.set(-0.4,-0.7,0);
+        const rAnkle=new THREE.Mesh(ankleGeo,bronzeMat); rAnkle.position.set(0.4,-0.7,0);
+        talosGroup.add(lAnkle); talosGroup.add(rAnkle);
+        const nailMat=new THREE.MeshStandardMaterial({color:0xff0000,emissive:0xff0000,emissiveIntensity:0.5,metalness:0.8,roughness:0.2});
+        const nail=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.4,6),nailMat);
+        nail.position.set(0.4,-0.7,0.25); nail.rotation.x=Math.PI/2; nail.rotation.z=0.2; talosGroup.add(nail);
+        const labelDiv=document.createElement('div');
+        labelDiv.textContent='⚠️ PUNTO DÉBIL'; labelDiv.style.cssText='color:#ff0000;font-family:Orbitron;font-size:12px;font-weight:bold;text-shadow:0 0 10px #f00';
+        const label=new CSS2DObject(labelDiv); label.position.set(0.4,-0.5,0.5); talosGroup.add(label);
+        const gearGeo=new THREE.TorusGeometry(0.3,0.05,8,16);
+        const gear1=new THREE.Mesh(gearGeo,darkMetalMat); gear1.position.set(0,1.4,0.3); gear1.rotation.x=Math.PI/2; talosGroup.add(gear1);
+        const gear2=new THREE.Mesh(gearGeo,darkMetalMat); gear2.position.set(0,1.4,0.35); gear2.rotation.x=Math.PI/2; gear2.rotation.y=Math.PI/4; talosGroup.add(gear2);
+        const groundGeo=new THREE.PlaneGeometry(20,20,64,64);
+        const posAttr=groundGeo.attributes.position;
+        for(let i=0;i<posAttr.count;i++) posAttr.setZ(i,posAttr.getZ(i)+Math.random()*0.5);
+        groundGeo.computeVertexNormals();
+        const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x2a2a3a,roughness:0.9,metalness:0.1,flatShading:true}));
+        ground.rotation.x=-Math.PI/2; ground.position.y=-1; ground.receiveShadow=true; scene.add(ground);
+        const rockGeo=new THREE.DodecahedronGeometry(0.3,0);
+        const rockMat=new THREE.MeshStandardMaterial({color:0x4a4a5a,roughness:0.8});
+        for(let i=0;i<50;i++){const rock=new THREE.Mesh(rockGeo,rockMat);const angle=Math.random()*Math.PI*2,radius=2+Math.random()*6;rock.position.set(Math.cos(angle)*radius,-0.8+Math.random()*0.3,Math.sin(angle)*radius);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.scale.setScalar(0.5+Math.random());rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);}
+        const pGeo=new THREE.BufferGeometry();
+        const pPos=new Float32Array(150);
+        for(let i=0;i<150;i+=3){pPos[i]=(Math.random()-.5)*3;pPos[i+1]=Math.random()*4;pPos[i+2]=(Math.random()-.5)*3;}
+        pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+        const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xff4d00,size:0.05,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending}));
+        talosGroup.add(pts); scene.add(talosGroup);
+        const labelRenderer=new CSS2DRenderer();
+        labelRenderer.setSize(container.clientWidth,container.clientHeight);
+        labelRenderer.domElement.style.cssText='position:absolute;top:0;left:0;pointer-events:none';
+        container.appendChild(labelRenderer.domElement);
+        let time=0;
+        function animate(){
+            requestAnimationFrame(animate); time+=0.01;
+            gear1.rotation.z+=0.02; gear2.rotation.z-=0.03;
+            const pp=pts.geometry.attributes.position.array;
+            for(let i=1;i<pp.length;i+=3){pp[i]+=Math.sin(time+i)*.005;if(pp[i]>4)pp[i]=0;}
+            pts.geometry.attributes.position.needsUpdate=true;
+            core.scale.setScalar(1+Math.sin(time*2)*.1);
+            ichorLight.intensity=2+Math.sin(time*2);
+            talosGroup.rotation.y=Math.sin(time*.5)*.1;
+            controls.update(); renderer.render(scene,camera); labelRenderer.render(scene,camera);
+        }
+        animate();
+        window.addEventListener('resize',()=>{
+            camera.aspect=container.clientWidth/container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth,container.clientHeight);
+            labelRenderer.setSize(container.clientWidth,container.clientHeight);
+        });
+    </script>
+</body>
+</html>

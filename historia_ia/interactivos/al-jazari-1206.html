@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al-Jazari 1206 · Matemáticas de los Ingenios Mecánicos</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --bronze: #b87333;
+      --dark: #0f1115;
+      --panel: #161922;
+      --text: #e8e6e1;
+      --muted: #8a8d96;
+      --accent: #4a90e2;
+      --success: #2ecc71;
+      --border: rgba(212,175,55,0.3);
+      --radius: 10px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:'Segoe UI',system-ui,sans-serif;
+      background:var(--dark);color:var(--text);line-height:1.6;
+      min-height:100vh;
+    }
+    header{
+      text-align:center;padding:3rem 1rem 2rem;
+      background:linear-gradient(180deg,#0a0c10 0%,var(--dark) 100%);
+      border-bottom:1px solid var(--border);
+    }
+    header h1{
+      font-size:clamp(1.8rem,4vw,2.8rem);
+      background:linear-gradient(90deg,var(--gold),var(--bronze));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      letter-spacing:.05em;margin-bottom:.5rem;
+    }
+    header p{max-width:700px;margin:0 auto;color:var(--muted);font-size:.95rem}
+    main{
+      max-width:1200px;margin:0 auto;padding:2rem 1rem;
+      display:grid;gap:2.5rem;
+    }
+    section{
+      background:var(--panel);border:1px solid var(--border);
+      border-radius:var(--radius);padding:1.8rem;
+      box-shadow:0 4px 20px rgba(0,0,0,.4);
+    }
+    h2{
+      color:var(--gold);font-size:1.4rem;margin-bottom:1rem;
+      display:flex;align-items:center;gap:.6rem;
+    }
+    .icon{font-size:1.2rem}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+    @media(max-width:800px){.grid-2{grid-template-columns:1fr}}
+    
+    .formula-box{
+      background:#0b0d11;border:1px dashed var(--border);
+      border-radius:8px;padding:1rem;margin:1rem 0;
+      font-family:'Courier New',monospace;
+      color:var(--accent);font-size:.95rem;
+      overflow-x:auto;
+    }
+    .controls{
+      display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;
+    }
+    .control{display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:140px}
+    label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    input[type="number"], input[type="range"]{
+      background:#0b0d11;border:1px solid #333;color:var(--text);
+      padding:.5rem;border-radius:6px;width:100%;
+    }
+    input[type="range"]{padding:0}
+    .result{
+      background:#0b0d11;border-left:3px solid var(--gold);
+      padding:1rem;border-radius:0 8px 8px 0;margin-top:1rem;
+      font-size:.95rem;
+    }
+    .result span{color:var(--gold);font-weight:700}
+    canvas{
+      width:100%;height:280px;background:#08090c;
+      border:1px solid #222;border-radius:8px;margin-top:1rem;
+    }
+    .note{
+      font-size:.82rem;color:var(--muted);margin-top:.8rem;
+      border-left:2px solid #333;padding-left:.8rem;
+    }
+    footer{
+      text-align:center;padding:2rem;color:var(--muted);
+      font-size:.8rem;border-top:1px solid #222;margin-top:2rem;
+    }
+    .badge{
+      display:inline-block;background:rgba(212,175,55,.15);
+      color:var(--gold);padding:.2rem .6rem;border-radius:20px;
+      font-size:.75rem;margin-left:.5rem;vertical-align:middle;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📜 Al-Jazari · 1206 d.C.</h1>
+  <p>El <em>Kitab fi ma'rifat al-hiyal al-handasiyya</em> (Libro del Conocimiento de Ingenios Mecánicos) sentó las bases de la ingeniería moderna. Aquí exploramos los cálculos matemáticos detrás de sus mecanismos, de forma didáctica e interactiva.</p>
+</header>
+
+<main>
+
+  <!-- 1. RELACIÓN DE TRANSMISIÓN (ENGRANAJES) -->
+  <section id="gears">
+    <h2><span class="icon">⚙️</span> Relación de Transmisión <span class="badge">Cinemática</span></h2>
+    <p>Al-Jazari usaba ruedas dentadas para transformar velocidad y torque. La relación de transmisión determina cuánto gira la salida respecto a la entrada.</p>
+    
+    <div class="formula-box">
+      Relación (i) = Z₂ / Z₁ &nbsp;|&nbsp; ω₂ = ω₁ / i &nbsp;|&nbsp; T₂ = T₁ × i
+      <br>
+      <small>Z = dientes, ω = RPM, T = torque</small>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="controls">
+          <div class="control">
+            <label>Dientes entrada (Z₁)</label>
+            <input type="number" id="z1" value="12" min="4" max="100">
+          </div>
+          <div class="control">
+            <label>Dientes salida (Z₂)</label>
+            <input type="number" id="z2" value="36" min="4" max="100">
+          </div>
+          <div class="control">
+            <label>RPM entrada</label>
+            <input type="number" id="rpm1" value="60" min="1" max="1000">
+          </div>
+        </div>
+        <div class="result" id="gearResult">
+          Relación: <span>3.00:1</span> | Salida: <span>20.0 RPM</span> | Torque: <span>×3</span>
+        </div>
+      </div>
+      <div>
+        <canvas id="gearCanvas"></canvas>
+      </div>
+    </div>
+    <p class="note">📖 Al-Jazari combinaba múltiples etapas para lograr reducciones precisas en sus relojes de agua y autómatas. La conservación de energía implica: ω₁·T₁ ≈ ω₂·T₂ (ignorando fricción).</p>
+  </section>
+
+  <!-- 2. RELOJ DE AGUA (CAUDAL Y TIEMPO) -->
+  <section id="water">
+    <h2><span class="icon">💧</span> Reloj Hidráulico <span class="badge">Hidrodinámica</span></h2>
+    <p>Los relojes de Al-Jazari mantenían caudal constante usando depósitos de nivel fijo. El tiempo se calcula dividiendo volumen entre caudal.</p>
+
+    <div class="formula-box">
+      t = V / Q &nbsp;|&nbsp; Q ≈ C·A·√(2gh) &nbsp;(Ley de Torricelli simplificada)
+      <br>
+      <small>V = volumen (L), Q = caudal (L/min), h = altura de carga</small>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="controls">
+          <div class="control">
+            <label>Volumen del depósito (L)</label>
+            <input type="number" id="vol" value="12" min="1" max="500">
+          </div>
+          <div class="control">
+            <label>Caudal regulado (L/min)</label>
+            <input type="number" id="flow" value="0.4" min="0.01" max="10" step="0.01">
+          </div>
+          <div class="control">
+            <label>Altura de carga (cm)</label>
+            <input type="range" id="height" min="5" max="80" value="30">
+            <span id="hVal" style="font-size:.8rem;color:var(--muted)">30 cm</span>
+          </div>
+        </div>
+        <div class="result" id="waterResult">
+          Tiempo estimado: <span>30.0 min</span> (0.50 h)
+        </div>
+      </div>
+      <div>
+        <canvas id="waterCanvas"></canvas>
+      </div>
+    </div>
+    <p class="note">📖 Al-Jazari usaba un flotador y válvula cónica para mantener <em>h</em> constante, logrando <em>Q</em> uniforme. Sin esto, el caudal decae con √h y el reloj se desfasa.</p>
+  </section>
+
+  <!-- 3. VENTAJA MECÁNICA (PALANCAS Y POLEAS) -->
+  <section id="mechanics">
+    <h2><span class="icon">🏗️</span> Ventaja Mecánica <span class="badge">Estática</span></h2>
+    <p>Para levantar cargas pesadas con poco esfuerzo, Al-Jazari aplicaba principios de palancas y sistemas de poleas compuestas.</p>
+
+    <div class="formula-box">
+      Palanca: MA = d_esfuerzo / d_carga &nbsp;|&nbsp; F_esfuerzo = (Carga × d_carga) / d_esfuerzo
+      <br>
+      Poleas: MA = número de cuerdas que sostienen la carga
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="controls">
+          <div class="control">
+            <label>Carga (N)</label>
+            <input type="number" id="load" value="500" min="10" max="10000">
+          </div>
+          <div class="control">
+            <label>Brazo de carga (m)</label>
+            <input type="number" id="dLoad" value="0.5" min="0.1" max="5" step="0.1">
+          </div>
+          <div class="control">
+            <label>Brazo de esfuerzo (m)</label>
+            <input type="number" id="dEffort" value="2.0" min="0.1" max="10" step="0.1">
+          </div>
+        </div>
+        <div class="result" id="mechResult">
+          Ventaja Mecánica: <span>4.00</span> | Esfuerzo necesario: <span>125.0 N</span>
+        </div>
+      </div>
+      <div>
+        <canvas id="mechCanvas"></canvas>
+      </div>
+    </div>
+    <p class="note">📖 En el <em>Castillo Reloj</em>, poleas y contrapesos compensaban el torque variable de los engranajes, manteniendo movimiento uniforme.</p>
+  </section>
+
+  <!-- 4. GEOMETRÍA ISLÁMICA (SIMETRÍA Y POLÍGONOS) -->
+  <section id="geometry">
+    <h2><span class="icon">🔷</span> Geometría Constructiva <span class="badge">Trigonometría</span></h2>
+    <p>Los patrones decorativos de Al-Jazari se basan en divisiones angulares exactas. Un polígono regular de <em>n</em> lados divide 360° en ángulos de 360/n.</p>
+
+    <div class="formula-box">
+      Ángulo central: θ = 360° / n &nbsp;|&nbsp; Coordenadas: x = r·cos(kθ), y = r·sin(kθ)
+      <br>
+      <small>k = 0,1,2...n-1 | Se usan regla y compás en la tradición clásica</small>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="controls">
+          <div class="control">
+            <label>Número de divisiones (n)</label>
+            <input type="number" id="nDiv" value="8" min="3" max="24">
+          </div>
+          <div class="control">
+            <label>Radio base (px)</label>
+            <input type="range" id="radius" min="40" max="120" value="90">
+            <span id="rVal" style="font-size:.8rem;color:var(--muted)">90 px</span>
+          </div>
+        </div>
+        <div class="result" id="geoResult">
+          Ángulo por sector: <span>45.0°</span> | Simetría: <span>8-fold</span>
+        </div>
+      </div>
+      <div>
+        <canvas id="geoCanvas"></canvas>
+      </div>
+    </div>
+    <p class="note">📖 Al-Jazari documentó construcciones geométricas para validar dimensiones de cámaras, engranajes y depósitos. La precisión matemática garantizaba ensamblaje sin ajustes empíricos.</p>
+  </section>
+
+</main>
+
+<footer>
+  Basado en <em>El Libro de los Ingenios Mecánicos</em> (1206) · Cálculos didácticos con fines educativos · HTML5 + Canvas + JS Vanilla
+</footer>
+
+<script>
+  // Utilidades
+  const $ = id => document.getElementById(id);
+  const drawText = (ctx, text, x, y, size=14, color='#e8e6e1') => {
+    ctx.font = `${size}px system-ui`;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.fillText(text, x, y);
+  };
+
+  // 1. ENGRANAJES
+  function updateGears(){
+    const z1 = +$('z1').value || 12;
+    const z2 = +$('z2').value || 36;
+    const rpm1 = +$('rpm1').value || 60;
+    const ratio = z2/z1;
+    const rpm2 = rpm1/ratio;
+    $('gearResult').innerHTML = `Relación: <span>${ratio.toFixed(2)}:1</span> | Salida: <span>${rpm2.toFixed(1)} RPM</span> | Torque: <span>×${ratio.toFixed(2)}</span>`;
+  }
+
+  function animateGears(){
+    const c = $('gearCanvas'), ctx = c.getContext('2d');
+    c.width = c.offsetWidth; c.height = c.offsetHeight;
+    const cx = c.width/2, cy = c.height/2;
+    const z1 = +$('z1').value || 12;
+    const z2 = +$('z2').value || 36;
+    const rpm1 = +$('rpm1').value || 60;
+    const ratio = z2/z1;
+    const scale = Math.min(c.width, c.height)/120;
+    const r1 = z1*scale*1.2, r2 = z2*scale*1.2;
+    const dist = r1 + r2;
+    const x1 = cx - dist/2, x2 = cx + dist/2;
+    let t = 0;
+
+    function draw(){
+      ctx.clearRect(0,0,c.width,c.height);
+      ctx.save();
+      ctx.translate(cx, cy);
+      
+      // Engranaje 1
+      ctx.save();
+      ctx.translate(-dist/2, 0);
+      ctx.rotate(t * rpm1 * 0.002);
+      drawGear(ctx, 0, 0, r1, z1, '#4a90e2');
+      ctx.restore();
+
+      // Engranaje 2
+      ctx.save();
+      ctx.translate(dist/2, 0);
+      ctx.rotate(-t * (rpm1/ratio) * 0.002);
+      drawGear(ctx, 0, 0, r2, z2, '#d4af37');
+      ctx.restore();
+
+      ctx.restore();
+      t++;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  function drawGear(ctx, x, y, r, teeth, color){
+    ctx.fillStyle = '#111';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i=0; i<teeth; i++){
+      const a = (i/teeth)*Math.PI*2;
+      const a2 = ((i+0.3)/teeth)*Math.PI*2;
+      const a3 = ((i+0.5)/teeth)*Math.PI*2;
+      const a4 = ((i+0.8)/teeth)*Math.PI*2;
+      if(i===0) ctx.moveTo(x+Math.cos(a)*r, y+Math.sin(a)*r);
+      else ctx.lineTo(x+Math.cos(a)*r, y+Math.sin(a)*r);
+      ctx.lineTo(x+Math.cos(a2)*r*1.15, y+Math.sin(a2)*r*1.15);
+      ctx.lineTo(x+Math.cos(a3)*r*1.15, y+Math.sin(a3)*r*1.15);
+      ctx.lineTo(x+Math.cos(a4)*r, y+Math.sin(a4)*r);
+    }
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    
+    // Eje central
+    ctx.beginPath();
+    ctx.arc(x,y,r*0.2,0,Math.PI*2);
+    ctx.fillStyle = '#222'; ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.stroke();
+  }
+
+  // 2. RELOJ DE AGUA
+  function updateWater(){
+    const vol = +$('vol').value || 12;
+    const flow = +$('flow').value || 0.4;
+    const timeMin = vol/flow;
+    const timeH = timeMin/60;
+    $('waterResult').innerHTML = `Tiempo estimado: <span>${timeMin.toFixed(1)} min</span> (${timeH.toFixed(2)} h)`;
+  }
+
+  function animateWater(){
+    const c = $('waterCanvas'), ctx = c.getContext('2d');
+    c.width = c.offsetWidth; c.height = c.offsetHeight;
+    const cx = c.width/2, cy = c.height/2;
+    let level = 1;
+    
+    function draw(){
+      ctx.clearRect(0,0,c.width,c.height);
+      const w = 120, h = 160;
+      const x = cx - w/2, y = cy - h/2 + 20;
+      
+      // Depósito
+      ctx.strokeStyle = '#444'; ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, h);
+      
+      // Agua
+      const fillH = h * level;
+      const grad = ctx.createLinearGradient(x, y+h, x, y);
+      grad.addColorStop(0, '#1a5276'); grad.addColorStop(1, '#3498db');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x+2, y+h-fillH, w-4, fillH-2);
+      
+      // Goteo
+      if(level > 0.05 && Math.random() > 0.9){
+        ctx.fillStyle = '#85c1e9';
+        ctx.beginPath();
+        ctx.arc(cx + (Math.random()-0.5)*40, y+h+10, 3, 0, Math.PI*2);
+        ctx.fill();
+      }
+      
+      // Nivel decrece lentamente
+      const flow = +$('flow').value || 0.4;
+      const vol = +$('vol').value || 12;
+      level -= (flow/vol) * 0.002;
+      if(level < 0.02) level = 1; // Reinicio didáctico
+      
+      drawText(ctx, 'Depósito de nivel constante', cx, y-15, 12, '#8a8d96');
+      drawText(ctx, `${(level*100).toFixed(0)}%`, cx, y+h/2+5, 16, '#fff');
+      
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // 3. MECÁNICA
+  function updateMech(){
+    const load = +$('load').value || 500;
+    const dL = +$('dLoad').value || 0.5;
+    const dE = +$('dEffort').value || 2.0;
+    const ma = dE/dL;
+    const effort = (load * dL)/dE;
+    $('mechResult').innerHTML = `Ventaja Mecánica: <span>${ma.toFixed(2)}</span> | Esfuerzo necesario: <span>${effort.toFixed(1)} N</span>`;
+  }
+
+  function animateMech(){
+    const c = $('mechCanvas'), ctx = c.getContext('2d');
+    c.width = c.offsetWidth; c.height = c.offsetHeight;
+    const cx = c.width/2, cy = c.height/2;
+    
+    function draw(){
+      ctx.clearRect(0,0,c.width,c.height);
+      const dL = +$('dLoad').value || 0.5;
+      const dE = +$('dEffort').value || 2.0;
+      const scale = Math.min(c.width,c.height)/8;
+      const pivotX = cx, pivotY = cy;
+      const loadX = pivotX - dL*scale;
+      const effortX = pivotX + dE*scale;
+      
+      // Base
+      ctx.fillStyle = '#222';
+      ctx.fillRect(pivotX-5, pivotY+40, 10, 60);
+      ctx.fillRect(pivotX-30, pivotY+95, 60, 10);
+      
+      // Palanca
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(loadX, pivotY); ctx.lineTo(effortX, pivotY); ctx.stroke();
+      
+      // Fulcro
+      ctx.fillStyle = '#e74c3c';
+      ctx.beginPath(); ctx.arc(pivotX, pivotY, 8, 0, Math.PI*2); ctx.fill();
+      
+      // Carga
+      ctx.fillStyle = '#3498db';
+      ctx.fillRect(loadX-15, pivotY-30, 30, 30);
+      drawText(ctx, 'Carga', loadX, pivotY-35, 11, '#3498db');
+      
+      // Esfuerzo
+      ctx.fillStyle = '#2ecc71';
+      ctx.fillRect(effortX-15, pivotY-30, 30, 30);
+      drawText(ctx, 'Esfuerzo', effortX, pivotY-35, 11, '#2ecc71');
+      
+      // Brazos
+      ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(loadX, pivotY+15); ctx.lineTo(loadX, pivotY+35); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(effortX, pivotY+15); ctx.lineTo(effortX, pivotY+35); ctx.stroke();
+      ctx.setLineDash([]);
+      drawText(ctx, `d₁=${dL}m`, (loadX+pivotX)/2, pivotY+25, 10, '#8a8d96');
+      drawText(ctx, `d₂=${dE}m`, (pivotX+effortX)/2, pivotY+25, 10, '#8a8d96');
+      
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // 4. GEOMETRÍA
+  function updateGeo(){
+    const n = +$('nDiv').value || 8;
+    const angle = 360/n;
+    $('geoResult').innerHTML = `Ángulo por sector: <span>${angle.toFixed(1)}°</span> | Simetría: <span>${n}-fold</span>`;
+  }
+
+  function animateGeo(){
+    const c = $('geoCanvas'), ctx = c.getContext('2d');
+    c.width = c.offsetWidth; c.height = c.offsetHeight;
+    const cx = c.width/2, cy = c.height/2;
+    
+    function draw(){
+      ctx.clearRect(0,0,c.width,c.height);
+      const n = +$('nDiv').value || 8;
+      const r = +$('radius').value || 90;
+      const angleStep = (Math.PI*2)/n;
+      
+      ctx.save(); ctx.translate(cx, cy);
+      
+      // Círculo base
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
+      
+      // Líneas radiales y polígono
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for(let i=0; i<=n; i++){
+        const a = i*angleStep;
+        const x = Math.cos(a)*r, y = Math.sin(a)*r;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        // Línea al centro
+        ctx.moveTo(0,0); ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      
+      // Estrella interna (conectando cada 2do punto)
+      ctx.strokeStyle = '#4a90e2'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for(let i=0; i<=n; i++){
+        const a = (i*2%n)*angleStep;
+        const x = Math.cos(a)*r*0.6, y = Math.sin(a)*r*0.6;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      
+      ctx.restore();
+      drawText(ctx, `n=${n} | θ=${(360/n).toFixed(1)}°`, cx, cy+r+30, 12, '#8a8d96');
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // Event Listeners
+  ['z1','z2','rpm1'].forEach(id => $(id).addEventListener('input', updateGears));
+  ['vol','flow'].forEach(id => $(id).addEventListener('input', updateWater));
+  $('height').addEventListener('input', e => {$('hVal').textContent = e.target.value+' cm'; updateWater();});
+  ['load','dLoad','dEffort'].forEach(id => $(id).addEventListener('input', updateMech));
+  ['nDiv'].forEach(id => $(id).addEventListener('input', updateGeo));
+  $('radius').addEventListener('input', e => {$('rVal').textContent = e.target.value+' px'; updateGeo();});
+
+  // Init
+  updateGears(); updateWater(); updateMech(); updateGeo();
+  animateGears(); animateWater(); animateMech(); animateGeo();
+</script>
+
+</body>
+</html>

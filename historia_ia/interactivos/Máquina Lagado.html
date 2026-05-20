@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máquina de Lagado (1726) - Jonathan Swift</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --parchment: #f4e8d0;
+            --ink: #2c241b;
+            --sepia: #6b5344;
+            --rust: #8b4513;
+            --wood: #5d4e37;
+            --brass: #b8860b;
+            --copper: #b87333;
+            --aged-paper: #e8dcc4;
+            --shadow: rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: linear-gradient(135deg, var(--parchment) 0%, var(--aged-paper) 100%);
+            color: var(--ink);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+        }
+
+        /* HEADER VINTAGE */
+        header {
+            background: linear-gradient(180deg, #1a1510 0%, #3a3025 50%, #2a2218 100%);
+            color: var(--parchment);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 4px solid var(--brass);
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(184,134,11,0.03) 2px, rgba(184,134,11,0.03) 4px);
+            pointer-events: none;
+        }
+
+        .header-badge {
+            display: inline-block;
+            border: 2px solid var(--brass);
+            padding: 0.5rem 2rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 1rem;
+            color: var(--brass);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--brass);
+            margin-bottom: 0.5rem;
+        }
+
+        .author {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        /* NAVIGATION */
+        .nav-tabs {
+            background: var(--wood);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 3px solid var(--brass);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            color: var(--parchment);
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: rgba(184,134,11,0.2);
+            color: var(--brass);
+        }
+
+        .nav-tab.active {
+            border-bottom-color: var(--brass);
+            color: var(--brass);
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* SECTIONS */
+        .section {
+            display: none;
+            background: white;
+            border: 2px solid var(--sepia);
+            border-radius: 8px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--brass), var(--copper), var(--brass));
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--rust);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--brass);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--wood);
+            margin: 1.5rem 0 1rem;
+        }
+
+        /* QUOTE BLOCK */
+        .quote-block {
+            background: var(--parchment);
+            border-left: 4px solid var(--brass);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--sepia);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .quote-block cite {
+            display: block;
+            margin-top: 0.5rem;
+            font-style: normal;
+            font-size: 0.9rem;
+            color: var(--rust);
+        }
+
+        /* 3D VIEWER */
+        .viewer-3d {
+            background: linear-gradient(135deg, #1a1510 0%, #3a3025 100%);
+            border: 3px solid var(--brass);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .viewer-3d canvas {
+            max-width: 100%;
+            height: auto;
+            background: radial-gradient(circle at center, #2a2218 0%, #1a1510 100%);
+            border-radius: 4px;
+        }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--brass), var(--copper));
+            color: var(--ink);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        button.secondary {
+            background: var(--wood);
+            color: var(--parchment);
+        }
+
+        /* SIMULATOR */
+        .simulator-panel {
+            background: var(--wood);
+            border: 3px solid var(--brass);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            color: var(--parchment);
+        }
+
+        .sim-title {
+            font-family: 'Cinzel', serif;
+            color: var(--brass);
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--brass);
+            padding-bottom: 0.5rem;
+        }
+
+        .word-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .word-cell {
+            background: var(--parchment);
+            color: var(--ink);
+            padding: 0.5rem;
+            border-radius: 4px;
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            border: 1px solid var(--sepia);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .word-cell:hover {
+            background: var(--brass);
+            transform: scale(1.05);
+        }
+
+        .output-display {
+            background: var(--parchment);
+            color: var(--ink);
+            border: 2px solid var(--brass);
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            min-height: 100px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* DIAGRAMS */
+        .diagram-container {
+            background: var(--parchment);
+            border: 2px solid var(--sepia);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .diagram-container canvas {
+            width: 100%;
+            height: auto;
+        }
+
+        /* TIMELINE */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-item {
+            padding: 1rem 1.5rem 1rem 3rem;
+            margin: 1rem 0;
+            background: var(--parchment);
+            border-left: 4px solid var(--brass);
+            position: relative;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .timeline-item::before {
+            content: '📜';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--brass);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .timeline-year {
+            font-family: 'Cinzel', serif;
+            color: var(--rust);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* GRID LAYOUTS */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* COMPONENT CARDS */
+        .comp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .comp-card {
+            background: var(--parchment);
+            border: 2px solid var(--sepia);
+            border-radius: 6px;
+            padding: 1.2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .comp-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border-color: var(--brass);
+        }
+
+        .comp-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .comp-name {
+            font-family: 'Cinzel', serif;
+            color: var(--rust);
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--wood);
+            color: var(--parchment);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 4px solid var(--brass);
+        }
+
+        /* ANIMATIONS */
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rotating {
+            animation: rotate 20s linear infinite;
+        }
+
+        /* TEXT EFFECTS */
+        .aged-text {
+            color: var(--sepia);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .highlight {
+            background: rgba(184,134,11,0.3);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-badge">Academia de Lagado · Gran Balnibarbi</div>
+    <h1>MÁQUINA DE LAGADO</h1>
+    <div class="subtitle">"El arte de hacer libros sin estudio ni genio"</div>
+    <div class="author">Jonathan Swift · Los Viajes de Gulliver (1726)</div>
+</header>
+
+<nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('inicio')">01 · Inicio</button>
+    <button class="nav-tab" onclick="showSection('historia')">02 · Historia</button>
+    <button class="nav-tab" onclick="showSection('entorno')">03 · Entorno</button>
+    <button class="nav-tab" onclick="showSection('planos')">04 · Planos</button>
+    <button class="nav-tab" onclick="showSection('hardware')">05 · Hardware</button>
+    <button class="nav-tab" onclick="showSection('simulador')">06 · Simulador</button>
+    <button class="nav-tab" onclick="showSection('legado')">07 · Legado</button>
+</nav>
+
+<div class="container">
+
+    <!-- SECCIÓN 01: INICIO -->
+    <section id="inicio" class="section active">
+        <h2>🎭 La Máquina que Escribía Libros</h2>
+        
+        <div class="quote-block">
+            "Era un marco de madera de veinte pies cuadrados, situado en medio de la habitación. La superficie estaba compuesta de varios bloques de madera, unidos por delgados alambres. Cada bloque estaba cubierto de piezas de papel, y en cada pieza había escrita una de las palabras de su lengua en todas sus formas y tiempos."
+            <cite>— Jonathan Swift, Viajes de Gulliver, Parte III, Capítulo V</cite>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <h3>¿Qué era la Máquina?</h3>
+                <p>La <strong>Máquina de Lagado</strong> es un dispositivo ficticio descrito por Jonathan Swift en su obra satírica <em>Los Viajes de Gulliver</em> (1726). Aparece en la <strong>Academia de Lagado</strong>, una institución dedicada a investigaciones absurdas e inútiles.</p>
+                
+                <p>Esta máquina mecánica gigante estaba diseñada para <span class="highlight">generar textos aleatorios</span> combinando palabras al azar, con la pretensión de crear obras literarias "sin esfuerzo ni genio". Era una sátira feroz contra:</p>
+                
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li>Los intentos de mecanizar la creatividad</li>
+                    <li>La obsesión por métodos "científicos" absurdos</li>
+                    <li>La pretensión de crear arte sin talento</li>
+                    <li>Los proyectos académicos inútiles de su época</li>
+                </ul>
+            </div>
+            
+            <div class="viewer-3d">
+                <canvas id="machine3D" width="600" height="400"></canvas>
+                <div class="controls">
+                    <button onclick="rotateMachine()">🔄 Rotar Vista</button>
+                    <button onclick="toggleAnimation()" class="secondary">▶ Iniciar</button>
+                </div>
+            </div>
+        </div>
+
+        <h3>Principio de Funcionamiento</h3>
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">📦</div>
+                <div class="comp-name">Marco de Madera</div>
+                <p>Estructura de 20 pies cuadrados con bloques conectados por alambres</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">📝</div>
+                <div class="comp-name">Bloques de Palabras</div>
+                <p>Cada bloque contenía palabras en todas sus formas y tiempos</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🎲</div>
+                <div class="comp-name">Combinación Aleatoria</div>
+                <p>Los bloques giraban al azar mezclando las palabras</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">✍️</div>
+                <div class="comp-name">Transcripción</div>
+                <p>Los escribas copiaban las combinaciones que parecieran tener sentido</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 02: HISTORIA -->
+    <section id="historia" class="section">
+        <h2>📚 Contexto Histórico y Literario</h2>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">1726</div>
+                <p>Publicación de <em>Los Viajes de Gulliver</em> por Jonathan Swift. La máquina aparece en la Parte III (Viaje a Laputa, Balnibarbi, Luggnagg, Glubbdubdrib y Japón).</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">Siglo XVIII</div>
+                <p>Swift satiriza la Royal Society y las academias científicas que él consideraba obsesionadas con proyectos inútiles y pseudocientíficos.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">1720s</div>
+                <p>Época de "proyectores" en Inglaterra: inventores que proponían esquemas absurdos para enriquecerse o ganar fama.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">Actualidad</div>
+                <p>La máquina se considera una profecía satírica de la generación automática de texto, predecesora conceptual de los algoritmos modernos de IA.</p>
+            </div>
+        </div>
+
+        <h3>La Sátira de Swift</h3>
+        <p>Swift creó la Academia de Lagado como una parodia de la <strong>Royal Society</strong> de Londres. Los "proyectores" de la academia investigaban:</p>
+        
+        <div class="grid-2">
+            <div>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li>Extraer rayos de sol de pepinos</li>
+                    <li>Convertir excrementos en comida</li>
+                    <li>Construir casas desde el techo hacia abajo</li>
+                    <li>Ablandar el mármol para hacer cojines</li>
+                    <li><strong>La Máquina de escribir libros</strong></li>
+                </ul>
+            </div>
+            <div class="quote-block">
+                "El profesor me llevó a la máquina, cuyos lados tenían cada uno veinte pies de longitud. Era un marco de madera... y en cada pieza había escrita una de las palabras de su lengua en todas sus formas y tiempos."
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 03: ENTORNO -->
+    <section id="entorno" class="section">
+        <h2>🏛️ La Academia de Lagado</h2>
+        
+        <p>La máquina se encontraba en la <strong>Academia de Lagado</strong>, una institución ficticia en el reino de Balnibarbi, dedicada a investigaciones que Swift consideraba absurdas.</p>
+
+        <div class="viewer-3d">
+            <canvas id="academyCanvas" width="800" height="500"></canvas>
+            <p style="margin-top: 1rem; font-style: italic; color: var(--brass);">Reconstrucción artística de la Academia de Lagado</p>
+        </div>
+
+        <h3>Otros Proyectos de la Academia</h3>
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">🥒</div>
+                <div class="comp-name">Rayos de Sol</div>
+                <p>Extraer luz solar de pepinos para calentar invernaderos</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">💩</div>
+                <div class="comp-name">Alquimia</div>
+                <p>Convertir excrementos en alimentos nutritivos</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🏗️</div>
+                <div class="comp-name">Arquitectura</div>
+                <p>Construir casas comenzando por el tejado</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🕷️</div>
+                <div class="comp-name">Tejidos</div>
+                <p>Hacer seda con telarañas en lugar de gusanos</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🌾</div>
+                <div class="comp-name">Agricultura</div>
+                <p>Arar la tierra con cerdos enterrando bellotas</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">📖</div>
+                <div class="comp-name">Literatura</div>
+                <p>La Máquina de escribir libros sin esfuerzo</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 04: PLANOS -->
+    <section id="planos" class="section">
+        <h2>📐 Planos y Diagramas Técnicos</h2>
+        
+        <div class="diagram-container">
+            <canvas id="blueprintCanvas" width="900" height="600"></canvas>
+        </div>
+
+        <h3>Componentes de la Máquina</h3>
+        <div class="grid-2">
+            <div>
+                <h4>Estructura Principal</h4>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>Marco:</strong> Madera de 20×20 pies (aprox. 6×6 metros)</li>
+                    <li><strong>Bloques:</strong> Cubos de madera conectados por alambres delgados</li>
+                    <li><strong>Mecanismo:</strong> Manivelas que hacen girar los bloques aleatoriamente</li>
+                    <li><strong>Superficie:</strong> Piezas de papel adheridas a cada cara de los bloques</li>
+                </ul>
+            </div>
+            <div>
+                <h4>Sistema de Operación</h4>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>Palabras:</strong> Todas las formas y tiempos del idioma</li>
+                    <li><strong>Combinación:</strong> Giro aleatorio de los bloques</li>
+                    <li><strong>Selección:</strong> Escribas identifican combinaciones "con sentido"</li>
+                    <li><strong>Transcripción:</strong> Copia manual de los fragmentos válidos</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="quote-block">
+            "Los discípulos, a una señal del profesor, giraban las manivelas de la máquina, y las palabras cambiaban de posición al azar. Luego, los escribas examinaban las combinaciones resultantes y copiaban aquellas que parecieran formar frases coherentes."
+        </div>
+    </section>
+
+    <!-- SECCIÓN 05: HARDWARE -->
+    <section id="hardware" class="section">
+        <h2>⚙️ Especificaciones Técnicas</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 1.5rem 0;">
+            <tr style="background: var(--wood); color: var(--parchment);">
+                <th style="padding: 1rem; text-align: left; border: 1px solid var(--sepia);">Componente</th>
+                <th style="padding: 1rem; text-align: left; border: 1px solid var(--sepia);">Especificación</th>
+                <th style="padding: 1rem; text-align: left; border: 1px solid var(--sepia);">Cantidad</th>
+            </tr>
+            <tr>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Marco de madera</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">20×20 pies cuadrados</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">1 unidad</td>
+            </tr>
+            <tr style="background: var(--parchment);">
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Bloques de madera</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Cubos con 6 caras</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Múltiples</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Alambres de conexión</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Delgados, flexibles</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Numerosos</td>
+            </tr>
+            <tr style="background: var(--parchment);">
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Manivelas</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Mecanismo de giro</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">4-8 unidades</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Papeles con palabras</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Todas las formas verbales</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Miles</td>
+            </tr>
+            <tr style="background: var(--parchment);">
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Escribas</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">Operadores humanos</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--sepia);">40 estudiantes</td>
+            </tr>
+        </table>
+
+        <h3>Proceso de Operación</h3>
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">1️⃣</div>
+                <div class="comp-name">Preparación</div>
+                <p>Los bloques se colocan en posición inicial con palabras visibles</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">2️⃣</div>
+                <div class="comp-name">Giro Aleatorio</div>
+                <p>Los estudiantes giran las manivelas mezclando las palabras</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">3️⃣</div>
+                <div class="comp-name">Búsqueda</div>
+                <p>Los escribas examinan las nuevas combinaciones formadas</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">4️⃣</div>
+                <div class="comp-name">Transcripción</div>
+                <p>Se copian las frases que parezcan tener sentido gramatical</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 06: SIMULADOR -->
+    <section id="simulador" class="section">
+        <h2>🎮 Simulador Didáctico Interactivo</h2>
+        <p>Experimenta cómo funcionaba la Máquina de Lagado generando textos aleatorios:</p>
+
+        <div class="simulator-panel">
+            <div class="sim-title">⚙️ Máquina de Lagado - Generador de Textos</div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem;">📚 Selecciona el tipo de vocabulario:</label>
+                <select id="vocabType" style="padding: 0.5rem; font-family: 'Cormorant Garamond', serif; font-size: 1rem; width: 100%; max-width: 300px;">
+                    <option value="classico">Español Clásico (Siglo XVIII)</option>
+                    <option value="moderno">Español Moderno</option>
+                    <option value="poetico">Lenguaje Poético</option>
+                    <option value="tecnico">Términos Técnicos</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem;">🎲 Número de palabras por frase:</label>
+                <input type="range" id="wordCount" min="5" max="20" value="10" style="width: 100%; max-width: 300px;">
+                <span id="wordCountValue">10 palabras</span>
+            </div>
+
+            <div class="controls">
+                <button onclick="generateText()">🔄 Generar Texto Aleatorio</button>
+                <button onclick="clearText()" class="secondary">🗑️ Limpiar</button>
+                <button onclick="toggleAutoGenerate()">▶ Auto-Generar</button>
+            </div>
+
+            <div class="output-display" id="outputText">
+                <em style="color: var(--sepia);">Presiona "Generar Texto Aleatorio" para ver las combinaciones que produciría la Máquina...</em>
+            </div>
+
+            <div style="margin-top: 1rem; padding: 1rem; background: rgba(184,134,11,0.2); border-radius: 4px; font-size: 0.9rem;">
+                <strong>📊 Estadísticas:</strong>
+                <div id="stats">
+                    Frases generadas: <span id="phraseCount">0</span> | 
+                    Palabras totales: <span id="totalWords">0</span>
+                </div>
+            </div>
+        </div>
+
+        <h3>Vocabulario de la Máquina</h3>
+        <div class="word-grid" id="wordGrid">
+            <!-- Se llena dinámicamente con JavaScript -->
+        </div>
+    </section>
+
+    <!-- SECCIÓN 07: LEGADO -->
+    <section id="legado" class="section">
+        <h2>🌟 Legado e Influencia</h2>
+        
+        <p>Aunque Swift creó la Máquina de Lagado como una sátira, su concepto ha demostrado ser sorprendentemente profético:</p>
+
+        <div class="grid-2">
+            <div>
+                <h3>Precursores Conceptuales</h3>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>1913:</strong> André Breton y el "cadáver exquisito" surrealista</li>
+                    <li><strong>1950s:</strong> Generación aleatoria de poesía concreta</li>
+                    <li><strong>1980s:</strong> Algoritmos de generación de texto (ELIZA)</li>
+                    <li><strong>1990s:</strong> Spam generado automáticamente</li>
+                    <li><strong>2020s:</strong> IA generativa (GPT, ChatGPT)</li>
+                </ul>
+            </div>
+            <div class="quote-block">
+                "Lo que Swift satirizaba como absurdo en 1726 se ha convertido en realidad tecnológica en el siglo XXI. La diferencia es que ahora tenemos ordenadores en lugar de marcos de madera."
+                <cite>— Crítico literario contemporáneo</cite>
+            </div>
+        </div>
+
+        <h3>Aplicaciones Didácticas Modernas</h3>
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">🎓</div>
+                <div class="comp-name">Enseñanza de Literatura</div>
+                <p>Ilustra la sátira y la crítica social del siglo XVIII</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">💻</div>
+                <div class="comp-name">Informática</div>
+                <p>Introducción a algoritmos de generación aleatoria</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🤖</div>
+                <div class="comp-name">Inteligencia Artificial</div>
+                <p>Discusión sobre creatividad vs. automatización</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🎭</div>
+                <div class="comp-name">Filosofía</div>
+                <p>Debate sobre la naturaleza del arte y la creatividad</p>
+            </div>
+        </div>
+
+        <h3>Reflexión Final</h3>
+        <div class="quote-block">
+            "La Máquina de Lagado nos recuerda que la tecnología por sí sola no crea arte. Se necesita genio, esfuerzo y alma humana. Swift tenía razón en 1726, y quizás tenga más razón hoy que nunca."
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p style="font-family: 'Cinzel', serif; font-size: 1.2rem; margin-bottom: 0.5rem;">
+        Máquina de Lagado · Jonathan Swift (1726)
+    </p>
+    <p>Los Viajes de Gulliver · Parte III: Viaje a Laputa</p>
+    <p style="margin-top: 1rem; font-size: 0.9rem; font-style: italic;">
+        "Una sátira sobre la pretensión de crear sin esfuerzo ni talento"
+    </p>
+</footer>
+
+<script>
+// ── VARIABLES GLOBALES ──
+let currentSection = 'inicio';
+let autoGenerateInterval = null;
+let phraseCount = 0;
+let totalWords = 0;
+
+// Vocabularios
+const vocabularies = {
+    classico: [
+        'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
+        'gran', 'grande', 'pequeño', 'bella', 'hermoso', 'triste', 'alegre',
+        'caballero', 'dama', 'rey', 'reina', 'príncipe', 'princesa',
+        'castillo', 'torre', 'muralla', 'puente', 'camino', 'sendero',
+        'caballo', 'espada', 'escudo', 'lanza', 'armadura',
+        'amor', 'odio', 'pasión', 'dolor', 'alegría', 'tristeza',
+        'tiempo', 'eterno', 'momento', 'instante', 'siglo', 'año',
+        'escribir', 'leer', 'pensar', 'soñar', 'vivir', 'morir',
+        'cielo', 'tierra', 'mar', 'montaña', 'río', 'bosque',
+        'luz', 'sombra', 'oscuridad', 'claridad', 'brillo', 'reflejo'
+    ],
+    moderno: [
+        'el', 'la', 'los', 'las', 'un', 'una',
+        'rápido', 'lento', 'digital', 'virtual', 'real', 'falso',
+        'ordenador', 'internet', 'red', 'datos', 'información',
+        'persona', 'gente', 'ciudad', 'casa', 'calle', 'coche',
+        'trabajo', 'tiempo', 'vida', 'mundo', 'futuro', 'pasado',
+        'crear', 'hacer', 'decir', 'pensar', 'saber', 'poder',
+        'grande', 'pequeño', 'bueno', 'malo', 'nuevo', 'viejo',
+        'ahora', 'después', 'antes', 'siempre', 'nunca', 'tal vez'
+    ],
+    poetico: [
+        'susurro', 'lágrima', 'suspiro', 'sueño', 'ilusión',
+        'eterno', 'infinito', 'inmortal', 'divino', 'sagrado',
+        'corazón', 'alma', 'espíritu', 'sentimiento', 'emoción',
+        'noche', 'día', 'aurora', 'crepúsculo', 'estrella', 'luna',
+        'rosa', 'flor', 'jardín', 'primavera', 'otoño',
+        'mar', 'ola', 'espuma', 'arena', 'concha',
+        'viento', 'brisa', 'tempestad', 'calma', 'silencio',
+        'dulce', 'amargo', 'suave', 'áspero', 'tierno', 'cruel'
+    ],
+    tecnico: [
+        'algoritmo', 'proceso', 'sistema', 'mecanismo', 'función',
+        'datos', 'información', 'código', 'programa', 'archivo',
+        'entrada', 'salida', 'proceso', 'resultado', 'variable',
+        'calcular', 'procesar', 'almacenar', 'transmitir', 'recibir',
+        'velocidad', 'eficiencia', 'precisión', 'exactitud', 'error',
+        'máquina', 'dispositivo', 'componente', 'elemento', 'parte',
+        'automático', 'manual', 'digital', 'analógico', 'híbrido',
+        'conexión', 'red', 'nodo', 'enlace', 'interfaz', 'puerto'
+    ]
+};
+
+// ── NAVEGACIÓN ──
+function showSection(sectionId) {
+    // Ocultar todas las secciones
+    document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Desactivar todos los tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Mostrar sección seleccionada
+    document.getElementById(sectionId).classList.add('active');
+    
+    // Activar tab correspondiente
+    event.target.classList.add('active');
+    
+    currentSection = sectionId;
+    
+    // Inicializar canvas si es necesario
+    if (sectionId === 'inicio') initMachine3D();
+    if (sectionId === 'entorno') drawAcademy();
+    if (sectionId === 'planos') drawBlueprint();
+    if (sectionId === 'simulador') initSimulator();
+}
+
+// ── VISUALIZACIÓN 3D DE LA MÁQUINA ──
+let machineAngle = 0;
+let machineAnimating = false;
+
+function initMachine3D() {
+    const canvas = document.getElementById('machine3D');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    drawMachine3D(ctx, canvas.width, canvas.height);
+}
+
+function drawMachine3D(ctx, width, height) {
+    ctx.clearRect(0, 0, width, height);
+    
+    const centerX = width / 2;
+    const centerY = height / 2;
+    
+    // Fondo
+    ctx.fillStyle = '#1a1510';
+    ctx.fillRect(0, 0, width, height);
+    
+    // Marco principal (perspectiva)
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(machineAngle * Math.PI / 180);
+    
+    // Marco exterior
+    ctx.strokeStyle = '#8b7355';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(-200, -150, 400, 300);
+    
+    // Bloques internos (simulando cubos)
+    const blockSize = 60;
+    const rows = 4;
+    const cols = 5;
+    
+    for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+            const x = -170 + j * (blockSize + 10);
+            const y = -120 + i * (blockSize + 10);
+            
+            // Sombra del bloque
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillRect(x + 5, y + 5, blockSize, blockSize);
+            
+            // Cara frontal del bloque
+            ctx.fillStyle = '#d4c4a8';
+            ctx.fillRect(x, y, blockSize, blockSize);
+            ctx.strokeStyle = '#5d4e37';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, blockSize, blockSize);
+            
+            // Texto simulado en el bloque
+            ctx.fillStyle = '#2c241b';
+            ctx.font = '10px serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('TEX', x + blockSize/2, y + blockSize/2 + 3);
+        }
+    }
+    
+    // Manivelas
+    ctx.strokeStyle = '#b87333';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(-220, -100, 30, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(220, -100, 30, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-220, 100, 30, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(220, 100, 30, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    ctx.restore();
+    
+    // Etiqueta
+    ctx.fillStyle = '#b8860b';
+    ctx.font = '16px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText('MÁQUINA DE LAGADO', centerX, height - 30);
+}
+
+function rotateMachine() {
+    machineAngle += 45;
+    const canvas = document.getElementById('machine3D');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        drawMachine3D(ctx, canvas.width, canvas.height);
+    }
+}
+
+function toggleAnimation() {
+    machineAnimating = !machineAnimating;
+    if (machineAnimating) {
+        animateMachine();
+    }
+}
+
+function animateMachine() {
+    if (!machineAnimating) return;
+    machineAngle += 1;
+    const canvas = document.getElementById('machine3D');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        drawMachine3D(ctx, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(animateMachine);
+}
+
+// ── DIBUJO DE LA ACADEMIA ──
+function drawAcademy() {
+    const canvas = document.getElementById('academyCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Cielo
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, '#87CEEB');
+    gradient.addColorStop(1, '#E0F6FF');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, 300);
+    
+    // Suelo
+    ctx.fillStyle = '#8B7355';
+    ctx.fillRect(0, 300, canvas.width, 200);
+    
+    // Edificio de la Academia
+    ctx.fillStyle = '#D4C4A8';
+    ctx.fillRect(200, 150, 400, 250);
+    
+    // Techo
+    ctx.fillStyle = '#5D4E37';
+    ctx.beginPath();
+    ctx.moveTo(180, 150);
+    ctx.lineTo(400, 80);
+    ctx.lineTo(620, 150);
+    ctx.closePath();
+    ctx.fill();
+    
+    // Ventanas
+    ctx.fillStyle = '#87CEEB';
+    for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 2; j++) {
+            ctx.fillRect(250 + i * 120, 180 + j * 80, 60, 60);
+        }
+    }
+    
+    // Puerta
+    ctx.fillStyle = '#5D4E37';
+    ctx.fillRect(350, 280, 100, 120);
+    
+    // Máquina en el centro (simplificada)
+    ctx.save();
+    ctx.translate(400, 350);
+    ctx.scale(0.6, 0.6);
+    ctx.strokeStyle = '#8B7355';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(-80, -60, 160, 120);
+    ctx.restore();
+    
+    // Etiqueta
+    ctx.fillStyle = '#2C241B';
+    ctx.font = 'bold 20px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText('ACADEMIA DE LAGADO', canvas.width / 2, 120);
+    ctx.font = '14px Cormorant Garamond';
+    ctx.fillText('Balnibarbi - Reino Imaginario', canvas.width / 2, 145);
+}
+
+// ── DIBUJO DE PLANOS ──
+function drawBlueprint() {
+    const canvas = document.getElementById('blueprintCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Fondo de plano técnico
+    ctx.fillStyle = '#F4E8D0';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Cuadrícula
+    ctx.strokeStyle = 'rgba(139, 115, 85, 0.2)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < canvas.width; i += 30) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, canvas.height);
+        ctx.stroke();
+    }
+    for (let i = 0; i < canvas.height; i += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(canvas.width, i);
+        ctx.stroke();
+    }
+    
+    // Vista superior de la máquina
+    ctx.strokeStyle = '#5D4E37';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(100, 100, 400, 400);
+    
+    // Bloques internos
+    ctx.fillStyle = '#D4C4A8';
+    for (let i = 0; i < 5; i++) {
+        for (let j = 0; j < 5; j++) {
+            ctx.fillRect(120 + i * 70, 120 + j * 70, 60, 60);
+            ctx.strokeRect(120 + i * 70, 120 + j * 70, 60, 60);
+        }
+    }
+    
+    // Manivelas
+    ctx.fillStyle = '#B87333';
+    ctx.beginPath();
+    ctx.arc(80, 300, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(520, 300, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(300, 80, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(300, 520, 25, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Etiquetas
+    ctx.fillStyle = '#2C241B';
+    ctx.font = 'bold 16px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText('VISTA SUPERIOR - MÁQUINA DE LAGADO', canvas.width / 2, 50);
+    ctx.font = '12px Cormorant Garamond';
+    ctx.fillText('Escala: 1:50', canvas.width / 2, 70);
+    
+    // Leyenda
+    ctx.fillStyle = '#5D4E37';
+    ctx.font = 'bold 14px Cinzel';
+    ctx.textAlign = 'left';
+    ctx.fillText('LEYENDA:', 550, 150);
+    ctx.font = '12px Cormorant Garamond';
+    ctx.fillText('■ Marco de madera', 550, 180);
+    ctx.fillText('■ Bloques con palabras', 550, 200);
+    ctx.fillText('● Manivelas de giro', 550, 220);
+    ctx.fillText('─ Alambres de conexión', 550, 240);
+}
+
+// ── SIMULADOR ──
+function initSimulator() {
+    updateWordGrid();
+    document.getElementById('wordCount').addEventListener('input', function() {
+        document.getElementById('wordCountValue').textContent = this.value + ' palabras';
+    });
+}
+
+function updateWordGrid() {
+    const type = document.getElementById('vocabType').value;
+    const grid = document.getElementById('wordGrid');
+    grid.innerHTML = '';
+    
+    const words = vocabularies[type];
+    words.forEach(word => {
+        const cell = document.createElement('div');
+        cell.className = 'word-cell';
+        cell.textContent = word;
+        cell.onclick = () => addToOutput(word);
+        grid.appendChild(cell);
+    });
+}
+
+function addToOutput(word) {
+    const output = document.getElementById('outputText');
+    const currentText = output.textContent;
+    if (currentText.includes('Presiona')) {
+        output.textContent = word;
+    } else {
+        output.textContent = currentText + ' ' + word;
+    }
+    totalWords++;
+    updateStats();
+}
+
+function generateText() {
+    const type = document.getElementById('vocabType').value;
+    const count = parseInt(document.getElementById('wordCount').value);
+    const words = vocabularies[type];
+    
+    let phrase = '';
+    for (let i = 0; i < count; i++) {
+        const randomWord = words[Math.floor(Math.random() * words.length)];
+        phrase += (i > 0 ? ' ' : '') + randomWord;
+    }
+    
+    const output = document.getElementById('outputText');
+    if (output.textContent.includes('Presiona')) {
+        output.textContent = phrase;
+    } else {
+        output.textContent += '\n\n' + phrase;
+    }
+    
+    phraseCount++;
+    totalWords += count;
+    updateStats();
+}
+
+function clearText() {
+    document.getElementById('outputText').innerHTML = '<em style="color: var(--sepia);">Presiona "Generar Texto Aleatorio" para ver las combinaciones que produciría la Máquina...</em>';
+    phraseCount = 0;
+    totalWords = 0;
+    updateStats();
+}
+
+function toggleAutoGenerate() {
+    if (autoGenerateInterval) {
+        clearInterval(autoGenerateInterval);
+        autoGenerateInterval = null;
+    } else {
+        autoGenerateInterval = setInterval(generateText, 2000);
+    }
+}
+
+function updateStats() {
+    document.getElementById('phraseCount').textContent = phraseCount;
+    document.getElementById('totalWords').textContent = totalWords;
+}
+
+// ── INICIALIZACIÓN ──
+window.onload = function() {
+    initMachine3D();
+    document.getElementById('vocabType').addEventListener('change', updateWordGrid);
+};
+</script>
+
+</body>
+</html>

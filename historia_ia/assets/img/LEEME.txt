@@ -1,0 +1,6 @@
+Esta carpeta contiene todas las imágenes de los hitos históricos.
+
+Formatos soportados: .jpg, .jpeg, .png, .gif, .webp
+
+Coloca aquí las imágenes con exactamente los mismos nombres
+que aparecen en el campo "img" de cada hito en models/hitosData.js

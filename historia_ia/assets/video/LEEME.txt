@@ -1,0 +1,9 @@
+Esta carpeta es para videos locales (.mp4, .webm, .ogg).
+
+Si usas archivos locales en lugar de YouTube, colócalos aquí
+y referencia la ruta en models/videosData.js así:
+
+  videoUrl: 'assets/video/nombre-del-video.mp4',
+  tipo: 'local'
+
+Formatos recomendados: .mp4 (H.264) para máxima compatibilidad.

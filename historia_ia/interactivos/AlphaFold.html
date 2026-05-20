@@ -1,0 +1,3043 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlphaFold (2020) · Laboratorio de Plegamiento Proteico</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & ROOT
+   ============================================================ */
+  :root {
+    --bg: #050b14;
+    --panel: #0f172a;
+    --border: #1e293b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --accent: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.3);
+    --secondary: #3b82f6;
+    --secondary-glow: rgba(59, 130, 246, 0.3);
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 12px;
+    --shadow: 0 10px 40px rgba(0,0,0,0.8);
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Syne', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+/* ============================================================
+   PARTICLE BACKGROUND
+   ============================================================ */
+  #particles-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16,185,129,0.6), transparent);
+    animation: float-particle linear infinite;
+  }
+  @keyframes float-particle {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-100px) scale(1); opacity: 0; }
+  }
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+  header {
+    text-align: center;
+    padding: 4rem 1rem 3rem;
+    background: linear-gradient(180deg, #020617 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), #34d399, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 1;
+    letter-spacing: -2px;
+  }
+  .header-subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 700px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.12);
+    color: var(--accent);
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin: 0.3rem;
+    border: 1px solid rgba(16,185,129,0.3);
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono);
+    transition: all 0.3s;
+  }
+  .badge:hover { background: rgba(16,185,129,0.25); transform: scale(1.05); }
+
+/* ============================================================
+   SECTION GRID — 12 CARDS
+   ============================================================ */
+  #section-grid {
+    max-width: 1400px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .section-card {
+    background: linear-gradient(145deg, #0f172a, #0a1120);
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 2rem;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .section-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--card-color, #10b981) 0%, transparent 60%);
+    opacity: 0.07;
+    transition: opacity 0.4s;
+  }
+  .section-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-color, #10b981);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+    transform-origin: left;
+  }
+  .section-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--card-color, #10b981);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 30px color-mix(in srgb, var(--card-color, #10b981) 30%, transparent);
+  }
+  .section-card:hover::before { opacity: 0.15; }
+  .section-card:hover::after { transform: scaleX(1); }
+  .card-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    filter: drop-shadow(0 0 20px var(--card-color, #10b981));
+    transition: transform 0.3s;
+  }
+  .section-card:hover .card-icon { transform: scale(1.1) rotate(-3deg); }
+  .card-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--card-color, #10b981);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .card-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .card-arrow {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    color: var(--card-color, #10b981);
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+  }
+  .section-card:hover .card-arrow { transform: translate(3px, -3px); }
+
+/* ============================================================
+   OVERLAY SYSTEM
+   ============================================================ */
+  #overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.95);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(12px);
+    animation: backdropIn 0.3s ease;
+  }
+  #overlay-backdrop.active { display: flex; }
+  @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .overlay-panel {
+    background: linear-gradient(145deg, #0f172a 0%, #070d1a 100%);
+    border: 1px solid #1e293b;
+    border-radius: 20px;
+    width: 95vw;
+    max-width: 1200px;
+    height: 92vh;
+    overflow-y: auto;
+    position: relative;
+    animation: panelIn 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    scroll-behavior: smooth;
+  }
+  @keyframes panelIn {
+    from { transform: scale(0.92) translateY(30px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .overlay-panel::-webkit-scrollbar { width: 6px; }
+  .overlay-panel::-webkit-scrollbar-track { background: transparent; }
+  .overlay-panel::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+  .overlay-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(180deg, #0f172a 80%, transparent);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+    border-bottom: 1px solid #1e293b;
+    backdrop-filter: blur(8px);
+  }
+  .overlay-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .overlay-icon { font-size: 2rem; }
+  .overlay-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .overlay-close {
+    width: 40px; height: 40px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: #64748b;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .overlay-close:hover { background: #ef4444; color: #fff; border-color: #ef4444; transform: rotate(90deg); }
+
+  .overlay-body { padding: 2rem; }
+
+/* ============================================================
+   INNER COMPONENTS (cards, grids, equations, tabs, etc.)
+   ============================================================ */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #0a1120;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 20px 50px rgba(0,0,0,0.9); }
+
+  h2.section-heading {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    color: var(--accent);
+    border-left: 4px solid var(--accent);
+    padding-left: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+  }
+  h3 { color: var(--secondary); margin: 1.5rem 0 1rem; font-size: 1.2rem; }
+  h4 { color: var(--text); margin: 1rem 0 0.5rem; }
+
+  .info-box {
+    background: rgba(59, 130, 246, 0.1);
+    border-left: 4px solid var(--secondary);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+  }
+  .warn-box {
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 4px solid var(--warning);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+  }
+  .success-box {
+    background: rgba(16, 185, 129, 0.1);
+    border-left: 4px solid var(--accent);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    padding: 1.2rem;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #334155;
+    transition: all 0.3s;
+  }
+  .stat:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .stat .value {
+    font-family: var(--font-mono);
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+  }
+  .stat .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.3rem; }
+
+  .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab {
+    padding: 0.7rem 1.3rem;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+    color: var(--text);
+    font-family: var(--font-mono);
+  }
+  .tab:hover { background: #334155; }
+  .tab.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: bold;
+    border-color: var(--accent);
+  }
+  .tab-content { display: none; animation: fadeIn 0.4s; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .equation-box {
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    font-family: var(--font-mono);
+    overflow-x: auto;
+  }
+  .math {
+    font-size: 1.15rem;
+    color: var(--accent);
+    text-align: center;
+    margin: 0.8rem 0;
+    font-family: var(--font-mono);
+  }
+
+  .sequence-bar {
+    display: flex;
+    gap: 2px;
+    margin: 1rem 0;
+    padding: 0.5rem;
+    background: #0f172a;
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+  .amino-acid {
+    min-width: 28px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e293b;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid #334155;
+    font-family: var(--font-mono);
+  }
+  .amino-acid:hover { transform: scale(1.2); }
+
+  .progress-bar {
+    width: 100%;
+    height: 28px;
+    background: #0f172a;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 1rem 0;
+    border: 1px solid #334155;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--secondary));
+    width: 0%;
+    transition: width 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  button {
+    padding: 0.75rem 1.4rem;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.3s;
+    margin: 0.4rem 0.4rem 0.4rem 0;
+    font-family: var(--font-display);
+  }
+  button:hover {
+    background: #34d399;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px var(--accent-glow);
+  }
+  button.secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+  }
+  button.secondary:hover { background: rgba(16,185,129,0.1); }
+  button.btn-blue {
+    background: var(--secondary);
+    color: #fff;
+  }
+  button.btn-blue:hover { background: #60a5fa; }
+
+  canvas {
+    width: 100%;
+    background: #020617;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    display: block;
+  }
+
+  .legend { display: flex; gap: 1rem; margin-top: 0.8rem; flex-wrap: wrap; font-size: 0.82rem; }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-color { width: 16px; height: 16px; border-radius: 3px; }
+
+  /* Pipeline */
+  .pipeline-container { display: flex; flex-direction: column; gap: 1.5rem; }
+  .pipeline-stage { display: flex; align-items: stretch; gap: 1rem; flex-wrap: wrap; }
+  .stage-box {
+    flex: 1;
+    min-width: 200px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .stage-box:hover, .stage-box.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+    transform: scale(1.02);
+  }
+  .stage-number {
+    position: absolute;
+    top: -12px; left: 16px;
+    background: var(--accent);
+    color: #000;
+    font-weight: bold;
+    padding: 0.15rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+  }
+  .stage-title { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 0.4rem; }
+  .stage-desc { font-size: 0.85rem; color: var(--muted); }
+  .arrow-down { text-align: center; color: var(--accent); font-size: 1.8rem; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+
+  /* Batch */
+  .batch-queue {
+    display: flex;
+    gap: 0.4rem;
+    margin: 1rem 0;
+    padding: 0.8rem;
+    background: #0f172a;
+    border-radius: 8px;
+    overflow-x: auto;
+    flex-wrap: wrap;
+  }
+  .protein-item {
+    min-width: 50px;
+    height: 50px;
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+  }
+  .protein-item.processing {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+    animation: pulse 1.5s infinite;
+  }
+  .protein-item.completed {
+    border-color: var(--secondary);
+    background: rgba(59, 130, 246, 0.2);
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--secondary));
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    padding-left: 1.5rem;
+    animation: fadeIn 0.5s ease both;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.45rem;
+    top: 0.4rem;
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+  .timeline-year {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .timeline-title { font-size: 1.1rem; font-weight: 700; margin: 0.3rem 0; }
+  .timeline-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+  /* Hardware cards */
+  .hw-card {
+    background: #0a1120;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .hw-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--secondary));
+  }
+  .hw-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .hw-spec { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); margin: 0.3rem 0; }
+  .hw-value { color: var(--accent); font-weight: 600; }
+
+  /* Minecraft game */
+  #mc-canvas {
+    width: 100%;
+    height: 400px;
+    image-rendering: pixelated;
+    cursor: crosshair;
+    border-radius: 8px;
+    border: 2px solid #334155;
+    display: block;
+    background: #1a2a1a;
+  }
+  .mc-hud {
+    background: rgba(0,0,0,0.8);
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 0.8rem;
+    margin-top: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .mc-stat { color: var(--accent); }
+  .mc-stat span { color: var(--text); }
+
+  /* Simulator */
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #0a1120;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+  }
+  .sim-control-group { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 150px; }
+  .sim-control-group label { font-size: 0.78rem; color: var(--muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 1px; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb { background: var(--accent); }
+
+  /* Gallery */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .gallery-item {
+    background: #0a1120;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .gallery-item:hover { transform: scale(1.03); border-color: var(--accent); }
+  .gallery-canvas-wrap {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: #020617;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--accent);
+  }
+  .gallery-label {
+    padding: 0.8rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  /* Image placeholder for base64 */
+  .img-placeholder {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border-radius: 10px;
+    border: 1px dashed #334155;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 2rem;
+    margin: 0.5rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .img-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255,255,255,0.01) 10px,
+      rgba(255,255,255,0.01) 20px
+    );
+  }
+  .img-placeholder .placeholder-icon { font-size: 2.5rem; opacity: 0.5; }
+  .img-placeholder code {
+    background: #0a1120;
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    color: var(--accent);
+    font-size: 0.75rem;
+    word-break: break-all;
+  }
+  .img-real {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* Msa container */
+  .msa-scroll {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    background: #020617;
+    padding: 1rem;
+    border-radius: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  /* Attention */
+  .attention-matrix {
+    display: grid;
+    gap: 2px;
+    background: #0f172a;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+  }
+  .attention-cell {
+    width: 22px;
+    height: 22px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .attention-cell:hover { transform: scale(1.4); z-index: 10; position: relative; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+    background: #020617;
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono);
+  }
+  footer strong { color: var(--accent); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div id="particles-bg"></div>
+
+<!-- HEADER -->
+<header>
+  <div style="position:relative;z-index:1;">
+    <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent);letter-spacing:4px;margin-bottom:1rem;text-transform:uppercase;">DeepMind · 2020 · CASP14</div>
+    <h1>AlphaFold</h1>
+    <p class="header-subtitle">Laboratorio de Plegamiento Proteico · Inteligencia Artificial al servicio de la Biología</p>
+    <div>
+      <span class="badge">CASP14: 92.4 GDT</span>
+      <span class="badge">~200M Proteínas</span>
+      <span class="badge">Evoformer Architecture</span>
+      <span class="badge">Attention Mechanism</span>
+      <span class="badge">pLDDT Confidence</span>
+      <span class="badge">Premio Nobel 2024</span>
+    </div>
+    <div style="margin-top:2rem;font-size:0.8rem;color:var(--muted);font-family:var(--font-mono);">
+      → Selecciona una sección para explorarla · <kbd style="background:#1e293b;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.75rem;">ESC</kbd> para cerrar
+    </div>
+  </div>
+</header>
+
+<!-- 12 SECTION CARDS GRID -->
+<div id="section-grid">
+
+  <div class="section-card" style="--card-color:#10b981;" onclick="openSection('intro')">
+    <span class="card-icon">🔬</span>
+    <div class="card-num">01 · Sección</div>
+    <div class="card-title">Introducción</div>
+    <div class="card-desc">El problema del plegamiento, el sueño de 50 años y cómo AlphaFold lo resolvió.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#3b82f6;" onclick="openSection('problema')">
+    <span class="card-icon">🧬</span>
+    <div class="card-num">02 · Sección</div>
+    <div class="card-title">El Problema del Plegamiento</div>
+    <div class="card-desc">Paradoja de Levinthal, aminoácidos, conformaciones y la imposibilidad computacional.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#8b5cf6;" onclick="openSection('planos')">
+    <span class="card-icon">📐</span>
+    <div class="card-num">03 · Sección</div>
+    <div class="card-title">Planos y Esquemas</div>
+    <div class="card-desc">Diagramas detallados de la arquitectura Evoformer, bloques y flujo de datos.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#f59e0b;" onclick="openSection('simulador')">
+    <span class="card-icon">⚙️</span>
+    <div class="card-num">04 · Sección</div>
+    <div class="card-title">Simulador</div>
+    <div class="card-desc">Pipeline completo de predicción con controles en tiempo real. Ajusta parámetros.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#ef4444;" onclick="openSection('didactico')">
+    <span class="card-icon">🎓</span>
+    <div class="card-num">05 · Sección</div>
+    <div class="card-title">Simulador Didáctico</div>
+    <div class="card-desc">Aprende paso a paso con animaciones guiadas, preguntas y explicaciones interactivas.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#06b6d4;" onclick="openSection('algoritmo')">
+    <span class="card-icon">🧮</span>
+    <div class="card-num">06 · Sección</div>
+    <div class="card-title">Algoritmo</div>
+    <div class="card-desc">Matemáticas del Evoformer: MSA, atención, actualización triangular e IPA.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#84cc16;" onclick="openSection('hardware')">
+    <span class="card-icon">💻</span>
+    <div class="card-num">07 · Sección</div>
+    <div class="card-title">Hardware</div>
+    <div class="card-desc">TPUs v3, JAX, infraestructura de Google y el poder de cómputo detrás del modelo.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#f43f5e;" onclick="openSection('historia')">
+    <span class="card-icon">📜</span>
+    <div class="card-num">08 · Sección</div>
+    <div class="card-title">Historia</div>
+    <div class="card-desc">De Watson & Crick a Nobel 2024: la línea de tiempo de la biología estructural.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#a78bfa;" onclick="openSection('laboratorio')">
+    <span class="card-icon">🏛️</span>
+    <div class="card-num">09 · Sección</div>
+    <div class="card-title">Entorno del Laboratorio</div>
+    <div class="card-desc">DeepMind en Londres: equipo, cultura y ambiente donde nació AlphaFold.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#fb923c;" onclick="openSection('epoca')">
+    <span class="card-icon">🌍</span>
+    <div class="card-num">10 · Sección</div>
+    <div class="card-title">Entorno de la Época</div>
+    <div class="card-desc">2020: pandemia, auge del deep learning y el contexto que aceleró todo.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#34d399;" onclick="openSection('legado')">
+    <span class="card-icon">🏆</span>
+    <div class="card-num">11 · Sección</div>
+    <div class="card-title">Legado</div>
+    <div class="card-desc">Impacto en medicina, farmacología, Nobel 2024 y el futuro de las proteínas.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#60a5fa;" onclick="openSection('galeria')">
+    <span class="card-icon">🖼️</span>
+    <div class="card-num">12 · Sección</div>
+    <div class="card-title">Galería</div>
+    <div class="card-desc">Visualizaciones de proteínas, mapas de contactos y estructuras predichas por AF.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+  <div class="section-card" style="--card-color:#f472b6;" onclick="openSection('minecraft')">
+    <span class="card-icon">🎮</span>
+    <div class="card-num">13 · Sección</div>
+    <div class="card-title">Video Juego Minecraft Educativo</div>
+    <div class="card-desc">Construye proteínas bloque a bloque. Aprende plegamiento jugando en estilo Minecraft.</div>
+    <div class="card-arrow">↗</div>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     OVERLAY BACKDROP
+     ============================================================ -->
+<div id="overlay-backdrop">
+  <div class="overlay-panel" id="overlay-panel">
+    <div class="overlay-header">
+      <div class="overlay-header-left">
+        <span class="overlay-icon" id="ov-icon">🔬</span>
+        <span class="overlay-title" id="ov-title">Sección</span>
+      </div>
+      <div class="overlay-close" onclick="closeSection()" title="Cerrar (ESC)">✕</div>
+    </div>
+    <div class="overlay-body" id="overlay-body">
+      <!-- Content injected by JS -->
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Basado en <em>"Highly accurate protein structure prediction with AlphaFold"</em> · <strong>Nature, 2021</strong></p>
+  <p style="margin-top:0.4rem;">Jumper et al., DeepMind · Premio Nobel de Química 2024 · Interfaz educativa interactiva</p>
+</footer>
+
+<script>
+/* ============================================================
+   PARTICLES
+   ============================================================ */
+(function() {
+  const bg = document.getElementById('particles-bg');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${8 + Math.random()*12}s;
+      animation-delay:${Math.random()*8}s;
+      opacity:${0.2 + Math.random()*0.5};
+    `;
+    bg.appendChild(p);
+  }
+})();
+
+/* ============================================================
+   SECTION DATA
+   ============================================================ */
+const sections = {
+  intro:       { icon:'🔬', title:'Introducción a AlphaFold' },
+  problema:    { icon:'🧬', title:'El Problema del Plegamiento' },
+  planos:      { icon:'📐', title:'Planos y Esquemas' },
+  simulador:   { icon:'⚙️', title:'Simulador de Predicción' },
+  didactico:   { icon:'🎓', title:'Simulador Didáctico' },
+  algoritmo:   { icon:'🧮', title:'Algoritmo y Matemáticas' },
+  hardware:    { icon:'💻', title:'Hardware e Infraestructura' },
+  historia:    { icon:'📜', title:'Historia de la Biología Estructural' },
+  laboratorio: { icon:'🏛️', title:'Entorno del Laboratorio DeepMind' },
+  epoca:       { icon:'🌍', title:'Entorno de la Época (2020)' },
+  legado:      { icon:'🏆', title:'Legado e Impacto Global' },
+  galeria:     { icon:'🖼️', title:'Galería de Visualizaciones' },
+  minecraft:   { icon:'🎮', title:'Videojuego Educativo: ProteinCraft' },
+};
+
+/* ============================================================
+   OVERLAY SYSTEM
+   ============================================================ */
+let currentSection = null;
+
+function openSection(id) {
+  const s = sections[id];
+  if (!s) return;
+  currentSection = id;
+  document.getElementById('ov-icon').textContent = s.icon;
+  document.getElementById('ov-title').textContent = s.title;
+  const body = document.getElementById('overlay-body');
+  body.innerHTML = buildSection(id);
+  document.getElementById('overlay-backdrop').classList.add('active');
+  document.getElementById('overlay-panel').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  // Init canvases after DOM
+  setTimeout(() => initSectionCanvases(id), 80);
+}
+
+function closeSection() {
+  document.getElementById('overlay-backdrop').classList.remove('active');
+  document.body.style.overflow = '';
+  currentSection = null;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSection();
+});
+
+document.getElementById('overlay-backdrop').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay-backdrop')) closeSection();
+});
+
+/* ============================================================
+   SECTION BUILDERS
+   ============================================================ */
+function buildSection(id) {
+  switch(id) {
+    case 'intro':       return buildIntro();
+    case 'problema':    return buildProblema();
+    case 'planos':      return buildPlanos();
+    case 'simulador':   return buildSimulador();
+    case 'didactico':   return buildDidactico();
+    case 'algoritmo':   return buildAlgoritmo();
+    case 'hardware':    return buildHardware();
+    case 'historia':    return buildHistoria();
+    case 'laboratorio': return buildLaboratorio();
+    case 'epoca':       return buildEpoca();
+    case 'legado':      return buildLegado();
+    case 'galeria':     return buildGaleria();
+    case 'minecraft':   return buildMinecraft();
+    default: return '<p>Sección no encontrada.</p>';
+  }
+}
+
+/* ============================================================
+   01 - INTRODUCCIÓN
+   ============================================================ */
+function buildIntro() {
+  return `
+  <h2 class="section-heading">🔬 Introducción: El Sueño de 50 Años</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem;">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:1rem;">
+        Desde 1972, cuando Christian Anfinsen demostró que la secuencia de aminoácidos determina 
+        la estructura de la proteína (ganando el Nobel de Química), la comunidad científica soñó 
+        con <strong style="color:var(--text);">predecir esa estructura directamente desde la secuencia</strong>.
+      </p>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:1rem;">
+        Durante 50 años, los mejores equipos del mundo compitieron en el <strong style="color:var(--accent);">Critical Assessment of 
+        protein Structure Prediction (CASP)</strong>, un concurso bienal donde el progreso era 
+        milimétrico: de GDT 40 en 1994 a GDT 60 en 2018.
+      </p>
+      <p style="color:var(--muted);line-height:1.9;">
+        En diciembre de 2020, <strong style="color:var(--text);">DeepMind</strong> presentó AlphaFold 2 en CASP14 
+        con un score de <strong style="color:var(--accent);">92.4 GDT</strong> — un salto sin precedentes que dejó 
+        a los demás competidores a 30 puntos de distancia. La comunidad científica lo llamó 
+        <em>"el mayor avance en biología en 50 años"</em>.
+      </p>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0;">¿Qué es una Proteína?</h3>
+        <canvas id="intro-canvas" height="220" style="margin:0.5rem 0;"></canvas>
+        <p style="font-size:0.82rem;color:var(--muted);">Cadena de aminoácidos plegándose en estructura 3D funcional</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><span class="value">50</span><div class="label">Años de problema</div></div>
+    <div class="stat"><span class="value">92.4</span><div class="label">GDT Score CASP14</div></div>
+    <div class="stat"><span class="value">200M+</span><div class="label">Proteínas predichas</div></div>
+    <div class="stat"><span class="value">2024</span><div class="label">Premio Nobel</div></div>
+    <div class="stat"><span class="value">214</span><div class="label">Países con acceso</div></div>
+    <div class="stat"><span class="value">~1.3M</span><div class="label">Investigadores</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:2rem;">
+    <div class="info-box">
+      <strong>🧠 Hipótesis de Anfinsen (1972):</strong><br>
+      La secuencia primaria de aminoácidos contiene toda la información necesaria para determinar 
+      la estructura tridimensional de una proteína en su estado nativo de menor energía libre.
+    </div>
+    <div class="success-box">
+      <strong>✅ AlphaFold 2 (2020):</strong><br>
+      Primera solución computacional al problema de Anfinsen con precisión experimental. 
+      Demostrado en CASP14 con un GDT_TS de 92.4 — superando a todos los laboratorios humanos 
+      y aproximándose a la precisión de la cristalografía de rayos X.
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:2rem;">
+    <h3 style="margin-top:0;">Línea del Tiempo Rápida</h3>
+    <div style="display:flex;gap:0;overflow-x:auto;padding-bottom:0.5rem;">
+      ${[
+        ['1953','Watson & Crick: ADN'],
+        ['1958','Kendrew: 1ª estructura 3D (mioglobina)'],
+        ['1972','Nobel Anfinsen: secuencia→estructura'],
+        ['1994','Primer CASP: GDT~40'],
+        ['2018','AF1: GDT~60'],
+        ['2020','AF2: GDT 92.4 ← AHORA'],
+        ['2022','DB pública: 200M proteínas'],
+        ['2024','Nobel Química: Hasabis & Baker'],
+      ].map((item,i) => `
+        <div style="min-width:120px;text-align:center;padding:0 0.5rem;border-right:1px solid #334155;">
+          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent);font-weight:700;">${item[0]}</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:0.3rem;line-height:1.4;">${item[1]}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;">
+    <h3>¿Por qué importa predecir proteínas?</h3>
+    <div class="grid-3">
+      ${[
+        ['💊','Diseño de fármacos','Entender qué forma tiene el objetivo de un medicamento para diseñarlo mejor'],
+        ['🦠','Enfermedades','Malaria, Parkinson, Alzheimer, COVID-19: todas dependen de proteínas mal plegadas o patógenas'],
+        ['🌱','Agricultura','Resistencia a plagas, mejoras nutricionales, fotosíntesis artificial'],
+        ['♻️','Medio ambiente','Enzimas que degradan plástico (PETasa), captura de CO₂'],
+        ['🧬','Biología básica','Comprender procesos fundamentales de la célula viva'],
+        ['🏭','Biotecnología','Proteínas industriales, biosensores, materiales biológicos'],
+      ].map(([icon,title,desc]) => `
+        <div class="card" style="padding:1.2rem;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">${icon}</div>
+          <div style="font-weight:700;margin-bottom:0.3rem;font-size:0.95rem;">${title}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">${desc}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   02 - PROBLEMA
+   ============================================================ */
+function buildProblema() {
+  return `
+  <h2 class="section-heading">🧬 El Problema del Plegamiento</h2>
+  <div class="grid-2">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:1rem;">
+        Las proteínas son <strong style="color:var(--text);">cadenas de aminoácidos</strong> que se pliegan en estructuras 3D complejas. 
+        La forma determina su función: si conoces la estructura, sabes qué hace la proteína.
+      </p>
+      <div class="info-box">
+        <strong>⚡ Paradoja de Levinthal (1969):</strong><br>
+        Una proteína típica tiene 10³⁰⁰ posibles conformaciones. 
+        Si probara una por nanosegundo, tomaría más tiempo que la edad del universo. 
+        Sin embargo, las proteínas se pliegan correctamente en <strong>milisegundos</strong>.
+        <br><br>
+        <em>Conclusión: la naturaleza no busca exhaustivamente — sigue gradientes de energía.</em>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span class="value">20</span><div class="label">Aminoácidos únicos</div></div>
+        <div class="stat"><span class="value">10³⁰⁰</span><div class="label">Conformaciones posibles</div></div>
+        <div class="stat"><span class="value">ms</span><div class="label">Tiempo real de plegado</div></div>
+        <div class="stat"><span class="value">~150Å</span><div class="label">Tamaño típico</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">De Secuencia a Estructura</h3>
+      <div class="sequence-bar" id="seq-bar-prob"></div>
+      <canvas id="folding-canvas-prob" height="250" style="margin-top:0.5rem;"></canvas>
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">
+        La cadena lineal (1D) se pliega en estructura 3D mediante interacciones físicas entre residuos.
+      </p>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top:2rem;">
+    <div class="card">
+      <h4>🔴 Estructura Primaria</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">Secuencia lineal de aminoácidos. El código genético la determina. Ej: MET-ALA-SER-GLY...</p>
+    </div>
+    <div class="card">
+      <h4>🟡 Estructura Secundaria</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">Hélices α y láminas β — patrones locales de plegado estabilizados por puentes de hidrógeno.</p>
+    </div>
+    <div class="card">
+      <h4>🟢 Estructura Terciaria</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">La forma 3D completa de una cadena polipeptídica. Aquí reside la función biológica.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:2rem;">
+    <h3 style="margin-top:0;">Energía Libre de Gibbs — El Principio Real</h3>
+    <div class="equation-box">
+      <div class="math">ΔG = ΔH − T·ΔS</div>
+      <div style="text-align:center;font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">
+        La proteína busca el estado de <em>mínima energía libre</em> — el embudo energético que guía el plegado.
+      </div>
+    </div>
+    <canvas id="energy-funnel" height="280" style="margin-top:1rem;"></canvas>
+    <p style="font-size:0.8rem;color:var(--muted);text-align:center;margin-top:0.5rem;">El "embudo de energía": el plegamiento sigue el gradiente hacia el mínimo global.</p>
+  </div>`;
+}
+
+/* ============================================================
+   03 - PLANOS Y ESQUEMAS
+   ============================================================ */
+function buildPlanos() {
+  return `
+  <h2 class="section-heading">📐 Planos y Esquemas de Arquitectura</h2>
+
+  <div class="tabs" id="planos-tabs">
+    <div class="tab active" data-target="pln-overview">Vista General</div>
+    <div class="tab" data-target="pln-evoformer">Evoformer Detalle</div>
+    <div class="tab" data-target="pln-structure">Structure Module</div>
+    <div class="tab" data-target="pln-msa">MSA Stack</div>
+  </div>
+
+  <div id="pln-overview" class="tab-content active">
+    <div class="img-placeholder" style="aspect-ratio:16/7;">
+      <div class="placeholder-icon">🖼️</div>
+      <div><strong style="color:var(--text);">Imagen 1: Diagrama General de AlphaFold 2</strong></div>
+      <div style="color:var(--muted);font-size:0.8rem;">Reemplaza con tu imagen en Base64:</div>
+      <code>&lt;!-- IMG_1: Vista general pipeline AlphaFold --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <canvas id="pipeline-canvas" height="300"></canvas>
+      <p style="font-size:0.8rem;color:var(--muted);text-align:center;margin-top:0.5rem;">Diagrama interactivo del pipeline completo (generado procedimentalmente)</p>
+    </div>
+  </div>
+
+  <div id="pln-evoformer" class="tab-content">
+    <div class="img-placeholder" style="aspect-ratio:16/9;">
+      <div class="placeholder-icon">🖼️</div>
+      <div><strong style="color:var(--text);">Imagen 2: Arquitectura Interna del Bloque Evoformer</strong></div>
+      <div style="color:var(--muted);font-size:0.8rem;">Reemplaza con tu imagen en Base64:</div>
+      <code>&lt;!-- IMG_2: Bloque Evoformer detalle --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+    </div>
+    <div class="grid-2" style="margin-top:1.5rem;">
+      <div class="card">
+        <h4>Row-wise MSA Attention</h4>
+        <p style="font-size:0.85rem;color:var(--muted);">Atención entre posiciones de una misma secuencia. Cada fila del MSA atiende a las otras posiciones de su propia fila.</p>
+        <div class="equation-box"><div class="math" style="font-size:0.9rem;">m̃ᵢⱼ = softmax(QᵢKᵢᵀ/√d + bᵢⱼ)Vᵢ</div></div>
+      </div>
+      <div class="card">
+        <h4>Column-wise MSA Attention</h4>
+        <p style="font-size:0.85rem;color:var(--muted);">Atención entre diferentes secuencias en la misma posición. Permite detectar co-evolución entre especies.</p>
+        <div class="equation-box"><div class="math" style="font-size:0.9rem;">m̃ᵢⱼ = softmax(QⱼKⱼᵀ/√d)Vⱼ</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pln-structure" class="tab-content">
+    <div class="img-placeholder" style="aspect-ratio:16/9;">
+      <div class="placeholder-icon">🖼️</div>
+      <div><strong style="color:var(--text);">Imagen 3: Structure Module e IPA</strong></div>
+      <code>&lt;!-- IMG_3: Structure Module --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+    </div>
+    <div class="info-box" style="margin-top:1rem;">
+      <strong>Structure Module:</strong> 8 bloques que traducen las representaciones abstractas del Evoformer en coordenadas 3D reales. 
+      Cada átomo de nitrógeno, carbono alfa, carbono y oxígeno de cada residuo obtiene sus coordenadas (x, y, z).
+    </div>
+    <canvas id="structure-mod-canvas" height="250" style="margin-top:1rem;"></canvas>
+  </div>
+
+  <div id="pln-msa" class="tab-content">
+    <div class="img-placeholder" style="aspect-ratio:16/9;">
+      <div class="placeholder-icon">🖼️</div>
+      <div><strong style="color:var(--text);">Imagen 4: MSA Stack y Pair Representation</strong></div>
+      <code>&lt;!-- IMG_4: MSA Stack --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+    </div>
+    <p style="color:var(--muted);margin-top:1rem;line-height:1.8;">
+      El MSA Stack mantiene dos representaciones en paralelo: 
+      <strong style="color:var(--text);">(1) MSA representation</strong> (s × L × c_m) para cada secuencia homóloga, y 
+      <strong style="color:var(--text);">(2) Pair representation</strong> (L × L × c_z) para las relaciones entre pares de residuos.
+      Ambas se actualizan en cada bloque Evoformer de forma conjunta.
+    </p>
+  </div>`;
+}
+
+/* ============================================================
+   04 - SIMULADOR
+   ============================================================ */
+function buildSimulador() {
+  return `
+  <h2 class="section-heading">⚙️ Simulador de Predicción AlphaFold</h2>
+  <p style="color:var(--muted);margin-bottom:1.5rem;line-height:1.8;">
+    Controla los parámetros del pipeline y observa cómo afectan al resultado. 
+    Ajusta el número de secuencias MSA, ciclos de reciclado, longitud de secuencia y precisión del modelo.
+  </p>
+
+  <div class="sim-controls">
+    <div class="sim-control-group">
+      <label>Longitud de secuencia: <span id="sim-len-val" style="color:var(--accent);">150 aa</span></label>
+      <input type="range" id="sim-len" min="50" max="500" value="150" oninput="updateSimDisplay()">
+    </div>
+    <div class="sim-control-group">
+      <label>Secuencias MSA: <span id="sim-msa-val" style="color:var(--accent);">256</span></label>
+      <input type="range" id="sim-msa" min="16" max="512" value="256" step="16" oninput="updateSimDisplay()">
+    </div>
+    <div class="sim-control-group">
+      <label>Ciclos de reciclado: <span id="sim-recycle-val" style="color:var(--accent);">3</span></label>
+      <input type="range" id="sim-recycle" min="1" max="10" value="3" oninput="updateSimDisplay()">
+    </div>
+    <div class="sim-control-group">
+      <label>Bloques Evoformer: <span id="sim-blocks-val" style="color:var(--accent);">48</span></label>
+      <input type="range" id="sim-blocks" min="4" max="48" value="48" step="4" oninput="updateSimDisplay()">
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <h4>Métricas Estimadas</h4>
+        <div id="sim-metrics" class="stat-grid" style="grid-template-columns:1fr 1fr;gap:0.8rem;">
+          <div class="stat"><span class="value" id="sim-plddt">87.4</span><div class="label">pLDDT estimado</div></div>
+          <div class="stat"><span class="value" id="sim-time">4.2</span><div class="label">Minutos GPU</div></div>
+          <div class="stat"><span class="value" id="sim-rmsd">2.1</span><div class="label">RMSD estimado (Å)</div></div>
+          <div class="stat"><span class="value" id="sim-params">93M</span><div class="label">Parámetros activos</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h4>Batch Processing Masivo</h4>
+        <div style="margin-bottom:0.8rem;">
+          <label style="font-size:0.8rem;color:var(--muted);">Proteínas en cola:</label>
+          <input type="range" id="batchSize" min="5" max="60" value="20" style="width:100%;" oninput="updateBatchSim()">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);">
+            <span>5</span><span id="batchValue" style="color:var(--accent);font-weight:700;">20</span><span>60</span>
+          </div>
+        </div>
+        <div class="batch-queue" id="batchQueue"></div>
+        <div class="progress-bar"><div class="progress-fill" id="batchProgress">0%</div></div>
+        <button onclick="startBatchSim()">▶ Iniciar Pipeline</button>
+        <button onclick="resetBatchSim()" class="secondary">⟲ Reiniciar</button>
+        <div id="batchStats" style="margin-top:0.8rem;padding:0.8rem;background:#020617;border-radius:6px;font-family:var(--font-mono);font-size:0.82rem;color:var(--accent);">
+          Estado: Esperando inicio...
+        </div>
+      </div>
+    </div>
+    <div>
+      <canvas id="sim-canvas" height="380"></canvas>
+      <p style="font-size:0.78rem;color:var(--muted);text-align:center;margin-top:0.5rem;">
+        Visualización del embedding de pares — matriz L×L de atención aprendida
+      </p>
+      <canvas id="throughput-canvas" height="180" style="margin-top:1rem;"></canvas>
+      <p style="font-size:0.78rem;color:var(--muted);text-align:center;margin-top:0.3rem;">
+        Throughput: proteínas/hora vs longitud de secuencia (en escala log)
+      </p>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   05 - SIMULADOR DIDÁCTICO
+   ============================================================ */
+function buildDidactico() {
+  return `
+  <h2 class="section-heading">🎓 Simulador Didáctico Paso a Paso</h2>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">Aprende cómo funciona AlphaFold ejecutando cada etapa de forma guiada.</p>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="margin-top:0;">Secuencia de Ejemplo: Insulina (Cadena B)</h3>
+      <div class="sequence-bar" id="insulin-seq">
+        ${['G','I','V','E','Q','C','C','T','S','I','C','S','L','Y','Q','L','E','N','Y','C'].map((aa,i) => {
+          const colors = ['#ef4444','#f97316','#f59e0b','#84cc16','#10b981','#06b6d4','#3b82f6','#8b5cf6','#d946ef','#f43f5e'];
+          return `<div class="amino-acid" style="background:${colors[i%10]};color:#fff;">${aa}</div>`;
+        }).join('')}
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1.5rem;">Cadena B de insulina humana (20 residuos). Colores = propiedades físico-químicas.</p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+        <button onclick="runDStep(1)">① Codificación</button>
+        <button onclick="runDStep(2)">② MSA</button>
+        <button onclick="runDStep(3)">③ Evoformer</button>
+        <button onclick="runDStep(4)">④ Estructura 3D</button>
+      </div>
+
+      <div id="did-explanation" style="padding:1.5rem;background:#0a1120;border-radius:10px;border-left:4px solid var(--accent);min-height:140px;font-size:0.9rem;line-height:1.7;">
+        <strong style="color:var(--accent);">Selecciona un paso</strong> para comenzar la exploración guiada de AlphaFold.
+      </div>
+
+      <div id="did-quiz" style="display:none;margin-top:1rem;padding:1.2rem;background:#0a1120;border-radius:10px;border:1px solid #334155;">
+        <div id="quiz-question" style="font-weight:700;margin-bottom:1rem;color:var(--text);"></div>
+        <div id="quiz-options" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+        <div id="quiz-feedback" style="margin-top:0.8rem;font-size:0.85rem;"></div>
+      </div>
+    </div>
+    <div>
+      <canvas id="did-canvas" height="350"></canvas>
+      <div id="confidence-bars" style="display:none;margin-top:1rem;">
+        <h4 style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;">Confianza pLDDT por Residuo:</h4>
+        <div id="conf-bar-container" style="display:flex;gap:2px;height:35px;"></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);margin-top:0.2rem;">
+          <span>Baja &lt;50</span><span>Media 70-90</span><span>Alta &gt;90</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   06 - ALGORITMO
+   ============================================================ */
+function buildAlgoritmo() {
+  return `
+  <h2 class="section-heading">🧮 Algoritmo y Fundamentos Matemáticos</h2>
+
+  <div class="tabs" id="algo-tabs">
+    <div class="tab active" data-target="algo-msa">MSA & Co-evolución</div>
+    <div class="tab" data-target="algo-attention">Atención Multi-Cabeza</div>
+    <div class="tab" data-target="algo-triangular">Actualización Triangular</div>
+    <div class="tab" data-target="algo-ipa">IPA (3D)</div>
+    <div class="tab" data-target="algo-loss">Función de Pérdida</div>
+  </div>
+
+  <div id="algo-msa" class="tab-content active">
+    <div class="grid-2">
+      <div>
+        <h3 style="margin-top:0;">Co-evolución: La Señal Clave</h3>
+        <p style="color:var(--muted);font-size:0.9rem;line-height:1.8;margin-bottom:1rem;">
+          Si dos aminoácidos están en contacto 3D, mutan juntos a través de la evolución. 
+          AlphaFold busca miles de secuencias homólogas y alinea sus variaciones para inferir proximidad espacial.
+        </p>
+        <div class="msa-scroll" id="msa-display"></div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:0.5rem;">
+          Columnas verdes = posiciones conservadas (críticas para estructura)
+        </p>
+      </div>
+      <div>
+        <h3 style="margin-top:0;">Matriz de Contactos</h3>
+        <canvas id="contact-map" height="320"></canvas>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-color" style="background:#10b981;"></div><span>Contacto &lt;8Å</span></div>
+          <div class="legend-item"><div class="legend-color" style="background:#0f172a;"></div><span>Lejano</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="algo-attention" class="tab-content">
+    <h3 style="margin-top:0;">Mecanismo de Atención Multi-Cabeza</h3>
+    <div class="equation-box">
+      <div class="math">Attention(Q,K,V) = softmax(QKᵀ / √d_k) · V</div>
+      <div class="math" style="font-size:1rem;color:var(--secondary);">MultiHead(Q,K,V) = Concat(head₁,...,headₕ) Wᴼ</div>
+    </div>
+    <div class="grid-2" style="margin-top:1.5rem;">
+      <div>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem;">Pasa el mouse sobre las celdas para ver qué aminoácidos se "atienden" mutuamente.</p>
+        <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;">
+          <div id="algo-att-matrix"></div>
+          <div style="text-align:center;">
+            <div id="att-sel-pair" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--accent);font-weight:700;">A₅ ↔ A₁₂</div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-top:0.3rem;">Score: <span id="att-score" style="color:var(--warning);">0.85</span></div>
+          </div>
+        </div>
+      </div>
+      <div><canvas id="att-viz-canvas" height="300"></canvas></div>
+    </div>
+  </div>
+
+  <div id="algo-triangular" class="tab-content">
+    <h3 style="margin-top:0;">Actualización Triangular de Pares</h3>
+    <p style="color:var(--muted);margin-bottom:1rem;font-size:0.9rem;">
+      Si A está cerca de B, y B está cerca de C, entonces A probablemente está cerca de C.
+      Esta restricción geométrica impone consistencia global en las distancias predichas.
+    </p>
+    <div class="equation-box">
+      <div class="math">z'ᵢⱼ = z ᵢⱼ + LayerNorm(∑ₖ gate_ij · (zᵢₖ ⊙ zₖⱼ))</div>
+    </div>
+    <canvas id="triangular-canvas" height="280" style="margin-top:1rem;"></canvas>
+  </div>
+
+  <div id="algo-ipa" class="tab-content">
+    <h3 style="margin-top:0;">Invariant Point Attention (IPA)</h3>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">
+      Transforma las representaciones de pares en coordenadas 3D reales. 
+      Mantiene invarianza bajo rotaciones y traslaciones.
+    </p>
+    <div class="grid-2">
+      <div>
+        <div class="equation-box">
+          <div class="math" style="font-size:0.9rem;">a'ᵢⱼ = softmax( qᵢᵀkⱼ/√d_k − γ/2 ∑ₚ ‖T_i qᵢₚ − T_j kⱼₚ‖² )</div>
+        </div>
+        <div class="info-box" style="margin-top:0.8rem;">
+          <strong>Invarianza rotacional:</strong> La predicción no depende de cómo orientes la proteína en el espacio.
+          Las distancias relativas entre átomos son invariantes a transformaciones rígidas globales.
+        </div>
+      </div>
+      <div><canvas id="ipa-canvas" height="300"></canvas></div>
+    </div>
+  </div>
+
+  <div id="algo-loss" class="tab-content">
+    <h3 style="margin-top:0;">Función de Pérdida Multi-objetivo</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>FAPE Loss (Frame Aligned Point Error)</h4>
+        <div class="equation-box">
+          <div class="math" style="font-size:0.9rem;">L_FAPE = 1/|F||x| ∑ₙₘ ‖T_n⁻¹ xₙ − T̂_n⁻¹ x̂ₙ‖</div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);">Principal pérdida de estructura. Compara coordenadas predichas vs reales en marcos locales.</p>
+      </div>
+      <div class="card">
+        <h4>Pérdida de Distograma</h4>
+        <div class="equation-box">
+          <div class="math" style="font-size:0.9rem;">L_dist = −∑ᵢ&lt;ⱼ ∑_d y_ij(d) · log p_ij(d)</div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);">Cross-entropy sobre bins de distancias Cβ-Cβ entre residuos.</p>
+      </div>
+      <div class="card">
+        <h4>pLDDT Loss</h4>
+        <div class="equation-box">
+          <div class="math" style="font-size:0.9rem;">L_conf = CE(pLDDT_pred, LDDT_true)</div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);">La red aprende a predecir su propia incertidumbre residuo a residuo.</p>
+      </div>
+      <div class="card">
+        <h4>MSA Masked Loss</h4>
+        <div class="equation-box">
+          <div class="math" style="font-size:0.9rem;">L_MSA = −∑ CE(ã_masked, a_true)</div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);">Autocompletado de aminoácidos enmascarados — como BERT pero para proteínas.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   07 - HARDWARE
+   ============================================================ */
+function buildHardware() {
+  return `
+  <h2 class="section-heading">💻 Hardware e Infraestructura</h2>
+
+  <div class="grid-2" style="margin-bottom:2rem;">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:1rem;">
+        AlphaFold 2 fue entrenado en el stack de infraestructura de Google DeepMind, 
+        usando aceleradores de hardware de última generación y el framework <strong style="color:var(--accent);">JAX</strong> 
+        (compilación XLA para TPUs/GPUs).
+      </p>
+      <div class="info-box">
+        <strong>💡 TPU v3 Pods:</strong> Google's Tensor Processing Units — diseñados específicamente 
+        para álgebra lineal a gran escala. Cada pod tiene 512 chips interconectados con 
+        2048 TPU cores y ~32 TiB de HBM2 de memoria total.
+      </div>
+    </div>
+    <div>
+      <div class="img-placeholder" style="aspect-ratio:4/3;">
+        <div class="placeholder-icon">🖼️</div>
+        <div><strong style="color:var(--text);">Imagen 5: Google TPU v3 Pod</strong></div>
+        <code>&lt;!-- IMG_5: TPU v3 Pod --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="hw-card">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">⚡</div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:0.8rem;">Google TPU v3</div>
+      <div class="hw-spec">Cores: <span class="hw-value">128 por chip</span></div>
+      <div class="hw-spec">FLOPS: <span class="hw-value">420 TFLOPS (bfloat16)</span></div>
+      <div class="hw-spec">Memoria: <span class="hw-value">32 GB HBM2 por chip</span></div>
+      <div class="hw-spec">Interconexión: <span class="hw-value">ICI 656 GB/s</span></div>
+      <div class="hw-spec">Consumo: <span class="hw-value">~450W por chip</span></div>
+    </div>
+    <div class="hw-card">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">🔧</div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--secondary);margin-bottom:0.8rem;">Framework: JAX</div>
+      <div class="hw-spec">Compilador: <span class="hw-value">XLA (Accelerated Linear Algebra)</span></div>
+      <div class="hw-spec">JIT: <span class="hw-value">Compilación just-in-time</span></div>
+      <div class="hw-spec">Paralelismo: <span class="hw-value">pmap + vmap + jit</span></div>
+      <div class="hw-spec">Diferenciación: <span class="hw-value">Automática (grad)</span></div>
+      <div class="hw-spec">Precisión: <span class="hw-value">bfloat16 / float32</span></div>
+    </div>
+    <div class="hw-card">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">⏱️</div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--warning);margin-bottom:0.8rem;">Entrenamiento</div>
+      <div class="hw-spec">Hardware: <span class="hw-value">128 TPU v3 cores</span></div>
+      <div class="hw-spec">Duración: <span class="hw-value">~11 días</span></div>
+      <div class="hw-spec">Dataset: <span class="hw-value">170k estructuras PDB + self-distil.</span></div>
+      <div class="hw-spec">Parámetros: <span class="hw-value">~93 millones</span></div>
+      <div class="hw-spec">Batch size: <span class="hw-value">512</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:2rem;">
+    <h3 style="margin-top:0;">Uso de CPU vs GPU vs TPU por Etapa</h3>
+    <canvas id="hw-chart" height="240"></canvas>
+  </div>
+
+  <div class="grid-2" style="margin-top:2rem;">
+    <div class="card">
+      <h4>🔍 Búsqueda MSA (CPU-intensivo)</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">Jackhmmer y HHblits buscan en bases de datos de secuencias (UniRef90, BFD, MGnify) usando CPUs en paralelo. Esta etapa puede tomar de minutos a horas dependiendo de la proteína.</p>
+    </div>
+    <div class="card">
+      <h4>🧠 Inferencia (TPU/GPU-intensivo)</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">El Evoformer y el Structure Module son altamente paralelizables en TPUs. La inferencia de una proteína de 300 residuos toma ~2-5 minutos en A100, ~45 seg en TPU v4.</p>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   08 - HISTORIA
+   ============================================================ */
+function buildHistoria() {
+  return `
+  <h2 class="section-heading">📜 Historia de la Biología Estructural</h2>
+  <div class="grid-2">
+    <div>
+      <div class="timeline">
+        ${[
+          ['1953','Watson, Crick & Franklin','Estructura en doble hélice del ADN. Foto 51 de Rosalind Franklin.','🧬'],
+          ['1958','John Kendrew','Primera estructura 3D de una proteína por cristalografía de rayos X: mioglobina a 6Å de resolución.','🔬'],
+          ['1962','Nobel Química','Kendrew y Perutz por estructuras de proteínas globulares.','🏅'],
+          ['1972','Christian Anfinsen','Nobel: demuestra que la secuencia determina la estructura. Hipótesis de Anfinsen.','🧪'],
+          ['1971','Fundación PDB','Protein Data Bank: repositorio mundial de estructuras proteicas. Comienza con 7 estructuras.','🗄️'],
+          ['1994','Primera CASP','Primer concurso mundial de predicción de estructuras. GDT promedio ~40.','🏆'],
+          ['2018','AlphaFold 1','DeepMind participa en CASP13 con el primer AlphaFold. Score ~60 GDT.','🤖'],
+          ['2020','AlphaFold 2','CASP14: 92.4 GDT. Revolución total. "El mayor avance en biología en décadas".','⭐'],
+          ['2021','Nature Paper','Publicación oficial en Nature con acceso abierto al código y modelo.','📄'],
+          ['2022','Proteome DB','200 millones de estructuras publicadas. Todo el proteoma de Homo sapiens.','🌐'],
+          ['2024','Nobel de Química','Demis Hasabis, John Jumper (AlphaFold) y David Baker (diseño de proteínas).','🥇'],
+        ].map(([year,name,desc,icon]) => `
+          <div class="timeline-item">
+            <div class="timeline-year">${year} ${icon}</div>
+            <div class="timeline-title">${name}</div>
+            <div class="timeline-desc">${desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="img-placeholder" style="aspect-ratio:3/4;margin-bottom:1rem;">
+        <div class="placeholder-icon">🖼️</div>
+        <div><strong style="color:var(--text);">Imagen 6: Línea de Tiempo Visual</strong></div>
+        <code>&lt;!-- IMG_6: Timeline historia --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+      </div>
+      <div class="card">
+        <h4>Progreso en CASP (1994-2020)</h4>
+        <canvas id="casp-progress" height="220"></canvas>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   09 - LABORATORIO
+   ============================================================ */
+function buildLaboratorio() {
+  return `
+  <h2 class="section-heading">🏛️ Entorno del Laboratorio DeepMind</h2>
+  <div class="grid-2" style="margin-bottom:2rem;">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;margin-bottom:1rem;">
+        DeepMind, fundado en Londres en 2010 y adquirido por Google en 2014, opera desde 
+        <strong style="color:var(--text);">King's Cross, Londres</strong>. El equipo de AlphaFold 
+        fue liderado por <strong style="color:var(--text);">John Jumper</strong> (primer autor) y 
+        <strong style="color:var(--text);">Demis Hasabis</strong> (CEO y co-fundador).
+      </p>
+      <div class="info-box">
+        <strong>👥 El Equipo AlphaFold 2:</strong><br>
+        ~20 investigadores de física computacional, biología estructural, ML e ingeniería de software. 
+        Colaboración con el <em>European Bioinformatics Institute (EMBL-EBI)</em> para la base de datos.
+      </div>
+      <div class="grid-2" style="margin-top:1rem;gap:1rem;">
+        ${[
+          ['John Jumper','Lead researcher. PhD física teórica U. Chicago. Premio Nobel 2024.','🧑‍🔬'],
+          ['Demis Hasabis','CEO DeepMind. Neurocientífico y campeón de ajedrez. Nobel 2024.','👨‍💼'],
+          ['Richard Evans','Arquitectura del Evoformer y mecanismos de atención.','💡'],
+          ['Andrew Senior','Investigador senior de ML. Lideró AF1 en CASP13.','⚙️'],
+        ].map(([name,role,icon]) => `
+          <div class="hw-card" style="padding:1rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">${icon}</div>
+            <div style="font-weight:700;font-size:0.9rem;">${name}</div>
+            <div class="hw-spec">${role}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="img-placeholder" style="aspect-ratio:4/3;margin-bottom:1rem;">
+        <div class="placeholder-icon">🖼️</div>
+        <div><strong style="color:var(--text);">Imagen 7: Oficinas DeepMind Londres</strong></div>
+        <code>&lt;!-- IMG_7: DeepMind offices --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+      </div>
+      <div class="card">
+        <h4>Cultura del Laboratorio</h4>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          DeepMind combina investigación académica de largo plazo con la velocidad de una startup tecnológica. 
+          El ambiente es multidisciplinar: físicos, biólogos, matemáticos e ingenieros trabajando en espacios abiertos. 
+          La misión: "resolver inteligencia y usarla para avanzar la ciencia y beneficiar a la humanidad".
+        </p>
+        <div style="margin-top:0.8rem;">
+          ${[
+            ['📍','King\'s Cross, Londres (HQ)'],
+            ['👥','1,500+ investigadores globales'],
+            ['📚','1,000+ papers publicados'],
+            ['🌍','Laboratorios en NY, Paris, Tel Aviv, Montreal'],
+          ].map(([icon,text]) => `
+            <div style="display:flex;gap:0.5rem;margin:0.4rem 0;font-size:0.85rem;color:var(--muted);">
+              <span>${icon}</span><span>${text}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   10 - ÉPOCA
+   ============================================================ */
+function buildEpoca() {
+  return `
+  <h2 class="section-heading">🌍 Entorno de la Época (2020)</h2>
+  <p style="color:var(--muted);line-height:1.9;margin-bottom:2rem;">
+    El contexto de 2020 fue único: pandemia global, auge del deep learning y urgencia científica sin precedentes.
+  </p>
+
+  <div class="grid-3" style="margin-bottom:2rem;">
+    <div class="card" style="border-color:#ef4444;">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">🦠</div>
+      <h4 style="color:#ef4444;">COVID-19</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">La pandemia mostró en tiempo real por qué predecir estructuras proteicas importa. 
+      AlphaFold publicó estructuras de proteínas del SARS-CoV-2 de forma anticipada.</p>
+    </div>
+    <div class="card" style="border-color:#f59e0b;">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">🧠</div>
+      <h4 style="color:#f59e0b;">Auge del Deep Learning</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">GPT-2/3, BERT, ViT y AlphaFold coincidieron en el tiempo. 
+      Los Transformers demostraron ser universalmente poderosos más allá del NLP.</p>
+    </div>
+    <div class="card" style="border-color:#3b82f6;">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">💰</div>
+      <h4 style="color:#3b82f6;">Compute Explosion</h4>
+      <p style="font-size:0.85rem;color:var(--muted);">El costo de entrenamiento bajó 10x en 5 años. 
+      TPUs v3, A100s y la infraestructura cloud hicieron viable entrenar modelos de 93M+ parámetros.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3>Estado del Arte en 2020</h3>
+      <div class="timeline">
+        ${[
+          ['2017','Transformers','Atención es todo lo que necesitas — Vaswani et al.','🔥'],
+          ['2018','BERT','Pre-entrenamiento masivo en NLP. Luego adaptado a biología.','📖'],
+          ['2019','ESM','Evolutionary Scale Modeling: Transformer para secuencias proteicas.','🧬'],
+          ['2020','GPT-3','175B parámetros. El año del lenguaje a gran escala.','💬'],
+          ['2020','AlphaFold 2','CASP14. La IA resuelve biología estructural.','⭐'],
+        ].map(([year,name,desc,icon]) => `
+          <div class="timeline-item">
+            <div class="timeline-year">${year} ${icon}</div>
+            <div class="timeline-title">${name}</div>
+            <div class="timeline-desc">${desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="img-placeholder" style="aspect-ratio:4/3;margin-bottom:1rem;">
+        <div class="placeholder-icon">🖼️</div>
+        <div><strong style="color:var(--text);">Imagen 8: Contexto Tecnológico 2020</strong></div>
+        <code>&lt;!-- IMG_8: Tech context 2020 --&gt;<br>src="data:image/png;base64,AQUI_TU_BASE64"</code>
+      </div>
+      <div class="card">
+        <h4>Competidores en CASP14</h4>
+        <canvas id="casp14-chart" height="220"></canvas>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   11 - LEGADO
+   ============================================================ */
+function buildLegado() {
+  return `
+  <h2 class="section-heading">🏆 Legado e Impacto Global</h2>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:2rem;">
+    <div class="stat"><span class="value">200M+</span><div class="label">Estructuras en DB</div></div>
+    <div class="stat"><span class="value">1.3M</span><div class="label">Investigadores activos</div></div>
+    <div class="stat"><span class="value">214</span><div class="label">Países con acceso</div></div>
+    <div class="stat"><span class="value">100%</span><div class="label">Acceso abierto</div></div>
+    <div class="stat"><span class="value">~$1B</span><div class="label">Valor estimado en fármacos</div></div>
+    <div class="stat"><span class="value">2024</span><div class="label">Nobel de Química</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3>Aplicaciones Transformadoras</h3>
+      ${[
+        ['💊','Diseño de Fármacos','Reducción de tiempo en identificación de dianas de 10 años a meses. Eroom\'s Law vs AlphaFold.'],
+        ['🦠','Antivirales','Estructuras de SARS-CoV-2, malaria falciparum y tuberculosis disponibles instantáneamente.'],
+        ['♻️','Plásticos','PETasa mejorada para degradar PET 6 veces más rápido. Diseñada con AF + Rosetta.'],
+        ['🌿','Fotosíntesis artificial','Comprensión de complejos de captación de luz para energía solar.'],
+        ['🧬','Genómica funcional','Anotación de proteínas huérfanas: 35% del proteoma humano era desconocido.'],
+        ['🤖','IA para ciencia','Modelo para usar IA en descubrimientos científicos reales, no solo benchmarks.'],
+      ].map(([icon,title,desc]) => `
+        <div style="display:flex;gap:0.8rem;margin:0.8rem 0;padding:0.8rem;background:#0a1120;border-radius:8px;border:1px solid #1e293b;">
+          <div style="font-size:1.5rem;flex-shrink:0;">${icon}</div>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">${title}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">${desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div>
+      <div class="success-box" style="margin-bottom:1rem;">
+        <strong>🥇 Premio Nobel de Química 2024:</strong><br>
+        "Para el descubrimiento y diseño computacional de proteínas".<br>
+        <strong>Demis Hasabis</strong> y <strong>John Jumper</strong> (AlphaFold), 
+        <strong>David Baker</strong> (diseño de proteínas de novo).
+      </div>
+      <div class="card">
+        <h4>AlphaFold 3 (2024)</h4>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          La siguiente versión amplía el alcance a <strong style="color:var(--text);">ADN, ARN, ligandos y moléculas pequeñas</strong>. 
+          Basada en un modelo de difusión (Diffusion Transformer), predice complejos 
+          proteína-ADN-ARN-ligando con precisión experimental.
+        </p>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h4>Impacto en Publicaciones Científicas</h4>
+        <canvas id="impact-chart" height="200"></canvas>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   12 - GALERÍA
+   ============================================================ */
+function buildGaleria() {
+  return `
+  <h2 class="section-heading">🖼️ Galería de Visualizaciones</h2>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">
+    Visualizaciones generadas procedimentalmente. Reemplaza las celdas vacías con imágenes reales en Base64.
+  </p>
+  <div class="gallery-grid">
+    ${[
+      ['Spike Protein SARS-CoV-2','Estructura de la proteína spike con sitios de unión a ACE2 marcados','gal-c1'],
+      ['Hemoglobina Humana','Tetrámero α₂β₂ con grupos hemo y cambios conformacionales','gal-c2'],
+      ['GFP — Proteína Verde Fluorescente','Barril beta con cromóforo central. RMSD <0.5Å vs cristal','gal-c3'],
+      ['Ribosoma Humano','Complejo de >80 proteínas y ARN ribosomal. 2.5 MDa','gal-c4'],
+      ['Mapa de Contactos: Insulina','Matriz L×L con probabilidades de proximidad < 8Å','gal-c5'],
+      ['Distribución pLDDT','Histograma de confianza para proteínas del proteoma humano','gal-c6'],
+      ['Comparación AF2 vs Cristal','Superposición de estructura predicha vs experimental (azul/verde)','gal-c7'],
+      ['Red de Atención — Cabeza 3','Pesos de atención de una cabeza específica: residuos 50-80','gal-c8'],
+    ].map(([title, desc, canvasId]) => `
+      <div class="gallery-item">
+        <div class="gallery-canvas-wrap">
+          <canvas id="${canvasId}" width="220" height="165" style="width:100%;height:100%;border-radius:0;border:none;background:transparent;"></canvas>
+        </div>
+        <div class="gallery-label">
+          <div style="color:var(--text);font-size:0.85rem;font-weight:600;margin-bottom:0.2rem;">${title}</div>
+          <div>${desc}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+/* ============================================================
+   13 - MINECRAFT GAME
+   ============================================================ */
+function buildMinecraft() {
+  return `
+  <h2 class="section-heading">🎮 ProteinCraft — Videojuego Educativo</h2>
+  <p style="color:var(--muted);margin-bottom:1rem;">
+    Construye proteínas bloque a bloque. Aprende sobre aminoácidos, plegamiento y fuerzas moleculares jugando.
+    <strong style="color:var(--accent);">Clic/Tap</strong> en el canvas para colocar bloques. <strong style="color:var(--accent);">Q</strong> para cambiar tipo de aminoácido.
+  </p>
+  <canvas id="mc-canvas"></canvas>
+  <div class="mc-hud">
+    <div>Aminoácido: <span class="mc-stat" id="mc-current-aa">ALA</span></div>
+    <div>Bloques colocados: <span class="mc-stat"><span id="mc-blocks">0</span></span></div>
+    <div>Energía libre: <span class="mc-stat"><span id="mc-energy">0.0</span> kJ/mol</span></div>
+    <div>Estabilidad: <span class="mc-stat"><span id="mc-stability">Inestable</span></span></div>
+    <button onclick="resetMC()" class="secondary" style="margin:0;padding:0.4rem 0.8rem;font-size:0.8rem;">⟲ Reset</button>
+    <button onclick="autoFoldMC()" style="margin:0;padding:0.4rem 0.8rem;font-size:0.8rem;">✨ Auto-plegar</button>
+  </div>
+  <div style="margin-top:1rem;padding:1rem;background:#0a1120;border-radius:8px;border:1px solid #1e293b;">
+    <h4 style="margin-bottom:0.8rem;">Aminoácidos Disponibles — Presiona <kbd style="background:#1e293b;padding:0.1rem 0.4rem;border-radius:3px;">Q</kbd> para cambiar:</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;" id="mc-aa-legend"></div>
+  </div>
+  <div style="margin-top:1rem;padding:1rem;background:#0a1120;border-radius:8px;border:1px solid #1e293b;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+    <strong style="color:var(--text);">📚 Reglas del juego:</strong>
+    Coloca aminoácidos adyacentes del mismo tipo para crear <em>hélices α</em> (reduce energía en -2 kJ/mol). 
+    Aminoácidos hidrofóbicos (negro) en el interior y polares (colores) en el exterior replica el plegamiento real.
+    Al alcanzar -20 kJ/mol, la proteína se considera <strong style="color:var(--accent);">estable</strong>.
+  </div>`;
+}
+
+/* ============================================================
+   TAB SYSTEM (inner tabs)
+   ============================================================ */
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('tab')) {
+    const parent = e.target.closest('.tabs') || e.target.parentElement;
+    parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    const target = e.target.dataset.target;
+    if (target) {
+      document.querySelectorAll('.tab-content').forEach(c => {
+        if (c.id && document.getElementById(target) && c.closest('#overlay-body') === document.getElementById(target).closest('#overlay-body')) {
+          c.classList.remove('active');
+        }
+      });
+      const el = document.getElementById(target);
+      if (el) {
+        el.classList.add('active');
+        setTimeout(() => initTabCanvas(target), 50);
+      }
+    }
+  }
+});
+
+/* ============================================================
+   CANVAS INITIALIZERS
+   ============================================================ */
+const aminoacids = 'ACDEFGHIKLMNPQRSTVWY';
+const aaColors = {
+  'A':'#ef4444','C':'#f97316','D':'#f59e0b','E':'#84cc16',
+  'F':'#10b981','G':'#06b6d4','H':'#3b82f6','I':'#8b5cf6',
+  'K':'#d946ef','L':'#f43f5e','M':'#ef4444','N':'#f97316',
+  'P':'#f59e0b','Q':'#84cc16','R':'#10b981','S':'#06b6d4',
+  'T':'#3b82f6','V':'#8b5cf6','W':'#d946ef','Y':'#f43f5e'
+};
+
+function initSectionCanvases(id) {
+  switch(id) {
+    case 'intro':       drawIntroCanvas(); break;
+    case 'problema':    drawProblemaCanvases(); break;
+    case 'planos':      drawPipelineCanvas(); break;
+    case 'simulador':   initSimulador(); break;
+    case 'didactico':   drawDidCanvas(0); break;
+    case 'algoritmo':   initAlgoCanvases(); break;
+    case 'hardware':    drawHWChart(); break;
+    case 'historia':    drawCaspProgress(); break;
+    case 'epoca':       drawCasp14Chart(); break;
+    case 'legado':      drawImpactChart(); break;
+    case 'galeria':     drawGalleryCanvases(); break;
+    case 'minecraft':   initMinecraft(); break;
+  }
+}
+
+function initTabCanvas(target) {
+  switch(target) {
+    case 'pln-evoformer': case 'pln-structure': drawStructureModCanvas(); break;
+    case 'algo-msa':      initAlgoCanvases(); break;
+    case 'algo-attention': drawAttentionMatrix(); drawAttViz(); break;
+    case 'algo-triangular': drawTriangularCanvas(); break;
+    case 'algo-ipa':      animateIPA(); break;
+  }
+}
+
+/* ============================================================
+   CANVAS: INTRO - protein folding animation
+   ============================================================ */
+let introAnimId;
+function drawIntroCanvas() {
+  const canvas = document.getElementById('intro-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let foldProgress = 0;
+  function frame() {
+    const w = canvas.offsetWidth; const h = canvas.offsetHeight;
+    if (canvas.width !== w * devicePixelRatio) { canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio); }
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,w,h);
+    const n = 18;
+    const pts = Array.from({length:n}, (_,i) => {
+      const t = i/(n-1);
+      return {
+        x: w*0.1 + t*w*0.8,
+        y: h/2 + foldProgress*45*Math.sin(t*Math.PI*3 + foldProgress*2) + foldProgress*20*Math.cos(t*Math.PI*1.5),
+        color: Object.values(aaColors)[i%20]
+      };
+    });
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath();
+    pts.forEach((p,i) => i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.stroke();
+    pts.forEach(p => {
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2); ctx.fill();
+    });
+    foldProgress = (foldProgress + 0.008) % 1;
+    introAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ============================================================
+   CANVAS: PROBLEMA - folding + energy funnel
+   ============================================================ */
+let probFoldId;
+function drawProblemaCanvases() {
+  const seqBar = document.getElementById('seq-bar-prob');
+  if (seqBar) {
+    seqBar.innerHTML = '';
+    for (let i = 0; i < 15; i++) {
+      const aa = aminoacids[Math.floor(Math.random()*20)];
+      const div = document.createElement('div');
+      div.className = 'amino-acid';
+      div.textContent = aa;
+      div.style.background = aaColors[aa];
+      div.style.color = '#fff';
+      seqBar.appendChild(div);
+    }
+  }
+  const fc = document.getElementById('folding-canvas-prob');
+  if (fc) {
+    const ctx = fc.getContext('2d');
+    let fp = 0;
+    function frame() {
+      const w = fc.offsetWidth, h = fc.offsetHeight;
+      if (fc.width !== w*devicePixelRatio) { fc.width = w*devicePixelRatio; fc.height = h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio); }
+      ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+      const n=20;
+      const pts = Array.from({length:n}, (_,i) => {
+        const t=i/(n-1);
+        return { x: w*0.1+t*w*0.8, y: h/2+fp*55*Math.sin(t*Math.PI*4+fp*2), color: Object.values(aaColors)[i%20] };
+      });
+      ctx.strokeStyle='#334155'; ctx.lineWidth=2; ctx.beginPath();
+      pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.stroke();
+      pts.forEach(p=>{ ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,6,0,Math.PI*2); ctx.fill(); });
+      fp=(fp+0.007)%1;
+      probFoldId=requestAnimationFrame(frame);
+    }
+    frame();
+  }
+  const ef = document.getElementById('energy-funnel');
+  if (ef) {
+    const ctx = ef.getContext('2d');
+    const w=ef.offsetWidth, h=200;
+    ef.width=w*devicePixelRatio; ef.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+    ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+    // Funnel gradient
+    const grad = ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,'rgba(16,185,129,0.7)'); grad.addColorStop(1,'rgba(59,130,246,0.3)');
+    ctx.strokeStyle=grad; ctx.lineWidth=3;
+    ctx.beginPath();
+    for (let x=0; x<=w; x+=2) {
+      const t=x/w, width = w*0.5*(1-t*0.8), y = t*h*0.85;
+      if (x===0) ctx.moveTo(x,0);
+    }
+    // Left side of funnel
+    ctx.beginPath();
+    for (let y=0; y<=h; y+=2) {
+      const t=y/h, cx = w/2 - w*0.45*(1-t*0.85);
+      if(y===0) ctx.moveTo(cx,y); else ctx.lineTo(cx,y);
+    }
+    ctx.stroke();
+    // Right side
+    ctx.beginPath();
+    for (let y=0; y<=h; y+=2) {
+      const t=y/h, cx = w/2 + w*0.45*(1-t*0.85);
+      if(y===0) ctx.moveTo(cx,y); else ctx.lineTo(cx,y);
+    }
+    ctx.stroke();
+    // Particles in funnel
+    for (let i=0; i<30; i++) {
+      const t=Math.random(), maxW=w*0.45*(1-t*0.85);
+      const px = w/2 + (Math.random()-0.5)*2*maxW;
+      const py = t*h*0.95;
+      ctx.fillStyle=`rgba(16,185,129,${0.3+t*0.4})`;
+      ctx.beginPath(); ctx.arc(px,py,2+t*2,0,Math.PI*2); ctx.fill();
+    }
+    // Labels
+    ctx.fillStyle='#64748b'; ctx.font='11px sans-serif';
+    ctx.fillText('Energía libre alta', 5, 15);
+    ctx.fillStyle='#10b981'; ctx.font='bold 11px sans-serif';
+    ctx.fillText('Estado nativo (mínimo)', w/2-60, h-5);
+  }
+}
+
+/* ============================================================
+   CANVAS: PLANOS - pipeline diagram
+   ============================================================ */
+function drawPipelineCanvas() {
+  const canvas = document.getElementById('pipeline-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=250;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const stages = [
+    {label:'Sequence\nInput',color:'#10b981',x:0.08},
+    {label:'MSA\nSearch',color:'#3b82f6',x:0.25},
+    {label:'Evoformer\n×48',color:'#8b5cf6',x:0.45},
+    {label:'Structure\nModule',color:'#f59e0b',x:0.65},
+    {label:'3D Output\n+pLDDT',color:'#ef4444',x:0.85},
+  ];
+  stages.forEach((s,i) => {
+    const x=w*s.x, y=h/2;
+    ctx.fillStyle=s.color+'33'; ctx.strokeStyle=s.color;
+    ctx.lineWidth=2; ctx.beginPath();
+    ctx.roundRect(x-40,y-35,80,70,8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=s.color; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+    s.label.split('\n').forEach((line,li)=>ctx.fillText(line,x,y-10+li*14));
+    if (i<stages.length-1) {
+      ctx.strokeStyle='#334155'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(x+42,y); ctx.lineTo(w*stages[i+1].x-42,y); ctx.stroke();
+      ctx.fillStyle='#334155'; ctx.beginPath();
+      ctx.moveTo(w*stages[i+1].x-42,y-5); ctx.lineTo(w*stages[i+1].x-30,y); ctx.lineTo(w*stages[i+1].x-42,y+5);
+      ctx.fill();
+    }
+  });
+}
+
+function drawStructureModCanvas() {
+  const canvas = document.getElementById('structure-mod-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=200;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  // 3D protein structure sketch
+  const pts=[{x:w*.2,y:h*.7},{x:w*.35,y:h*.3},{x:w*.5,y:h*.6},{x:w*.65,y:h*.2},{x:w*.8,y:h*.5}];
+  ctx.strokeStyle='#10b981'; ctx.lineWidth=3; ctx.beginPath();
+  pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.stroke();
+  pts.forEach((p,i)=>{
+    ctx.fillStyle=['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6'][i];
+    ctx.beginPath(); ctx.arc(p.x,p.y,8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(['N','Cα','C','O','Cβ'][i],p.x,p.y+3);
+  });
+}
+
+/* ============================================================
+   SIMULADOR
+   ============================================================ */
+let simBatchInterval;
+function initSimulador() {
+  updateSimDisplay();
+  generateBatchQueue(20);
+  drawSimCanvas();
+  drawThroughputCanvas();
+}
+
+function updateSimDisplay() {
+  const len = parseInt(document.getElementById('sim-len')?.value||150);
+  const msa = parseInt(document.getElementById('sim-msa')?.value||256);
+  const recycle = parseInt(document.getElementById('sim-recycle')?.value||3);
+  const blocks = parseInt(document.getElementById('sim-blocks')?.value||48);
+  if(document.getElementById('sim-len-val')) document.getElementById('sim-len-val').textContent=len+' aa';
+  if(document.getElementById('sim-msa-val')) document.getElementById('sim-msa-val').textContent=msa;
+  if(document.getElementById('sim-recycle-val')) document.getElementById('sim-recycle-val').textContent=recycle;
+  if(document.getElementById('sim-blocks-val')) document.getElementById('sim-blocks-val').textContent=blocks;
+  const plddt = Math.min(97, 60 + (msa/512)*15 + (recycle/10)*10 + (blocks/48)*10 - (len/500)*5);
+  const time = ((len/150) * (blocks/48) * recycle * (512/msa) * 2.5).toFixed(1);
+  const rmsd = Math.max(0.5, 5 - plddt/25).toFixed(1);
+  if(document.getElementById('sim-plddt')) document.getElementById('sim-plddt').textContent=plddt.toFixed(1);
+  if(document.getElementById('sim-time')) document.getElementById('sim-time').textContent=time;
+  if(document.getElementById('sim-rmsd')) document.getElementById('sim-rmsd').textContent=rmsd;
+  if(document.getElementById('sim-params')) document.getElementById('sim-params').textContent=Math.round(blocks*1.9)+'M';
+  drawSimCanvas();
+}
+
+function drawSimCanvas() {
+  const canvas = document.getElementById('sim-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const len=parseInt(document.getElementById('sim-len')?.value||150);
+  const size=Math.min(len,40);
+  canvas.width=canvas.offsetWidth*devicePixelRatio; canvas.height=330*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,canvas.offsetWidth,330);
+  const w=canvas.offsetWidth, h=330;
+  const cellSize=Math.min((w-20)/size, (h-20)/size);
+  const ox=(w-cellSize*size)/2, oy=(h-cellSize*size)/2;
+  for(let i=0;i<size;i++) for(let j=0;j<size;j++) {
+    const dist=Math.abs(i-j);
+    let prob=0;
+    if(dist<4) prob=0.8;
+    else if(dist<12) prob=Math.random()*0.6;
+    else prob=Math.random()*0.15;
+    if(i===j) prob=1;
+    const alpha=prob;
+    ctx.fillStyle=`rgba(16,${Math.floor(185*prob)},${Math.floor(129*prob)},${alpha})`;
+    ctx.fillRect(ox+j*cellSize,oy+i*cellSize,cellSize-0.5,cellSize-0.5);
+  }
+  ctx.fillStyle='#64748b'; ctx.font='10px sans-serif';
+  ctx.fillText(`Pair representation ${size}×${size}`,ox,oy-4);
+}
+
+function drawThroughputCanvas() {
+  const canvas=document.getElementById('throughput-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=160;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(40,10); ctx.lineTo(40,h-25); ctx.lineTo(w-10,h-25); ctx.stroke();
+  ctx.strokeStyle='#10b981'; ctx.lineWidth=2.5; ctx.beginPath();
+  for(let x=0;x<=w-50;x+=3) {
+    const seq=(x/(w-50))*2000;
+    const th=800/(1+seq/300);
+    const px=40+x, py=(h-25)-(th/200)*(h-40);
+    x===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#64748b'; ctx.font='10px sans-serif';
+  ctx.fillText('0',25,h-20); ctx.fillText('2000aa',w-55,h-20); ctx.fillText('Prot/h',5,20);
+}
+
+function generateBatchQueue(size) {
+  const queue=document.getElementById('batchQueue');
+  if(!queue) return;
+  queue.innerHTML='';
+  for(let i=0;i<Math.min(size,40);i++) {
+    const div=document.createElement('div');
+    div.className='protein-item'; div.textContent='🧬'; div.id=`protein-${i}`;
+    queue.appendChild(div);
+  }
+}
+
+function startBatchSim() {
+  clearInterval(simBatchInterval);
+  const size=parseInt(document.getElementById('batchSize')?.value||20);
+  const progress=document.getElementById('batchProgress');
+  const stats=document.getElementById('batchStats');
+  let completed=0, current=0;
+  const batchN=4;
+  simBatchInterval=setInterval(()=>{
+    for(let i=current;i<Math.min(current+batchN,size);i++) {
+      const el=document.getElementById(`protein-${i}`);
+      if(el) el.classList.add('processing');
+    }
+    if(current>0) {
+      for(let i=current-batchN;i<current;i++) {
+        const el=document.getElementById(`protein-${i}`);
+        if(el){el.classList.remove('processing');el.classList.add('completed');el.textContent='✓';}
+      }
+      completed+=batchN;
+    }
+    const pct=Math.min(100,(completed/size)*100);
+    if(progress){progress.style.width=pct+'%';progress.textContent=Math.floor(pct)+'%';}
+    if(stats) stats.textContent=`Procesando lote ${Math.floor(current/batchN)+1}/${Math.ceil(size/batchN)} · TPU Cores: ${batchN}`;
+    current+=batchN;
+    if(completed>=size){
+      clearInterval(simBatchInterval);
+      if(stats) stats.textContent=`✅ ${size} proteínas completadas en ~${(size/20).toFixed(1)} horas`;
+    }
+  },700);
+}
+
+function resetBatchSim() {
+  clearInterval(simBatchInterval);
+  const size=parseInt(document.getElementById('batchSize')?.value||20);
+  generateBatchQueue(size);
+  const p=document.getElementById('batchProgress');
+  if(p){p.style.width='0%';p.textContent='0%';}
+  const s=document.getElementById('batchStats');
+  if(s) s.textContent='Estado: Esperando inicio...';
+}
+
+function updateBatchSim() {
+  const v=document.getElementById('batchSize')?.value||20;
+  const bv=document.getElementById('batchValue');
+  if(bv) bv.textContent=v;
+  generateBatchQueue(parseInt(v));
+  const p=document.getElementById('batchProgress');
+  if(p){p.style.width='0%';p.textContent='0%';}
+  const s=document.getElementById('batchStats');
+  if(s) s.textContent='Estado: Esperando inicio...';
+}
+
+/* ============================================================
+   DIDACTICO
+   ============================================================ */
+const didSteps = [
+  {
+    title:'Paso 1: Codificación',
+    text:'La secuencia se convierte en vectores numéricos:<br>• One-hot encoding (20 dimensiones, una por aminoácido)<br>• Propiedades físico-químicas (carga, peso, hidrofobicidad)<br>• Positional encoding (ubicación en la cadena)',
+    quiz:{q:'¿Cuántos aminoácidos únicos existen?', opts:['4','20','64','Infinitos'], correct:1, exp:'Existen 20 aminoácidos estándar, codificados por el ADN.'},
+    draw: ctx=>{
+      const w=ctx.canvas.offsetWidth, h=ctx.canvas.offsetHeight;
+      ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+      for(let i=0;i<5;i++) {
+        const x=40+i*70, y=h/2;
+        ctx.fillStyle='#1e293b'; ctx.fillRect(x,y-50,50,100);
+        const colors=['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6'];
+        for(let j=0;j<6;j++){
+          ctx.fillStyle=colors[j%5];
+          ctx.fillRect(x+5,y-40+j*14,40,10);
+        }
+        ctx.fillStyle='#e2e8f0'; ctx.font='11px monospace'; ctx.textAlign='center';
+        ctx.fillText(['G','I','V','E','Q'][i],x+25,y+65);
+      }
+    }
+  },
+  {
+    title:'Paso 2: MSA Alignment',
+    text:'Buscando secuencias evolutivamente relacionadas...<br>Se encontraron <strong style="color:var(--accent);">512 homólogos</strong> en UniRef90 y BFD.<br>Construyendo matriz de co-evolución 512×20.',
+    quiz:{q:'¿Qué implica que dos posiciones co-evolucionen?', opts:['Son iguales','Están en contacto 3D','Son hidrofóbicas','Son mutantes'], correct:1, exp:'La co-evolución indica proximidad espacial: si cambia una, la otra también cambia para mantener el contacto.'},
+    draw: ctx=>{
+      const w=ctx.canvas.offsetWidth, h=ctx.canvas.offsetHeight;
+      ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+      const rows=8, cols=15, cs=12, ox=30, oy=30;
+      for(let i=0;i<rows;i++) for(let j=0;j<cols;j++) {
+        const cons=Math.random()>0.65;
+        ctx.fillStyle=cons?'#10b981':'#334155';
+        ctx.fillRect(ox+j*(cs+2),oy+i*(cs+2),cs,cs);
+        const aa=aminoacids[Math.floor(Math.random()*20)];
+        ctx.fillStyle=cons?'#000':'#64748b'; ctx.font='8px monospace'; ctx.textAlign='center';
+        ctx.fillText(aa,ox+j*(cs+2)+cs/2,oy+i*(cs+2)+cs*0.75);
+      }
+      ctx.fillStyle='#64748b'; ctx.font='10px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('↑ MSA: 8 especies, 15 posiciones (verde=conservado)',ox,oy-8);
+    }
+  },
+  {
+    title:'Paso 3: Evoformer (48 bloques)',
+    text:'Aplicando 48 bloques de atención multi-cabeza...<br>Cada bloque actualiza representaciones de residuos y pares.<br>Actualización triangular activa — consistencia geométrica.',
+    quiz:{q:'¿Cuántos bloques Evoformer tiene AlphaFold 2?', opts:['12','24','48','96'], correct:2, exp:'AlphaFold 2 usa 48 bloques Evoformer apilados, cada uno con atención MSA y actualización triangular.'},
+    draw: ctx=>{
+      const w=ctx.canvas.offsetWidth, h=ctx.canvas.offsetHeight;
+      ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+      const colors=['#10b981','#3b82f6','#8b5cf6','#f59e0b'];
+      for(let i=0;i<4;i++) {
+        const x=30+i*90, y=h/2-30;
+        ctx.fillStyle=colors[i]+'33'; ctx.strokeStyle=colors[i]; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.roundRect(x,y,70,60,6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=colors[i]; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(`B${i*12+1}`,x+35,y+22);
+        ctx.fillStyle='#64748b'; ctx.font='9px sans-serif';
+        ctx.fillText('Evo',x+35,y+38);
+        if(i<3){
+          ctx.strokeStyle='#334155'; ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(x+72,y+30); ctx.lineTo(x+88,y+30); ctx.stroke();
+          ctx.fillStyle='#334155';
+          ctx.beginPath(); ctx.moveTo(x+86,y+25); ctx.lineTo(x+92,y+30); ctx.lineTo(x+86,y+35); ctx.fill();
+        }
+      }
+      ctx.fillStyle='#64748b'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('48 bloques en total — aquí se muestran 4',w/2,h-15);
+    }
+  },
+  {
+    title:'Paso 4: Estructura 3D Final',
+    text:`Generando coordenadas atómicas...<br>
+    <strong style="color:var(--accent);">pLDDT promedio: 87.4 (Muy alto)</strong><br>
+    RMSD estimado vs cristal: 2.1 Å<br>
+    Residuos de alta confianza: 8/20 (pLDDT > 90)`,
+    quiz:{q:'¿Qué significa pLDDT > 90?', opts:['Baja calidad','Alta confianza','Energía alta','Secuencia larga'], correct:1, exp:'pLDDT > 90 indica alta confianza en la predicción estructural de ese residuo — comparable a datos cristalográficos.'},
+    draw: ctx=>{
+      const w=ctx.canvas.offsetWidth, h=ctx.canvas.offsetHeight;
+      ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+      const pts=[{x:w*.15,y:h*.7},{x:w*.3,y:h*.3},{x:w*.45,y:h*.6},{x:w*.6,y:h*.25},{x:w*.75,y:h*.5},{x:w*.88,y:h*.4}];
+      const plddt=[72,91,85,95,88,79];
+      ctx.strokeStyle='#10b981'; ctx.lineWidth=3; ctx.beginPath();
+      pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.stroke();
+      pts.forEach((p,i)=>{
+        const score=plddt[i];
+        ctx.fillStyle=score>90?'#10b981':score>70?'#f59e0b':'#ef4444';
+        ctx.beginPath(); ctx.arc(p.x,p.y,9,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#fff'; ctx.font='bold 8px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(score,p.x,p.y+3);
+      });
+      const cbar=document.getElementById('conf-bar-container');
+      if(cbar){
+        cbar.innerHTML='';
+        plddt.forEach(score=>{
+          const bar=document.createElement('div');
+          bar.style.cssText=`flex:1;background:${score>90?'#10b981':score>70?'#f59e0b':'#ef4444'};border-radius:2px;`;
+          bar.title=`pLDDT: ${score}`;
+          cbar.appendChild(bar);
+        });
+        document.getElementById('confidence-bars').style.display='block';
+      }
+    }
+  }
+];
+
+function runDStep(step) {
+  const data = didSteps[step-1];
+  const exp = document.getElementById('did-explanation');
+  if(exp) exp.innerHTML = `<strong style="color:var(--accent);">${data.title}:</strong><br><span style="color:var(--muted);">${data.text}</span>`;
+  const canvas=document.getElementById('did-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=300;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  canvas.offsetWidth; canvas.offsetHeight;
+  data.draw({canvas:{offsetWidth:w,offsetHeight:h}, clearRect:(x,y,w,h)=>ctx.clearRect(x,y,w,h), fillStyle:'', fillRect:(x,y,w,h)=>ctx.fillRect(x,y,w,h) });
+  // actually draw
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const fakeCtx = { canvas:{offsetWidth:w,offsetHeight:h}, ...ctx };
+  data.draw(ctx);
+  // Quiz
+  if(data.quiz) {
+    const qDiv=document.getElementById('did-quiz');
+    if(qDiv) {
+      qDiv.style.display='block';
+      document.getElementById('quiz-question').textContent=data.quiz.q;
+      const opts=document.getElementById('quiz-options');
+      opts.innerHTML='';
+      document.getElementById('quiz-feedback').innerHTML='';
+      data.quiz.opts.forEach((opt,i)=>{
+        const btn=document.createElement('button');
+        btn.textContent=opt;
+        btn.style.cssText='padding:0.5rem 1rem;font-size:0.82rem;margin:0;';
+        btn.onclick=()=>{
+          const fb=document.getElementById('quiz-feedback');
+          if(i===data.quiz.correct){
+            fb.innerHTML=`<span style="color:var(--accent);">✅ Correcto! ${data.quiz.exp}</span>`;
+          } else {
+            fb.innerHTML=`<span style="color:var(--danger);">❌ No exactamente. ${data.quiz.exp}</span>`;
+          }
+        };
+        opts.appendChild(btn);
+      });
+    }
+  }
+}
+
+function drawDidCanvas(step) { runDStep(1); }
+
+/* ============================================================
+   ALGORITMO CANVASES
+   ============================================================ */
+function initAlgoCanvases() {
+  // MSA
+  const msaDisplay=document.getElementById('msa-display');
+  if(msaDisplay) {
+    let html='';
+    for(let i=0;i<7;i++){
+      for(let j=0;j<25;j++){
+        const aa=aminoacids[Math.floor(Math.random()*20)];
+        const cons=Math.random()>0.65;
+        html+=`<span style="color:${cons?'#10b981':'#64748b'};background:${cons?'rgba(16,185,129,0.15)':'transparent'};padding:0 1px;">${aa}</span>`;
+      }
+      html+='<br>';
+    }
+    msaDisplay.innerHTML=html;
+  }
+  // Contact map
+  const cc=document.getElementById('contact-map');
+  if(cc) {
+    const sz=30, cs=10;
+    cc.width=sz*cs+20; cc.height=sz*cs+20;
+    const ctx=cc.getContext('2d');
+    ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,cc.width,cc.height);
+    for(let i=0;i<sz;i++) for(let j=0;j<sz;j++){
+      const d=Math.abs(i-j);
+      let p=d<8&&Math.random()>0.5?0.9:d<15?Math.random()*0.5:Math.random()*0.15;
+      ctx.fillStyle=`rgb(${Math.floor(16+p*60)},${Math.floor(185*p)},${Math.floor(129*p)})`;
+      ctx.fillRect(10+j*cs,10+i*cs,cs-1,cs-1);
+    }
+  }
+  drawAttentionMatrix();
+  drawAttViz();
+}
+
+let attAnimId;
+function drawAttentionMatrix() {
+  const container=document.getElementById('algo-att-matrix');
+  if(!container) return;
+  const size=10;
+  container.style.display='grid';
+  container.style.gridTemplateColumns=`repeat(${size},22px)`;
+  container.className='attention-matrix';
+  container.innerHTML='';
+  for(let i=0;i<size;i++) for(let j=0;j<size;j++){
+    const cell=document.createElement('div');
+    cell.className='attention-cell';
+    const intensity=Math.random();
+    cell.style.background=`rgba(16,185,129,${intensity})`;
+    cell.addEventListener('mouseenter',()=>{
+      const sp=document.getElementById('att-sel-pair');
+      const sc=document.getElementById('att-score');
+      if(sp) sp.innerHTML=`A<sub>${i}</sub> ↔ A<sub>${j}</sub>`;
+      if(sc) sc.textContent=intensity.toFixed(2);
+    });
+    container.appendChild(cell);
+  }
+}
+
+function drawAttViz() {
+  const canvas=document.getElementById('att-viz-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=250;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const n=10, r=75, cx=w/2, cy=h/2;
+  for(let i=0;i<n;i++){
+    for(let j=i+1;j<n;j++){
+      const a1=(i/n)*Math.PI*2-Math.PI/2, a2=(j/n)*Math.PI*2-Math.PI/2;
+      const weight=Math.random();
+      if(weight>0.5){
+        ctx.strokeStyle=`rgba(16,185,129,${weight-0.3})`;
+        ctx.lineWidth=weight*2;
+        ctx.beginPath();
+        ctx.moveTo(cx+Math.cos(a1)*r,cy+Math.sin(a1)*r);
+        ctx.lineTo(cx+Math.cos(a2)*r,cy+Math.sin(a2)*r);
+        ctx.stroke();
+      }
+    }
+  }
+  for(let i=0;i<n;i++){
+    const a=(i/n)*Math.PI*2-Math.PI/2;
+    ctx.fillStyle='#3b82f6';
+    ctx.beginPath(); ctx.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(i,cx+Math.cos(a)*r,cy+Math.sin(a)*r+3);
+  }
+}
+
+function drawTriangularCanvas() {
+  const canvas=document.getElementById('triangular-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=230;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const A={x:w/2,y:40}, B={x:w/2-100,y:h-50}, C={x:w/2+100,y:h-50};
+  [[A,B,'#10b981','d(A,B) ~ 5Å'],[B,C,'#3b82f6','d(B,C) ~ 4Å'],[A,C,'#f59e0b','d(A,C) ~ 7Å ← inferida']].forEach(([p1,p2,color,label])=>{
+    ctx.strokeStyle=color; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+    ctx.fillStyle=color; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(label,(p1.x+p2.x)/2,(p1.y+p2.y)/2-10);
+  });
+  [[A,'A','#ef4444'],[B,'B','#3b82f6'],[C,'C','#10b981']].forEach(([p,lbl,col])=>{
+    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(p.x,p.y,16,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(lbl,p.x,p.y+5);
+  });
+}
+
+let ipaAnimId;
+function animateIPA() {
+  const canvas=document.getElementById('ipa-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  let rot=0;
+  function frame(){
+    const w=canvas.offsetWidth, h=250;
+    if(canvas.width!==w*devicePixelRatio){canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);}
+    ctx.clearRect(0,0,w,h); ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+    const pts=[{x:0,y:-50,z:10},{x:-40,y:10,z:25},{x:40,y:10,z:25},{x:0,y:50,z:-15},{x:-20,y:-20,z:-10}];
+    const proj=pts.map(p=>({
+      x:w/2+p.x*Math.cos(rot)-p.z*Math.sin(rot),
+      y:h/2+p.y,
+      s:1+(p.x*Math.sin(rot)+p.z*Math.cos(rot))/100
+    }));
+    ctx.strokeStyle='#10b981'; ctx.lineWidth=2; ctx.beginPath();
+    proj.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.closePath(); ctx.stroke();
+    proj.forEach((p,i)=>{
+      ctx.fillStyle=['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6'][i];
+      ctx.beginPath(); ctx.arc(p.x,p.y,7*p.s,0,Math.PI*2); ctx.fill();
+    });
+    rot+=0.012;
+    ipaAnimId=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ============================================================
+   HARDWARE CHART
+   ============================================================ */
+function drawHWChart() {
+  const canvas=document.getElementById('hw-chart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=200;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const stages=['MSA Search','Template Search','Evoformer','Struct. Module','Inference Total'];
+  const cpu=[85,70,5,2,15], gpu=[10,20,80,90,60], tpu=[5,10,90,95,80];
+  const barW=30, gap=25, ox=60, oy=h-30;
+  stages.forEach((s,i)=>{
+    const x=ox+i*(barW*3+gap+15);
+    [[cpu,'CPU','#ef4444'],[gpu,'GPU','#3b82f6'],[tpu,'TPU','#10b981']].forEach(([data,label,color],j)=>{
+      const bh=(data[i]/100)*(oy-20);
+      ctx.fillStyle=color+'88'; ctx.fillRect(x+j*barW,oy-bh,barW-2,bh);
+      ctx.strokeStyle=color; ctx.lineWidth=1; ctx.strokeRect(x+j*barW,oy-bh,barW-2,bh);
+    });
+    ctx.fillStyle='#64748b'; ctx.font='9px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(s,x+barW*1.5,oy+12);
+  });
+  [[' CPU','#ef4444'],[' GPU','#3b82f6'],[' TPU','#10b981']].forEach(([lbl,col],i)=>{
+    ctx.fillStyle=col; ctx.fillRect(10,10+i*16,12,10);
+    ctx.fillStyle='#94a3b8'; ctx.font='10px sans-serif'; ctx.textAlign='left';
+    ctx.fillText(lbl,26,20+i*16);
+  });
+}
+
+/* ============================================================
+   HISTORIA - CASP progress
+   ============================================================ */
+function drawCaspProgress() {
+  const canvas=document.getElementById('casp-progress');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=200;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const data=[{y:1994,v:40},{y:1996,v:42},{y:1998,v:45},{y:2000,v:47},{y:2002,v:50},{y:2004,v:53},{y:2006,v:55},{y:2008,v:57},{y:2010,v:59},{y:2012,v:61},{y:2014,v:63},{y:2016,v:65},{y:2018,v:60},{y:2020,v:92.4}];
+  const ox=40, oy=h-30, pw=w-ox-10, ph=oy-15;
+  const minY=35, maxY=100;
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ox,15); ctx.lineTo(ox,oy); ctx.lineTo(ox+pw,oy); ctx.stroke();
+  ctx.strokeStyle='#10b981'; ctx.lineWidth=2.5; ctx.beginPath();
+  data.forEach((d,i)=>{
+    const x=ox+(i/(data.length-1))*pw;
+    const y=oy-((d.v-minY)/(maxY-minY))*ph;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  // AlphaFold2 marker
+  const last=data[data.length-1];
+  const lx=ox+pw, ly=oy-((last.v-minY)/(maxY-minY))*ph;
+  ctx.fillStyle='#10b981'; ctx.beginPath(); ctx.arc(lx,ly,6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#10b981'; ctx.font='bold 10px sans-serif'; ctx.textAlign='right';
+  ctx.fillText('AF2: 92.4 GDT',lx-5,ly-8);
+  ctx.fillStyle='#64748b'; ctx.font='9px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('1994',ox,oy+12); ctx.fillText('2020',ox+pw-25,oy+12);
+  ctx.fillText('GDT',5,20);
+}
+
+/* ============================================================
+   ÉPOCA - CASP14 chart
+   ============================================================ */
+function drawCasp14Chart() {
+  const canvas=document.getElementById('casp14-chart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=200;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const teams=[
+    {name:'AlphaFold2',score:92.4,color:'#10b981'},
+    {name:'Baker Lab',score:61.2,color:'#3b82f6'},
+    {name:'Yang et al.',score:58.9,color:'#8b5cf6'},
+    {name:'Zheng et al.',score:57.1,color:'#f59e0b'},
+    {name:'Otros',score:50.3,color:'#64748b'},
+  ];
+  const barH=25, gap=8, ox=90, maxScore=100;
+  teams.forEach((t,i)=>{
+    const y=15+i*(barH+gap);
+    const bw=((t.score/maxScore))*(w-ox-15);
+    ctx.fillStyle=t.color+'44'; ctx.fillRect(ox,y,bw,barH);
+    ctx.fillStyle=t.color; ctx.fillRect(ox,y,bw,barH*0.4);
+    ctx.fillStyle='#94a3b8'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(t.name,ox-5,y+barH*0.65);
+    ctx.fillStyle=t.color; ctx.font='bold 10px sans-serif'; ctx.textAlign='left';
+    ctx.fillText(t.score+' GDT',ox+bw+4,y+barH*0.65);
+  });
+}
+
+/* ============================================================
+   LEGADO - Impact chart
+   ============================================================ */
+function drawImpactChart() {
+  const canvas=document.getElementById('impact-chart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.offsetWidth, h=180;
+  canvas.width=w*devicePixelRatio; canvas.height=h*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h);
+  const years=[2021,2022,2023,2024,2025];
+  const papers=[800,4200,12000,22000,35000];
+  const ox=45, oy=h-25, pw=w-ox-10, ph=oy-15;
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ox,15); ctx.lineTo(ox,oy); ctx.lineTo(ox+pw,oy); ctx.stroke();
+  const grad=ctx.createLinearGradient(0,15,0,oy);
+  grad.addColorStop(0,'rgba(16,185,129,0.4)'); grad.addColorStop(1,'rgba(16,185,129,0)');
+  ctx.fillStyle=grad;
+  ctx.beginPath(); ctx.moveTo(ox,oy);
+  years.forEach((y,i)=>{
+    const x=ox+(i/(years.length-1))*pw;
+    const yy=oy-((papers[i]/35000))*ph;
+    ctx.lineTo(x,yy);
+  });
+  ctx.lineTo(ox+pw,oy); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#10b981'; ctx.lineWidth=2; ctx.beginPath();
+  years.forEach((y,i)=>{
+    const x=ox+(i/(years.length-1))*pw;
+    const yy=oy-((papers[i]/35000))*ph;
+    i===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy);
+  });
+  ctx.stroke();
+  ctx.fillStyle='#64748b'; ctx.font='9px sans-serif'; ctx.textAlign='center';
+  years.forEach((y,i)=>ctx.fillText(y,ox+(i/(years.length-1))*pw,oy+12));
+  ctx.fillStyle='#64748b'; ctx.font='9px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('Papers/año',2,14);
+}
+
+/* ============================================================
+   GALERÍA - canvas drawings
+   ============================================================ */
+function drawGalleryCanvases() {
+  const drawers = {
+    'gal-c1': drawSpike,
+    'gal-c2': drawHemoglobin,
+    'gal-c3': drawGFP,
+    'gal-c4': drawRibosome,
+    'gal-c5': drawContactGallery,
+    'gal-c6': drawPLDDTHist,
+    'gal-c7': drawComparison,
+    'gal-c8': drawAttentionHead,
+  };
+  Object.entries(drawers).forEach(([id,fn])=>{
+    const canvas=document.getElementById(id);
+    if(canvas) fn(canvas);
+  });
+}
+function drawSpike(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#ef4444';ctx.lineWidth=1.5;
+  for(let i=0;i<12;i++){
+    const a=(i/12)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(w/2,h/2);
+    ctx.lineTo(w/2+Math.cos(a)*60,h/2+Math.sin(a)*60);ctx.stroke();
+    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(w/2+Math.cos(a)*60,h/2+Math.sin(a)*60,6,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='rgba(239,68,68,0.3)';ctx.beginPath();ctx.arc(w/2,h/2,25,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ef4444';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('SPIKE',w/2,h-8);
+}
+function drawHemoglobin(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,w,h);
+  const cols=['#ef4444','#f97316','#3b82f6','#8b5cf6'];
+  [{x:w*.35,y:h*.4},{x:w*.65,y:h*.4},{x:w*.35,y:h*.65},{x:w*.65,y:h*.65}].forEach((p,i)=>{
+    ctx.fillStyle=cols[i]+'44';ctx.strokeStyle=cols[i];ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(p.x,p.y,28,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=cols[i];ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(['α1','β1','α2','β2'][i],p.x,p.y+3);
+  });
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(w*.35,h*.4);ctx.lineTo(w*.65,h*.65);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(w*.65,h*.4);ctx.lineTo(w*.35,h*.65);ctx.stroke();
+}
+function drawGFP(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++){
+    const a=(i/8)*Math.PI*2,r=50;
+    ctx.strokeStyle=`rgba(6,182,212,${0.3+i%3*0.2})`;ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(w/2,h/2,r,a,a+Math.PI*2/8);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(16,185,129,0.8)';ctx.shadowBlur=15;ctx.shadowColor='#10b981';
+  ctx.beginPath();ctx.arc(w/2,h/2,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#06b6d4';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText('GFP β-barrel',w/2,h-8);
+}
+function drawRibosome(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='rgba(139,92,246,0.4)';ctx.beginPath();ctx.ellipse(w/2,h*.42,55,35,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(59,130,246,0.4)';ctx.beginPath();ctx.ellipse(w/2,h*.62,40,25,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(w*.2,h*.5);ctx.lineTo(w*.8,h*.5);ctx.stroke();
+  ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('60S',w/2,h*.38);ctx.fillText('40S',w/2,h*.62);ctx.fillText('mRNA',w*.82,h*.52);
+}
+function drawContactGallery(c){
+  const ctx=c.getContext('2d'),sz=30,cs=Math.min(c.width,c.height)/sz;
+  ctx.fillStyle='#0f172a';ctx.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<sz;i++) for(let j=0;j<sz;j++){
+    const d=Math.abs(i-j);let p=d<6&&Math.random()>0.4?0.85:d<14?Math.random()*0.5:Math.random()*0.1;
+    ctx.fillStyle=`rgba(16,${Math.floor(185*p)},${Math.floor(129*p)},${p})`;
+    ctx.fillRect(j*cs,i*cs,cs-0.5,cs-0.5);
+  }
+}
+function drawPLDDTHist(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,w,h);
+  const bins=10,data=[2,5,8,6,9,15,22,28,35,30];
+  const maxV=35,bw=(w-20)/bins;
+  data.forEach((v,i)=>{
+    const bh=(v/maxV)*(h-20);
+    const t=i/bins;
+    ctx.fillStyle=t>0.7?'#10b981':t>0.4?'#f59e0b':'#ef4444';
+    ctx.fillRect(10+i*bw,h-10-bh,bw-2,bh);
+  });
+  ctx.fillStyle='#64748b';ctx.font='9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('0',14,h-2);ctx.fillText('50',w/2,h-2);ctx.fillText('100',w-10,h-2);
+}
+function drawComparison(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,w,h);
+  const pts1=[{x:.2,y:.7},{x:.35,y:.3},{x:.5,y:.6},{x:.65,y:.25},{x:.8,y:.5}];
+  const pts2=pts1.map(p=>({x:p.x+.02*(Math.random()-.5),y:p.y+.05*(Math.random()-.5)}));
+  [[pts1,'#3b82f6'],[pts2,'#10b981']].forEach(([pts,col])=>{
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();
+    pts.forEach((p,i)=>{ const x=p.x*w, y=p.y*h; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    ctx.stroke();
+    pts.forEach(p=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x*w,p.y*h,4,0,Math.PI*2);ctx.fill();});
+  });
+  ctx.fillStyle='#3b82f6';ctx.font='9px sans-serif';ctx.textAlign='left';ctx.fillText('● Cristal',5,12);
+  ctx.fillStyle='#10b981';ctx.fillText('● AlphaFold2',5,24);
+}
+function drawAttentionHead(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,w,h);
+  const sz=15,cs=Math.min(w,h)/sz;
+  for(let i=0;i<sz;i++) for(let j=0;j<sz;j++){
+    const intensity=Math.exp(-((i-7)**2+(j-7)**2)/20)*Math.random();
+    ctx.fillStyle=`rgba(59,130,246,${intensity})`;
+    ctx.fillRect(j*cs,i*cs,cs-0.5,cs-0.5);
+  }
+  ctx.fillStyle='#64748b';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText('Head 3, Layer 12',w/2,h-2);
+}
+
+/* ============================================================
+   MINECRAFT GAME
+   ============================================================ */
+const MC_BLOCK_SIZE = 24;
+const MC_AAs = [
+  {name:'ALA',color:'#374151',border:'#6b7280',hydro:'hydrophobic',energy:-1.5},
+  {name:'GLY',color:'#e5e7eb',border:'#9ca3af',hydro:'neutral',energy:-0.5},
+  {name:'SER',color:'#bfdbfe',border:'#60a5fa',hydro:'polar',energy:-0.8},
+  {name:'GLU',color:'#fca5a5',border:'#ef4444',hydro:'charged',energy:-1.0},
+  {name:'LYS',color:'#86efac',border:'#22c55e',hydro:'charged',energy:-1.2},
+  {name:'TRP',color:'#c4b5fd',border:'#8b5cf6',hydro:'aromatic',energy:-2.5},
+  {name:'PRO',color:'#fde68a',border:'#f59e0b',hydro:'special',energy:-0.3},
+  {name:'CYS',color:'#d97706',border:'#92400e',hydro:'special',energy:-2.0},
+];
+let mcState = {
+  grid: [], cellsX: 0, cellsY: 0,
+  currentAA: 0, blocks: 0, energy: 0, animFrame: null
+};
+
+function initMinecraft() {
+  const canvas = document.getElementById('mc-canvas');
+  if (!canvas) return;
+  const W = canvas.offsetWidth, H = 400;
+  canvas.width = W; canvas.height = H;
+  mcState.cellsX = Math.floor(W / MC_BLOCK_SIZE);
+  mcState.cellsY = Math.floor(H / MC_BLOCK_SIZE);
+  mcState.grid = Array.from({length: mcState.cellsY}, () => Array(mcState.cellsX).fill(null));
+  // Build legend
+  const legend = document.getElementById('mc-aa-legend');
+  if (legend) {
+    legend.innerHTML = MC_AAs.map((aa,i) =>
+      `<div onclick="setMCAA(${i})" id="mc-aa-${i}" style="padding:0.3rem 0.6rem;background:${aa.color};border:2px solid ${aa.border};border-radius:4px;cursor:pointer;font-family:var(--font-mono);font-size:0.75rem;color:#000;font-weight:700;transition:transform 0.2s;">${aa.name}</div>`
+    ).join('');
+  }
+  updateMCHUD();
+  canvas.addEventListener('click', mcHandleClick);
+  document.addEventListener('keydown', mcHandleKey);
+  cancelAnimationFrame(mcState.animFrame);
+  mcRenderLoop(canvas);
+  highlightMCAA(0);
+}
+
+function setMCAA(i) {
+  mcState.currentAA = i;
+  document.getElementById('mc-current-aa').textContent = MC_AAs[i].name;
+  highlightMCAA(i);
+}
+
+function highlightMCAA(i) {
+  MC_AAs.forEach((_,j) => {
+    const el = document.getElementById(`mc-aa-${j}`);
+    if (el) el.style.transform = j===i ? 'scale(1.15)' : 'scale(1)';
+  });
+}
+
+function mcHandleClick(e) {
+  const canvas = document.getElementById('mc-canvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) / MC_BLOCK_SIZE);
+  const y = Math.floor((e.clientY - rect.top) / MC_BLOCK_SIZE);
+  if (x >= 0 && x < mcState.cellsX && y >= 0 && y < mcState.cellsY) {
+    if (mcState.grid[y][x]) {
+      mcState.grid[y][x] = null;
+      mcState.blocks--;
+    } else {
+      mcState.grid[y][x] = mcState.currentAA;
+      mcState.blocks++;
+    }
+    calcMCEnergy();
+    updateMCHUD();
+  }
+}
+
+function mcHandleKey(e) {
+  if (e.key === 'q' || e.key === 'Q') {
+    if (document.getElementById('mc-canvas')) {
+      setMCAA((mcState.currentAA + 1) % MC_AAs.length);
+    }
+  }
+}
+
+function calcMCEnergy() {
+  let energy = 0;
+  for (let y = 0; y < mcState.cellsY; y++) {
+    for (let x = 0; x < mcState.cellsX; x++) {
+      if (mcState.grid[y][x] !== null) {
+        const aa = MC_AAs[mcState.grid[y][x]];
+        energy += aa.energy;
+        // Bonus for same-type adjacency (helix)
+        [[0,1],[1,0],[-1,0],[0,-1]].forEach(([dx,dy]) => {
+          const nx=x+dx, ny=y+dy;
+          if (nx>=0&&nx<mcState.cellsX&&ny>=0&&ny<mcState.cellsY&&mcState.grid[ny][nx]===mcState.grid[y][x]) {
+            energy -= 1.5; // helix bonus
+          }
+        });
+      }
+    }
+  }
+  mcState.energy = energy;
+}
+
+function updateMCHUD() {
+  const blEl = document.getElementById('mc-blocks');
+  const enEl = document.getElementById('mc-energy');
+  const stEl = document.getElementById('mc-stability');
+  if (blEl) blEl.textContent = mcState.blocks;
+  if (enEl) enEl.textContent = mcState.energy.toFixed(1);
+  if (stEl) {
+    stEl.textContent = mcState.energy < -20 ? '✅ Estable' : mcState.energy < -10 ? '🟡 Parcial' : '🔴 Inestable';
+    stEl.style.color = mcState.energy < -20 ? '#10b981' : mcState.energy < -10 ? '#f59e0b' : '#ef4444';
+  }
+}
+
+function mcRenderLoop(canvas) {
+  const ctx = canvas.getContext('2d');
+  function render() {
+    if (!document.getElementById('mc-canvas')) return;
+    const W = canvas.width, H = canvas.height;
+    // Background - sky gradient
+    const skyGrad = ctx.createLinearGradient(0,0,0,H*0.6);
+    skyGrad.addColorStop(0,'#0ea5e9'); skyGrad.addColorStop(1,'#7dd3fc');
+    ctx.fillStyle = skyGrad; ctx.fillRect(0,0,W,H);
+    // Ground
+    ctx.fillStyle = '#15803d'; ctx.fillRect(0,H*0.75,W,H*0.08);
+    ctx.fillStyle = '#92400e'; ctx.fillRect(0,H*0.83,W,H*0.17);
+    // Grid guide (subtle)
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 0.5;
+    for (let x=0;x<mcState.cellsX;x++){ctx.beginPath();ctx.moveTo(x*MC_BLOCK_SIZE,0);ctx.lineTo(x*MC_BLOCK_SIZE,H);ctx.stroke();}
+    for (let y=0;y<mcState.cellsY;y++){ctx.beginPath();ctx.moveTo(0,y*MC_BLOCK_SIZE);ctx.lineTo(W,y*MC_BLOCK_SIZE);ctx.stroke();}
+    // Blocks
+    for (let y=0;y<mcState.cellsY;y++) {
+      for (let x=0;x<mcState.cellsX;x++) {
+        const aaIdx = mcState.grid[y][x];
+        if (aaIdx !== null) {
+          const aa = MC_AAs[aaIdx];
+          const px=x*MC_BLOCK_SIZE, py=y*MC_BLOCK_SIZE;
+          ctx.fillStyle = aa.color;
+          ctx.fillRect(px+1,py+1,MC_BLOCK_SIZE-2,MC_BLOCK_SIZE-2);
+          // 3D effect
+          ctx.fillStyle = 'rgba(255,255,255,0.4)';
+          ctx.fillRect(px+1,py+1,MC_BLOCK_SIZE-2,3);
+          ctx.fillRect(px+1,py+1,3,MC_BLOCK_SIZE-2);
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.fillRect(px+1,py+MC_BLOCK_SIZE-3,MC_BLOCK_SIZE-2,3);
+          ctx.fillRect(px+MC_BLOCK_SIZE-3,py+1,3,MC_BLOCK_SIZE-2);
+          ctx.strokeStyle = aa.border; ctx.lineWidth = 1;
+          ctx.strokeRect(px+1,py+1,MC_BLOCK_SIZE-2,MC_BLOCK_SIZE-2);
+          // Label
+          if (MC_BLOCK_SIZE >= 20) {
+            ctx.fillStyle = '#000'; ctx.font = `bold ${MC_BLOCK_SIZE*0.32}px monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText(aa.name.substring(0,1),px+MC_BLOCK_SIZE/2,py+MC_BLOCK_SIZE*0.65);
+          }
+        }
+      }
+    }
+    // Cursor block
+    mcState.animFrame = requestAnimationFrame(render);
+  }
+  render();
+}
+
+function resetMC() {
+  const canvas = document.getElementById('mc-canvas');
+  if (!canvas) return;
+  mcState.grid = Array.from({length: mcState.cellsY}, () => Array(mcState.cellsX).fill(null));
+  mcState.blocks = 0; mcState.energy = 0;
+  updateMCHUD();
+}
+
+function autoFoldMC() {
+  const canvas = document.getElementById('mc-canvas');
+  if (!canvas) return;
+  // Place a helix pattern automatically
+  resetMC();
+  const helixLen = Math.min(15, mcState.cellsX - 4);
+  const startY = Math.floor(mcState.cellsY * 0.4);
+  for (let i=0; i<helixLen; i++) {
+    const x = 2 + i, y = startY + Math.floor(Math.sin(i*0.8)*2);
+    if (y>=0&&y<mcState.cellsY&&x>=0&&x<mcState.cellsX) {
+      const aaIdx = i%3===0?0:i%3===1?5:2;
+      mcState.grid[y][x] = aaIdx;
+      mcState.blocks++;
+    }
+  }
+  calcMCEnergy();
+  updateMCHUD();
+}
+</script>
+</body>
+</html>

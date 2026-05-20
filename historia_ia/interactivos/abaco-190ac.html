@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Ábaco Suanpan (190 a.C.) — Maestro Imperial del Cálculo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Cinzel:wght@400;700&family=Courier+Prime:wght@400;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ============================================================
+           SISTEMA DE PARTÍCULAS Y AMBIENTE DINÁSTICO
+           ============================================================ */
+        body {
+            background: linear-gradient(135deg, #1a0f0a 0%, #2d1f16 50%, #1a0f0a 100%);
+            background-image: 
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233e2723' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(135deg, #1a0f0a 0%, #2d1f16 50%, #1a0f0a 100%);
+            color: #d4af37;
+            font-family: 'Noto Serif SC', 'Cinzel', serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(139, 0, 0, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Animación de partículas doradas sutiles */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            50% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        .particle {
+            position: fixed;
+            width: 4px; height: 4px;
+            background: #d4af37;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            box-shadow: 0 0 10px #d4af37;
+        }
+
+        /* ===== MODAL SYSTEM ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.97);
+            z-index: 1000;
+            overflow-y: auto;
+            backdrop-filter: blur(8px);
+        }
+        .modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            animation: fadeIn 0.25s ease;
+        }
+        .modal-content {
+            background: linear-gradient(160deg, #2d1f16 0%, #1a0f0a 100%);
+            border: 3px double #d4af37;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 1100px;
+            margin: 20px auto;
+            position: relative;
+            box-shadow: 0 0 60px rgba(212,175,55,0.25), 0 0 120px rgba(139,0,0,0.15);
+            animation: slideIn 0.35s cubic-bezier(0.22,1,0.36,1);
+            min-height: 80vh;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #8b0000, #3d0000);
+            padding: 22px 30px;
+            border-bottom: 3px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 12px 12px 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .modal-title {
+            font-size: 1.7em;
+            color: #ffd700;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .modal-close {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #d4af37;
+            color: #ffd700;
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            font-size: 1.6em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-family: 'Cinzel', serif;
+            flex-shrink: 0;
+        }
+        .modal-close:hover {
+            background: #8b0000;
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 0 20px rgba(212,175,55,0.6);
+        }
+        .modal-body {
+            padding: 40px 35px;
+            line-height: 1.85;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { transform: translateY(-40px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+        /* ===== SECTION GRID ===== */
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 22px;
+            margin: 30px auto;
+            max-width: 1400px;
+            padding: 0 20px;
+        }
+        .section-card {
+            background: rgba(45,31,22,0.95);
+            border: 2px solid #8b4513;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: all 0.35s ease;
+            min-height: 230px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+        .section-card:hover {
+            transform: translateY(-7px) scale(1.015);
+            box-shadow: 0 18px 55px rgba(212,175,55,0.35);
+            border-color: #d4af37;
+        }
+        .section-card:hover .section-icon { transform: scale(1.25) rotate(5deg); }
+        .section-icon {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            display: block;
+            text-align: center;
+        }
+        .section-title {
+            font-size: 1.4em;
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 2px solid #8b0000;
+            padding-bottom: 8px;
+        }
+        .section-description { color: #cd853f; font-size: 0.88em; line-height: 1.6; flex-grow: 1; }
+        .section-hint { text-align: center; margin-top: 13px; color: #8b7355; font-size: 0.82em; font-style: italic; }
+
+        /* ===== BASE64 IMAGE CONTAINER ===== */
+        .img-base64-container {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border: 2px dashed #d4af37;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .img-base64-container::before {
+            content: 'IMAGEN BASE64';
+            position: absolute;
+            top: 10px; right: -35px;
+            background: #8b0000;
+            color: #ffd700;
+            padding: 2px 40px;
+            font-size: 0.7em;
+            transform: rotate(45deg);
+            opacity: 0.6;
+        }
+        .img-base64 {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            border: 2px solid #8b4513;
+            margin: 15px 0;
+            transition: transform 0.3s;
+        }
+        .img-base64:hover {
+            transform: scale(1.02);
+        }
+        .img-caption {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #cd853f;
+            font-style: italic;
+        }
+        .img-instructions {
+            background: rgba(139,0,0,0.2);
+            border-left: 4px solid #ff6b6b;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 8px 8px 0;
+            text-align: left;
+            font-size: 0.85em;
+        }
+        .img-instructions code {
+            background: rgba(0,0,0,0.5);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #90ee90;
+            font-family: 'Courier Prime', monospace;
+        }
+
+        /* ===== SHARED MODAL COMPONENTS ===== */
+        .dynasty-border {
+            border: 3px double #d4af37;
+            box-shadow: 0 0 0 2px #8b0000, 0 0 0 4px #d4af37, inset 0 0 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .dynasty-border::before, .dynasty-border::after {
+            content: '龍';
+            position: absolute;
+            font-size: 2em;
+            color: #8b0000;
+            text-shadow: 1px 1px 2px #d4af37;
+        }
+        .dynasty-border::before { top: 10px; left: 10px; }
+        .dynasty-border::after { bottom: 10px; right: 10px; transform: rotate(180deg); }
+
+        .info-box {
+            background: rgba(139,69,19,0.18);
+            border-left: 4px solid #d4af37;
+            padding: 20px 22px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .info-box:hover {
+            transform: translateX(5px);
+            box-shadow: -5px 0 15px rgba(212,175,55,0.1);
+        }
+        .info-box h3 { color: #ffd700; margin-bottom: 10px; font-size: 1.1em; }
+
+        .feature-list { list-style: none; padding: 0; }
+        .feature-list li {
+            padding: 9px 0 9px 28px;
+            position: relative;
+            border-bottom: 1px solid rgba(212,175,55,0.15);
+            color: #cd853f;
+            font-size: 0.93em;
+        }
+        .feature-list li::before { content: '▸'; position: absolute; left: 0; color: #d4af37; font-weight: bold; }
+
+        .timeline-item {
+            padding: 15px 20px;
+            margin: 14px 0;
+            background: rgba(139,0,0,0.15);
+            border-radius: 8px;
+            border-left: 3px solid #d4af37;
+            transition: all 0.3s;
+        }
+        .timeline-item:hover {
+            background: rgba(139,0,0,0.25);
+            transform: translateX(5px);
+        }
+        .timeline-date { color: #ff6b6b; font-weight: bold; font-size: 1.05em; margin-bottom: 5px; }
+
+        .example-box {
+            background: linear-gradient(135deg, rgba(139,0,0,0.18), rgba(0,0,0,0.2));
+            border: 1px solid #8b0000;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+            transition: all 0.3s;
+        }
+        .example-box:hover {
+            border-color: #d4af37;
+            box-shadow: 0 0 20px rgba(139,0,0,0.2);
+        }
+        .example-title { color: #ff6b6b; font-weight: bold; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+        .step-card {
+            background: rgba(0,0,0,0.2);
+            border-left: 4px solid #d4af37;
+            padding: 14px 16px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            color: #cd853f;
+            font-size: 0.92em;
+            transition: all 0.3s;
+        }
+        .step-card:hover {
+            background: rgba(212,175,55,0.08);
+            transform: translateX(3px);
+        }
+        .step-number {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px;
+            background: #8b0000;
+            color: #ffd700;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 0.85em;
+            border: 2px solid #d4af37;
+            flex-shrink: 0;
+        }
+
+        .formula {
+            text-align: center;
+            font-size: 1.15em;
+            color: #ffd700;
+            margin: 18px 0;
+            padding: 14px;
+            background: rgba(0,0,0,0.35);
+            border-radius: 8px;
+            font-family: 'Courier Prime', monospace;
+            border: 1px solid rgba(212,175,55,0.3);
+        }
+
+        .highlight { color: #ffd700; font-weight: bold; }
+        .diagram-inline {
+            display: inline-block;
+            font-family: 'Courier Prime', monospace;
+            background: rgba(0,0,0,0.35);
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 8px 0;
+            color: #90ee90;
+            line-height: 1.6;
+            font-size: 0.9em;
+        }
+
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin: 20px 0; }
+        .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin: 20px 0; }
+
+        .history-note {
+            background: rgba(212,175,55,0.08);
+            border: 1px solid rgba(212,175,55,0.4);
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin: 18px 0;
+            font-size: 0.92em;
+            line-height: 1.7;
+            color: #cd853f;
+            position: relative;
+            overflow: hidden;
+        }
+        .history-note::before {
+            content: '“';
+            position: absolute;
+            top: -10px; left: 5px;
+            font-size: 3em;
+            color: rgba(212,175,55,0.15);
+            font-family: serif;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78em;
+            font-weight: bold;
+            margin: 3px;
+            border: 1px solid;
+        }
+        .badge-red { background: rgba(139,0,0,0.3); color: #ff6b6b; border-color: #8b0000; }
+        .badge-gold { background: rgba(212,175,55,0.15); color: #ffd700; border-color: #d4af37; }
+        .badge-green { background: rgba(144,238,144,0.1); color: #90ee90; border-color: rgba(144,238,144,0.4); }
+
+        pre {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(212,175,55,0.2);
+            border-radius: 6px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 0.82em;
+            line-height: 1.6;
+            color: #90ee90;
+            margin: 12px 0;
+            font-family: 'Courier Prime', monospace;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9em;
+        }
+        th {
+            background: rgba(139,0,0,0.4);
+            color: #ffd700;
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 2px solid #d4af37;
+        }
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid rgba(212,175,55,0.12);
+            color: #cd853f;
+        }
+        tr:hover td { background: rgba(212,175,55,0.05); }
+
+        /* ===== MAIN PAGE COMPONENTS ===== */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), transparent);
+            border-bottom: 3px solid #8b0000;
+            position: relative;
+            overflow: hidden;
+        }
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+        h1 { font-size: 2.8em; color: #ffd700; text-shadow: 3px 3px 6px rgba(0,0,0,0.8); margin-bottom: 10px; letter-spacing: 5px; }
+        .subtitle { font-size: 1.3em; color: #cd853f; font-style: italic; margin-bottom: 10px; }
+        .chinese-title { font-size: 2em; color: #8b0000; text-shadow: 1px 1px 2px #d4af37; margin-top: 10px; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+        .main-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 30px; margin-top: 30px; }
+        @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } .sections-grid { grid-template-columns: 1fr; } .two-col, .three-col { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: rgba(45,31,22,0.9);
+            border: 2px solid #8b4513;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+        .panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, transparent, #d4af37, transparent); }
+        .panel-title { font-size: 1.4em; color: #ffd700; margin-bottom: 20px; text-align: center; border-bottom: 2px solid #8b0000; padding-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        .abacus-container { background: linear-gradient(135deg, #3e2723, #5d4037); border-radius: 15px; padding: 30px; box-shadow: inset 0 0 50px rgba(0,0,0,0.5); position: relative; }
+        #abacus-svg { width: 100%; max-width: 600px; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); }
+        .bead { cursor: pointer; transition: all 0.3s ease; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+        .bead:hover { filter: drop-shadow(0 0 10px #ffd700) brightness(1.2); }
+        .rod { stroke: #8b4513; stroke-width: 2; }
+
+        .value-display { text-align: center; font-size: 3em; color: #ffd700; margin: 20px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-family: 'Courier Prime', monospace; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; border: 2px solid #8b4513; position: relative; overflow: hidden; }
+        .value-display::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .controls { display: flex; gap: 10px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+        .btn { background: linear-gradient(135deg, #8b0000, #6b0000); color: #ffd700; border: 2px solid #d4af37; padding: 11px 22px; cursor: pointer; font-family: 'Cinzel', serif; font-size: 0.88em; border-radius: 5px; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; overflow: hidden; }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .btn:hover::before { left: 100%; }
+        .btn:hover { background: linear-gradient(135deg, #a50000, #8b0000); transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.4); }
+        .btn.secondary { background: linear-gradient(135deg, #2c3e50, #1a252f); border-color: #3498db; color: #ecf0f1; }
+
+        .operation-tabs { display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 2px solid #8b4513; flex-wrap: wrap; }
+        .tab { background: rgba(139,69,19,0.3); border: none; color: #d4af37; padding: 10px 18px; cursor: pointer; font-family: 'Cinzel', serif; transition: all 0.3s; border-radius: 5px 5px 0 0; position: relative; }
+        .tab.active { background: #8b4513; color: #ffd700; }
+        .tab.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: #ffd700; }
+        .tab-content { display: none; animation: fadeIn 0.4s; }
+        .tab-content.active { display: block; }
+
+        .structure-info { list-style: none; }
+        .structure-info li { padding: 10px 0; border-bottom: 1px solid rgba(212,175,55,0.2); display: flex; align-items: flex-start; gap: 10px; }
+        .structure-info li::before { content: '◆'; color: #8b0000; flex-shrink: 0; margin-top: 3px; }
+
+        .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; font-size: 0.9em; }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .color-box { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #d4af37; flex-shrink: 0; }
+
+        .abacus-state { display: flex; justify-content: space-around; margin: 20px 0; font-family: 'Courier Prime', monospace; font-size: 0.9em; flex-wrap: wrap; gap: 8px; }
+        .column-state { text-align: center; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 5px; min-width: 60px; transition: all 0.3s; }
+        .column-state:hover { background: rgba(212,175,55,0.1); transform: translateY(-2px); }
+        .column-value { font-size: 1.5em; color: #ffd700; margin-top: 5px; }
+
+        .interactive-demo { background: rgba(139,69,19,0.1); border: 2px dashed #8b4513; border-radius: 10px; padding: 20px; margin: 20px 0; text-align: center; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 25px 0; }
+        .gallery-item { position: relative; overflow: hidden; border-radius: 10px; border: 2px solid #8b4513; transition: transform 0.3s; background: rgba(0,0,0,0.3); }
+        .gallery-item:hover { transform: scale(1.04); border-color: #d4af37; }
+        .gallery-item svg { width: 100%; height: 180px; display: block; }
+        .gallery-caption { background: rgba(0,0,0,0.85); color: #ffd700; padding: 10px; font-size: 0.85em; text-align: center; border-top: 1px solid #8b4513; }
+
+        .abacus-mini { font-family: 'Courier Prime', monospace; background: rgba(0,0,0,0.4); border: 1px solid rgba(212,175,55,0.25); border-radius: 6px; padding: 14px; margin: 12px 0; line-height: 1.7; }
+
+        footer { text-align: center; padding: 40px 20px; border-top: 3px solid #8b0000; margin-top: 40px; color: #8b7355; font-style: italic; position: relative; }
+
+        @media (max-width: 768px) { h1 { font-size: 2em; } .modal-title { font-size: 1.3em; } .modal-body { padding: 25px 18px; } }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #1a0f0a; }
+        ::-webkit-scrollbar-thumb { background: #8b4513; border-radius: 5px; border: 2px solid #1a0f0a; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+        /* Selección de texto dorada */
+        ::selection { background: rgba(139, 0, 0, 0.5); color: #ffd700; }
+
+        /* Efecto de brillo para títulos de sección */
+        .section-glow {
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(212,175,55,0.3); }
+            to { text-shadow: 0 0 20px rgba(212,175,55,0.6), 0 0 30px rgba(139,0,0,0.3); }
+        }
+     /* ── LIGHTBOX ──*/
+/* ── LIGHTBOX ── */
+#lightbox {
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(0,0,0,0.88); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center; cursor:zoom-out;
+}
+#lightbox.open { display:flex; animation:fadeIn .2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+#lightbox img {
+  max-width:95vw; max-height:90vh;
+  object-fit:contain; border-radius:8px;
+  box-shadow:0 0 40px rgba(0,0,0,.6);
+  transform:scale(0.95);
+  animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+  cursor:pointer;
+}
+#lightbox video {
+  width:100vw; height:85vh;
+  object-fit:contain;
+  transform:scale(0.95);
+  animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes zoomIn { to{transform:scale(1)} }
+
+/* botón X esquina superior */
+#lb-close {
+  position:fixed; top:20px; right:26px;
+  color:white; font-size:2rem; cursor:pointer;
+  background:rgba(255,255,255,.15); border:none;
+  width:46px; height:46px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  z-index:10000;
+}
+#lb-close:hover { background:rgba(255,255,255,.25); }
+
+/* hint debajo de la imagen expandida */
+#lb-hint {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+  color:rgba(255,255,255,.75); font-size:0.9rem;
+  background:rgba(0,0,0,.45); padding:6px 18px; border-radius:20px;
+  pointer-events:none;
+}
+
+/* barra de navegación de videos */
+#lb-playlist-nav {
+  display:flex; gap:16px; margin-top:14px; align-items:center;
+}
+.lb-nav-btn {
+  background:rgba(255,255,255,.15); color:white;
+  border:none; padding:8px 18px; border-radius:20px;
+  font-size:0.95rem; cursor:pointer;
+}
+.lb-nav-btn:hover { background:rgba(255,255,255,.28); }
+.lb-nav-close {
+  background:rgba(220,50,50,.5);
+}
+.lb-nav-close:hover { background:rgba(220,50,50,.8); }
+    </style>
+</head>
+<body>
+
+<!-- Generador de partículas ambientales -->
+<script>
+    (function(){
+        for(let i=0; i<20; i++) {
+            let p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = Math.random() * 100 + 'vh';
+            p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            p.style.animationDelay = Math.random() * 10 + 's';
+            p.style.animationName = 'float';
+            document.body.appendChild(p);
+        }
+    })();
+</script>
+
+<header>
+    <div class="chinese-title">算盘</div>
+    <h1>EL ÁBACO SUANPAN</h1>
+    <p class="subtitle">Instrumento de Cálculo Imperial • Dinastía Han (c. 190 a.C.)</p>
+    <p style="color:#8b7355;font-size:0.9em;margin-top:10px;">
+        "El sabio calcula con cuentas de jade y madera, dominando los números que rigen el universo"
+    </p>
+</header>
+
+<!-- ============================================================ -->
+<!-- ===== GRID DE 16 SECCIONES NAVEGABLES ===== -->
+<!-- Cada tarjeta abre un modal aislado. El resto del contenido se 
+     oculta completamente al entrar en cualquier sección.        -->
+<!-- ============================================================ -->
+<div class="container">
+    <div class="sections-grid">
+        <div class="section-card" onclick="openModal('modal-estructura')">
+            <span class="section-icon">🏛️</span>
+            <h2 class="section-title">Estructura y Origen</h2>
+            <p class="section-description">Componentes físicos del ábaco: marco, varillas, cuentas superiores e inferiores. Materiales y construcción tradicional.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-interactivo')">
+            <span class="section-icon">🧮</span>
+            <h2 class="section-title">Ábaco Interactivo</h2>
+            <p class="section-description">Manipula el ábaco virtual en tiempo real. Representa números y realiza operaciones con retroalimentación visual.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-guia')">
+            <span class="section-icon">📜</span>
+            <h2 class="section-title">Guía Rápida</h2>
+            <p class="section-description">Instrucciones esenciales: posición inicial, lectura de valores y movimientos básicos en minutos.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-manual')">
+            <span class="section-icon">⚔️</span>
+            <h2 class="section-title">Manual de Operaciones</h2>
+            <p class="section-description">Suma, resta, multiplicación y división explicadas paso a paso con ejemplos prácticos.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-suma')">
+            <span class="section-icon">➕</span>
+            <h2 class="section-title">Técnica de Suma</h2>
+            <p class="section-description">Suma directa y compuesta. Reglas de acarreo y complementos a 5 y 10.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-intro')">
+            <span class="section-icon">🎓</span>
+            <h2 class="section-title">Introducción</h2>
+            <p class="section-description">Fundamentos del sistema decimal posicional chino y filosofía del cálculo ancestral.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-planos')">
+            <span class="section-icon">📐</span>
+            <h2 class="section-title">Planos y Esquemas</h2>
+            <p class="section-description">Diagramas técnicos, medidas exactas y proporciones del diseño tradicional.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-simulador')">
+            <span class="section-icon">🎮</span>
+            <h2 class="section-title">Simulador</h2>
+            <p class="section-description">Ejercicios guiados progresivos desde nivel básico hasta avanzado.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-didactico')">
+            <span class="section-icon">👨‍</span>
+            <h2 class="section-title">Simulador Didáctico</h2>
+            <p class="section-description">Modo educativo con tutoriales interactivos y corrección en tiempo real.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-algoritmo')">
+            <span class="section-icon">⚙️</span>
+            <h2 class="section-title">Algoritmo</h2>
+            <p class="section-description">Lógica computacional, pseudocódigo y diagramas de flujo para programadores.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-hardware')">
+            <span class="section-icon">🔨</span>
+            <h2 class="section-title">Hardware</h2>
+            <p class="section-description">Materiales, construcción y ensamblaje. Maderas nobles y técnicas tradicionales.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-historia')">
+            <span class="section-icon">📚</span>
+            <h2 class="section-title">Historia</h2>
+            <p class="section-description">Línea temporal desde 190 a.C. Evolución, expansión por Asia y legado cultural.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-entorno')">
+            <span class="section-icon">🏯</span>
+            <h2 class="section-title">Entorno de la Época</h2>
+            <p class="section-description">Contexto histórico de la Dinastía Han. Comercio, astronomía y administración.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-legado')">
+            <span class="section-icon">🌏</span>
+            <h2 class="section-title">Legado</h2>
+            <p class="section-description">Influencia en calculadoras modernas, computación y educación matemática.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <div class="section-card" onclick="openModal('modal-galeria')">
+            <span class="section-icon">🖼️</span>
+            <h2 class="section-title">Galería</h2>
+            <p class="section-description">Colección de imágenes históricas, réplicas artesanales y ejemplos culturales.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+        <!-- SECCIÓN 16: GALERÍA II -->
+        <div class="section-card" onclick="openModal('modal-galeria2')">
+            <span class="section-icon">🖼️</span>
+            <h2 class="section-title">Galería II</h2>
+            <p class="section-description">Imágenes adicionales: variantes regionales, ábacos modernos, competiciones y aplicaciones contemporáneas.</p>
+            <p class="section-hint">Click para abrir →</p>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ===== CONTENIDO PRINCIPAL (VISIBLE SOLO EN HOME) ===== -->
+<!-- ============================================================ -->
+<div class="container">
+    <div class="main-grid">
+        <!-- Left Panel -->
+        <div class="panel">
+            <div class="panel-title"><span>🏛️</span><span>Estructura y Origen</span></div>
+            <div class="history-note">
+                <strong>Contexto Histórico:</strong><br>
+                Surgido durante la Dinastía Han (202 a.C. – 220 d.C.), el Suanpan (算盘) revolucionó el comercio y la astronomía en la antigua China. Constaba de varillas de bambú ensambladas en un marco de madera noble.
+            </div>
+            <ul class="structure-info">
+                <li><span><span class="highlight">Marco:</span> Madera de ébano o palisandro con esquinas reforzadas en bronce dorado.</span></li>
+                <li><span><span class="highlight">Varillas:</span> 13 columnas (representando los 13 meses lunares), cada una con 7 cuentas.</span></li>
+                <li><span><span class="highlight">Cuentas Superiores:</span> 2 por varilla (Heaven beads) – <span style="color:#ff6b6b;">Valor: 5 cada una</span>.</span></li>
+                <li><span><span class="highlight">Cuentas Inferiores:</span> 5 por varilla (Earth beads) – <span style="color:#90ee90;">Valor: 1 cada una</span>.</span></li>
+                <li><span><span class="highlight">Barra Central:</span> Separador entre cielo (5) y tierra (1).</span></li>
+            </ul>
+            <div class="legend" style="margin-top:20px;">
+                <div class="legend-item"><div class="color-box" style="background:#8b0000;"></div><span>Cuentas Activas</span></div>
+                <div class="legend-item"><div class="color-box" style="background:#4a3728;"></div><span>Cuentas Inactivas</span></div>
+                <div class="legend-item"><div class="color-box" style="background:#ffd700;"></div><span>Varilla Unidad</span></div>
+                <div class="legend-item"><div class="color-box" style="background:#cd853f;"></div><span>Marco</span></div>
+            </div>
+        </div>
+
+        <!-- Center Panel -->
+        <div class="panel dynasty-border">
+            <div class="panel-title"><span>⚖️</span><span>Ábaco Interactivo</span></div>
+            <div class="value-display" id="totalValue">0</div>
+            <div class="abacus-container">
+                <svg id="abacus-svg" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="woodGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#5d4037;stop-opacity:1"/>
+                            <stop offset="50%" style="stop-color:#3e2723;stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:#281a16;stop-opacity:1"/>
+                        </linearGradient>
+                        <linearGradient id="beadUpper" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#8b0000;stop-opacity:1"/>
+                            <stop offset="50%" style="stop-color:#5c0000;stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:#3d0000;stop-opacity:1"/>
+                        </linearGradient>
+                        <linearGradient id="beadLower" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4a3728;stop-opacity:1"/>
+                            <stop offset="50%" style="stop-color:#3d2e22;stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:#2a1f17;stop-opacity:1"/>
+                        </linearGradient>
+                        <filter id="beadShadow">
+                            <feDropShadow dx="0" dy="3" stdDeviation="2" flood-opacity="0.5"/>
+                        </filter>
+                    </defs>
+                    <rect x="20" y="20" width="560" height="360" rx="15" fill="url(#woodGradient)" stroke="#2c1810" stroke-width="4"/>
+                    <rect x="40" y="40" width="520" height="320" rx="10" fill="#1a0f0a" stroke="#3e2723" stroke-width="2"/>
+                    <rect x="40" y="185" width="520" height="30" fill="#4a3728" stroke="#d4af37" stroke-width="2"/>
+                    <text x="300" y="205" text-anchor="middle" fill="#d4af37" font-size="14" font-family="serif" opacity="0.6">BARRA DE CÁLCULO</text>
+                    <g id="rods-container"></g>
+                    <g id="beads-container"></g>
+                    <g id="labels" fill="#d4af37" font-size="11" font-family="serif" text-anchor="middle" opacity="0.7">
+                        <text x="70" y="378">Millones</text>
+                        <text x="130" y="378">C.Miles</text>
+                        <text x="190" y="378">D.Miles</text>
+                        <text x="250" y="378">U.Miles</text>
+                        <text x="310" y="378" fill="#ffd700" font-weight="bold">Centenas</text>
+                        <text x="370" y="378" fill="#ffd700" font-weight="bold">Decenas</text>
+                        <text x="430" y="378" fill="#ffd700" font-weight="bold">Unidades</text>
+                    </g>
+                </svg>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="resetAbacus()">Reiniciar</button>
+                <button class="btn secondary" onclick="setExample(1234)">Ejemplo: 1234</button>
+                <button class="btn secondary" onclick="setExample(56789)">Ejemplo: 56789</button>
+                <button class="btn secondary" onclick="animateCounting()">Animar Conteo</button>
+            </div>
+            <div class="abacus-state" id="columnStates"></div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="panel">
+            <div class="panel-title"><span>📜</span><span>Guía Rápida</span></div>
+            <div style="margin-bottom:20px;">
+                <h3 style="color:#ffd700;margin-bottom:10px;">Posición de Valor 0:</h3>
+                <div style="background:rgba(0,0,0,0.3);padding:15px;border-radius:8px;text-align:center;font-family:'Courier Prime',monospace;line-height:1.8;">
+                    <div style="color:#666;">● ● (arriba, alejadas)</div>
+                    <div style="color:#8b4513;">───────</div>
+                    <div style="color:#666;">○ ○ ○ ○ ○ (abajo, alejadas)</div>
+                </div>
+            </div>
+            <h3 style="color:#ffd700;margin-bottom:10px;">Leyendo Valores:</h3>
+            <div class="step-card"><span class="step-number">1</span> Cuentas tocando la <strong>barra central</strong> = Activas</div>
+            <div class="step-card"><span class="step-number">2</span> Superior: <strong>5</strong> cada una</div>
+            <div class="step-card"><span class="step-number">3</span> Inferior: <strong>1</strong> cada una</div>
+            <div class="step-card"><span class="step-number">4</span> Suma: 5 + 3 = <strong>8</strong></div>
+            <div class="example-box" style="margin-top:15px;">
+                <div class="example-title">💡 Ejemplo: representar el 7</div>
+                <div style="font-family:'Courier Prime',monospace;background:rgba(0,0,0,0.3);padding:10px;border-radius:5px;">
+                    <div style="color:#ff6b6b;">● (activa: 5)</div>
+                    <div style="color:#8b4513;">───────</div>
+                    <div style="color:#90ee90;">● ● (activas: 2)</div>
+                    <div style="color:#666;">○ ○ ○</div>
+                </div>
+                <p style="text-align:center;margin-top:10px;color:#ffd700;font-size:1.2em;">Total: 5 + 2 = 7</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operations Section -->
+    <div class="panel" style="margin-top:30px;" id="operationsSection">
+        <div class="panel-title" style="font-size:1.5em;"><span>⚔️</span><span>Manual de Operaciones Aritméticas</span></div>
+        <div class="operation-tabs">
+            <button class="tab active" onclick="showTab('suma',this)">➕ Suma</button>
+            <button class="tab" onclick="showTab('resta',this)">➖ Resta</button>
+            <button class="tab" onclick="showTab('multiplicacion',this)">✕ Multiplicación</button>
+            <button class="tab" onclick="showTab('division',this)">➗ División</button>
+            <button class="tab" onclick="showTab('raiz',this)">√ Raíz Cuadrada</button>
+        </div>
+
+        <div id="suma" class="tab-content active">
+            <h2 style="color:#ffd700;margin-bottom:20px;text-align:center;" class="section-glow">Técnica de la Suma Directa y Compuesta</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;">
+                <div>
+                    <h3 style="color:#cd853f;margin-bottom:15px;">Reglas Fundamentales:</h3>
+                    <div class="step-card"><span class="step-number">I</span><span><strong>Suma Simple:</strong> Activar cuentas inferiores (+1, +2, +3, +4)</span></div>
+                    <div class="step-card"><span class="step-number">II</span><span><strong>Usar el 5:</strong> Si superas 5, activa la cuenta superior y desactiva inferiores</span></div>
+                    <div class="step-card"><span class="step-number">III</span><span><strong>Acarreo:</strong> Cuando una columna llega a 10, desactívala y suma 1 a la izquierda</span></div>
+                </div>
+                <div class="example-box">
+                    <div class="example-title">📝 Ejemplo: 7 + 6 = 13</div>
+                    <p style="margin-bottom:8px;"><strong>Paso 1:</strong> Colocar 7 (5+2)</p>
+                    <div class="abacus-mini"><span style="color:#ff6b6b;">●</span> (superior activa = 5)<br><span style="color:#8b4513;">───</span><br><span style="color:#90ee90;">● ●</span> (2 inferiores = 2)</div>
+                    <p style="margin:8px 0;"><strong>Paso 2:</strong> Sumar 6 → +5 activa superior, +1 activa inferior → temporal 13</p>
+                    <p><strong>Paso 3:</strong> Acarreo → 10 va a decenas, quedan 3 unidades</p>
+                    <div style="text-align:center;margin-top:10px;font-size:1.3em;color:#ffd700;">= 13 ✓</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="resta" class="tab-content">
+            <h2 style="color:#ffd700;margin-bottom:20px;text-align:center;" class="section-glow">Técnica de la Resta y Préstamo</h2>
+            <div class="formula">A − B = C &nbsp;(donde A &gt; B)</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:20px;">
+                <div class="step-card"><h3 style="color:#cd853f;margin-bottom:8px;">Resta Directa</h3><p>Si el sustraendo es menor que el dígito activo, desactiva las cuentas correspondientes.</p><div class="example-box" style="margin-top:10px;"><strong>7 − 3 = 4:</strong> De 5+2, quita 3 inferiores → queda 5−1 = 4</div></div>
+                <div class="step-card"><h3 style="color:#cd853f;margin-bottom:8px;">Complemento a 5</h3><p>Cuando no hay suficientes cuentas inferiores, usa el complemento a 5.</p><div class="example-box" style="margin-top:10px;">Tabla: 5−1=4, 5−2=3, 5−3=2, 5−4=1</div></div>
+                <div class="step-card"><h3 style="color:#cd853f;margin-bottom:8px;">Préstamo (Complemento a 10)</h3><p>Cuando se necesita préstamo: resta 1 a la izquierda, suma el complemento.</p><div class="example-box" style="margin-top:10px;"><strong>12 − 7 = 5:</strong> 10−7=3, luego 2+3=5</div></div>
+            </div>
+        </div>
+
+        <div id="multiplicacion" class="tab-content">
+            <h2 style="color:#ffd700;margin-bottom:20px;text-align:center;" class="section-glow">Multiplicación por Acumulación Cruzada</h2>
+            <div class="history-note"><strong>Método Tradicional:</strong> Multiplicando en columnas izquierdas, multiplicador en derechas, producto acumulado en el centro.</div>
+            <div class="step-card" style="margin:20px 0;">
+                <h3 style="color:#ffd700;margin-bottom:12px;">Algoritmo:</h3>
+                <p><span class="step-number">1</span> Multiplica dígito por dígito de derecha a izquierda</p>
+                <p style="margin-top:8px;"><span class="step-number">2</span> Acumula resultados parciales en el centro</p>
+                <p style="margin-top:8px;"><span class="step-number">3</span> Desplaza posición según magnitud</p>
+            </div>
+            <div class="example-box" style="max-width:560px;margin:20px auto;">
+                <div class="example-title">🧮 Ejemplo: 23 × 4 = 92</div>
+                <p>3 × 4 = 12 → Col 8-9: +12</p>
+                <p>2 × 4 = 8 → Col 7: +8</p>
+                <p>Resultado en Col 7-9: <strong>92</strong></p>
+            </div>
+            <div class="formula">Posición resultado = Pos. multiplicando + Pos. multiplicador</div>
+        </div>
+
+        <div id="division" class="tab-content">
+            <h2 style="color:#ffd700;margin-bottom:20px;text-align:center;" class="section-glow">División por Restas Sucesivas</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:20px 0;">
+                <div class="step-card"><span class="step-number">1</span> Coloca el <strong>dividendo</strong> en el lado derecho</div>
+                <div class="step-card"><span class="step-number">2</span> Coloca el <strong>divisor</strong> en el lado izquierdo</div>
+                <div class="step-card"><span class="step-number">3</span> Compara: ¿Divisor ≤ Dividendo parcial?</div>
+                <div class="step-card"><span class="step-number">4</span> Resta y suma +1 al cociente</div>
+            </div>
+            <div class="example-box">
+                <div class="example-title">⚔️ Ejemplo: 56 ÷ 7 = 8</div>
+                <p>7 cabe en 56 exactamente 8 veces. Cociente = 8, Resto = 0.</p>
+            </div>
+        </div>
+
+        <div id="raiz" class="tab-content">
+            <h2 style="color:#ffd700;margin-bottom:20px;text-align:center;" class="section-glow">Extracción de Raíz Cuadrada</h2>
+            <div class="history-note"><strong>Contexto:</strong> Los contadores imperiales usaban este método para calcular áreas de tierras y volúmenes de grano.</div>
+            <div class="step-card" style="margin:20px 0;">
+                <div style="line-height:2.1;">
+                    <span class="step-number">1</span> Separa en grupos de 2 dígitos desde la derecha<br>
+                    <span class="step-number">2</span> Encuentra la raíz cuadrada perfecta del primer grupo<br>
+                    <span class="step-number">3</span> Resta ese cuadrado, baja el siguiente grupo<br>
+                    <span class="step-number">4</span> Duplica la raíz parcial y busca el siguiente dígito
+                </div>
+            </div>
+            <div class="example-box">
+                <div class="example-title">🔢 Ejemplo: √144 = 12</div>
+                <p>Grupos: 1 | 44 → √1=1, resto 0 → baja 44 → (20+x)·x ≤ 44 → x=2 → <strong>12</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ===== 16 MODALES COMPLETAMENTE ENRIQUECIDOS ===== -->
+/* Cada modal representa una sala aislada. Al abrirse, el resto del 
+   DOM queda bloqueado por el overlay de fondo negro semitransparente.
+   Navegación: ESC cierra, ✕ cierra, clic fuera cierra.          */
+<!-- ============================================================ -->
+
+<!-- ============================================================ -->
+<!-- MODAL 1: ESTRUCTURA Y ORIGEN (CON SLOT BASE64 #1) -->
+<!-- ============================================================ -->
+<div id="modal-estructura" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-estructura')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🏛️ Estructura y Origen del Ábaco</h2>
+      <button class="modal-close" onclick="closeModal('modal-estructura')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #1: ESTRUCTURA Y ORIGEN === -->
+      
+          <div class="img-placeholder">
+					  <img id="Componentes físicos "
+						   src="img/abaco/sorban-dinastia-Han-206.jpg "
+						   class="img-full"
+						   alt="Componentes físicos "
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/Abaco-chino-Suan-Pan.mp4',
+							 'img/abaco/history-evolution-of-Abacus.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Componentes físicos del Suanpan: marco, varillas, cuentas superiores (cielo) e inferiores (tierra)</p>
+					</div>       	
+        
+        <div class="img-instructions">
+          El Ábaco Chino, O Suan-Pan:<br>
+          Es un tipo de ábaco revelado por primera vez en un libro de la Dinastía Han (206 a.C -220 d.C) y está constituido<br>
+          por cuentas toroidales en más de 7 hileras: 2 cuentas en cada fila superior y 5 en la parte inferior.Está fabricado en madera de bambú,<br>
+          mide aproximadamente 20 cm de largo y su ancho puede ser variable. Se lleva usando desde hace más de mil años.
+         <br>.........<br> 
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #1 -->
+
+      <div class="history-note">El Suanpan (算盘, literalmente "tablero de cálculo") es la forma china del ábaco. Su diseño con 2 cuentas superiores y 5 inferiores por varilla lo diferencia del soroban japonés (1+4) y del ábaco romano.</div>
+
+      <div class="two-col">
+        <div>
+          <div class="info-box">
+            <h3>Componentes Físicos</h3>
+            <ul class="feature-list">
+              <li><strong>Marco (框架, kuàngjià):</strong> Estructura rectangular de madera dura, típicamente 30–45 cm de largo × 15–20 cm de alto.</li>
+              <li><strong>Barra central (梁, liáng):</strong> Viga horizontal que divide el ábaco en zona superior (Cielo/天) e inferior (Tierra/地).</li>
+              <li><strong>Varillas (档, dǎng):</strong> 13 varillas verticales de bambú o metal, equidistantes ~2 cm.</li>
+              <li><strong>Cuentas superiores — Heaven beads (上珠):</strong> 2 por varilla, valor 5 cada una.</li>
+              <li><strong>Cuentas inferiores — Earth beads (下珠):</strong> 5 por varilla, valor 1 cada una.</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="info-box">
+            <h3>Sistema de Valores</h3>
+            <table>
+              <tr><th>Zona</th><th>Cuentas</th><th>Valor</th><th>Posición activa</th></tr>
+              <tr><td>Cielo (上)</td><td>2</td><td>5 c/u</td><td>Empujada abajo → barra</td></tr>
+              <tr><td>Tierra (下)</td><td>5</td><td>1 c/u</td><td>Empujada arriba → barra</td></tr>
+            </table>
+            <p style="color:#cd853f;font-size:0.88em;margin-top:10px;">Valor máximo por columna: 2×5 + 5×1 = <span class="highlight">15</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <h3 style="color:#ffd700;margin-bottom:15px;">Línea de Origen</h3>
+        <div class="timeline-item"><div class="timeline-date">~300 a.C. — Tablero de arena</div><p>Los primeros "tableros de cálculo" chinos eran líneas trazadas en arena con palos o fichas.</p></div>
+        <div class="timeline-item"><div class="timeline-date">190 a.C. — Suanpan formalizado</div><p>Primera mención textual en el <em>Shushu Jiyi</em> (术数记遗). El Suanpan adquiere su forma canónica con marco de madera.</p></div>
+        <div class="timeline-item"><div class="timeline-date">Siglo I d.C. — Expansión Han</div><p>El ábaco se convierte en herramienta estándar de los mercaderes a lo largo de la Ruta de la Seda.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 2: ÁBACO INTERACTIVO (CON SLOT BASE64 #2) -->
+<!-- ============================================================ -->
+<div id="modal-interactivo" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-interactivo')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🧮 Ábaco Interactivo — Guía Completa</h2>
+      <button class="modal-close" onclick="closeModal('modal-interactivo')">×</button>
+    </div>
+    
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #2: ÁBACO INTERACTIVO === -->
+      <!-- INSTRUCCIONES: Reemplaza el src inferior con tu imagen Base64.
+           Esta imagen debe mostrar el ábaco en uso o una interfaz táctil. -->
+      <div class="img-placeholder">
+            <img id="simulador-suanpan"
+                src="img/abaco/Soroban.png"
+                class="img-full"
+                alt="Simulador interactivo del ábaco Suanpan"
+                onclick="openLBImage(this.src, [
+                  'img/abaco/suma-abaco-simple-y-llevadas.mp4',
+                  'img/abaco/resta-abaco-simple-y-llevadas.mp4',
+                  'img/abaco/multiplicacion-abaco-simple-y-llevadas.mp4',
+                  'img/abaco/division-abaco-simple-y-llevadas.mp4',
+                  'img/abaco/imgabacocolocacion-raiz-de-964.mp4'
+                ])"
+                style="width:75%; cursor:zoom-in;">
+            <p class="img-caption">Simulador interactivo del ábaco Suanpan con 7 columnas operativas</p>
+          </div>   
+         
+        
+
+      
+      <!-- FIN BASE64 IMAGE SLOT #2 -->
+
+      <div class="history-note">El simulador central de esta página reproduce fielmente el Suanpan de 7 columnas operativas (equivalentes a unidades, decenas, centenas, miles, decenas de miles, centenas de miles y millones).</div>
+
+      <div class="info-box">
+        <h3>¿Cómo usar el ábaco de esta página?</h3>
+        <ul class="feature-list">
+          <li><strong>Clic en cuenta superior:</strong> Alterna entre 0, 1 y 2 cuentas de cielo activas (0, 5 ó 10 de valor).</li>
+          <li><strong>Clic en cuenta inferior:</strong> Activa todas las cuentas hasta el índice clicado.</li>
+          <li><strong>Botón Reiniciar:</strong> Vuelve todas las cuentas a la posición de reposo (valor = 0).</li>
+          <li><strong>Ejemplo 1234 / 56789:</strong> Configura automáticamente el ábaco con ese número.</li>
+          <li><strong>Animar Conteo:</strong> Cuenta de 0 a 100 automáticamente.</li>
+        </ul>
+      </div>
+
+      <h3 style="color:#ffd700;margin:25px 0 12px;">Tabla de Valores por Columna</h3>
+      <table>
+        <tr><th>Columna</th><th>Posición</th><th>Valor por unidad</th><th>Máximo representable</th></tr>
+        <tr><td>1 (izq.)</td><td>Millones</td><td>1,000,000</td><td>9,000,000</td></tr>
+        <tr><td>2</td><td>Centenas de miles</td><td>100,000</td><td>900,000</td></tr>
+        <tr><td>3</td><td>Decenas de miles</td><td>10,000</td><td>90,000</td></tr>
+        <tr><td>4</td><td>Miles</td><td>1,000</td><td>9,000</td></tr>
+        <tr><td>5</td><td>Centenas</td><td>100</td><td>900</td></tr>
+        <tr><td>6</td><td>Decenas</td><td>10</td><td>90</td></tr>
+        <tr><td>7 (der.)</td><td>Unidades</td><td>1</td><td>9</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- MODAL 3: GUÍA RÁPIDA (CON SLOT BASE64 #3) -->
+<!-- ============================================================ -->
+<div id="modal-guia" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-guia')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">📜 Guía Rápida de Uso</h2>
+      <button class="modal-close" onclick="closeModal('modal-guia')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #3: GUÍA RÁPIDA === -->
+      <div class="img-placeholder">
+					  <img id="lectura de valores"
+						   src="img/abaco/diagrama-educativo.jpg "
+						   class="img-full"
+						   alt="lectura de valores"
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/guia-rapida.mp4 ',
+							 'img/abaco/abaco-movimiento-de-Pinza.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Diagrama de posición inicial y lectura de valores</p>
+					</div>
+					
+        
+        <div class="img-instructions">
+          El ábaco fue mencionado por primera vez por el matemático Xu Yueh a finales de la dinastía Han del Este (25-220 d.C.), en el manual»Shushu Jiyi»
+           . que registra la primera prueba escrita del cálculo.La similitud del ábaco romano con el chino sugiere que uno podría 
+           <br>haber inspirado al otro, ya que hay alguna evidencia de una relación comercial entre el Imperio Romano y China.
+            
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #3 -->
+
+      <div class="history-note">Los comerciantes Han aprendían el ábaco desde los 6 años. Esta guía sintetiza los primeros 3 días de aprendizaje.</div>
+
+      <h3 style="color:#ffd700;margin-bottom:15px;">Regla de Oro: Solo cuentan las cuentas que tocan la barra central</h3>
+
+      <div class="two-col">
+        <div>
+          <div class="info-box">
+            <h3>Posición de Reposo (Valor = 0)</h3>
+            <div class="abacus-mini">
+              ┌──────────────┐<br>
+              │ ○ ○  ←cielo  │<br>
+              │──────────────│ ← barra<br>
+              │ ○ ○ ○ ○ ○   │<br>
+              │    ↑tierra   │<br>
+              └──────────────┘<br>
+              <span style="color:#8b7355;">Todas alejadas = 0</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="info-box">
+            <h3>Dígitos 1 al 9</h3>
+            <div class="abacus-mini">
+              1 → <span style="color:#90ee90;">●</span>○○○○<br>
+              5 → <span style="color:#ff6b6b;">●</span> cielo<br>
+              7 → <span style="color:#ff6b6b;">●</span> cielo + <span style="color:#90ee90;">●●</span><br>
+              9 → <span style="color:#ff6b6b;">●</span> cielo + <span style="color:#90ee90;">●●●●</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 4: MANUAL DE OPERACIONES (CON SLOT BASE64 #4) -->
+<!-- ============================================================ -->
+<div id="modal-manual" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-manual')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">⚔️ Manual Completo de Operaciones</h2>
+      <button class="modal-close" onclick="closeModal('modal-manual')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #4: MANUAL DE OPERACIONES === -->
+     <div class="img-placeholder">
+					  <img id="Tabla completa de operaciones aritméticas"
+						   src="img/abaco/operaciones-aritméticas.jpg "
+						   class="img-full"
+						   alt="Tabla completa de operaciones aritméticas"
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/operaciones-aritmeticas-abaco.mp4',
+							 'img/abaco/operaciones-matemáticas-abaco.mp4 '
+						   ])"
+						   style="width:65%; cursor:zoom-in;">
+					  <p class="img-caption">Tabla completa de operaciones aritméticas: suma, resta, multiplicación, división</p>
+					</div>				
+				
+        
+        <div class="img-instructions">Preparación y Valor Posicional:
+          Antes de cada operación, el ábaco debe estar en "cero" (todas las cuentas separadas de la barra central).Valor: Las cuentas inferiores valen 1 1,
+          Valor: Las cuentas inferiores valen 1, la cuenta superior vale 5.Posición: La varilla de la derecha representa unidades, la siguiente decenas,
+          luego centenas, después millares, y así sucesivamente hacia la izquierda.Para representar un número, se acercan a la barra central las cuentas 
+          necesarias: las inferiores hacia arriba y la superior hacia abajo.
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #4 -->
+
+      <div class="history-note">El tratado matemático chino <em>Jiuzhang Suanshu</em> (Nueve Capítulos sobre el Arte Matemático, ~200 a.C.) sistematizó las cuatro operaciones básicas.</div>
+
+      <div class="two-col">
+        <div class="info-box">
+          <h3>➕ Suma — Principio</h3>
+          <p style="color:#cd853f;">Agregar valor a una columna. Si supera 9 → acarreo a la izquierda.</p>
+          <p style="color:#ffd700;margin-top:8px;">Complejidad: ⭐☆☆☆</p>
+        </div>
+        <div class="info-box">
+          <h3>➖ Resta — Principio</h3>
+          <p style="color:#cd853f;">Retirar valor de una columna. Si no hay suficiente → préstamo de la izquierda.</p>
+          <p style="color:#ffd700;margin-top:8px;">Complejidad: ⭐⭐☆☆</p>
+        </div>
+        <div class="info-box">
+          <h3>✕ Multiplicación — Principio</h3>
+          <p style="color:#cd853f;">Suma repetida organizada posicionalmente.</p>
+          <p style="color:#ffd700;margin-top:8px;">Complejidad: ⭐⭐⭐☆</p>
+        </div>
+        <div class="info-box">
+          <h3>➗ División — Principio</h3>
+          <p style="color:#cd853f;">Resta repetida hasta obtener el cociente.</p>
+          <p style="color:#ffd700;margin-top:8px;">Complejidad: ⭐⭐⭐⭐</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 5: TÉCNICA DE SUMA (CON SLOT BASE64 #5) -->
+<!-- ============================================================ -->
+<div id="modal-suma" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-suma')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">➕ Técnica de Suma: Directa y Compuesta</h2>
+      <button class="modal-close" onclick="closeModal('modal-suma')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #5: TÉCNICA DE SUMA === -->
+      <div class="img-placeholder">
+					  <img id="Los 9 Movimientos de Suma"
+						   src="img/abaco/abaco-nueve-movimientos-suma.jpg "
+						   class="img-full"
+						   alt="Los 9 Movimientos de Suma"
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/aprendiendo-a-sumar.mp4',
+							 'img/abaco/suma-dos-numeros-abaco.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Ejemplo práctico: 7 + 6 = 13 con acarreo paso a paso</p>
+					</div>						     
+        <div class="img-instructions">
+         
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #5 -->
+
+      <div class="history-note">Los mercaderes Han realizaban hasta 200 sumas por hora con el Suanpan. La velocidad se lograba memorizando los 9 movimientos fundamentales.</div>
+
+      <h3 style="color:#ffd700;margin-bottom:15px;">Los 9 Movimientos de Suma</h3>
+      <table>
+        <tr><th>Sumar</th><th>Estado previo</th><th>Movimiento</th><th>Tipo</th></tr>
+        <tr><td>+1</td><td>cualquiera ≤ 3</td><td>Activa 1 inferior</td><td><span class="badge badge-green">Directo</span></td></tr>
+        <tr><td>+1</td><td>4 inferiores activas</td><td>Desactiva 4 inf. + activa 1 sup.</td><td><span class="badge badge-gold">Comp. 5</span></td></tr>
+        <tr><td>+1</td><td>9 (5+4)</td><td>Desactiva todo + 1 acarreo</td><td><span class="badge badge-red">Acarreo</span></td></tr>
+        <tr><td>+5</td><td>0–4 (sin sup.)</td><td>Activa 1 superior</td><td><span class="badge badge-green">Directo</span></td></tr>
+      </table>
+
+      <div class="two-col" style="margin-top:25px;">
+        <div>
+          <h3 style="color:#ffd700;margin-bottom:12px;">Ejemplo completo: 357 + 286</h3>
+          <div class="step-card"><span class="step-number">1</span> Coloca 357: Col C=3, Col D=5, Col U=7</div>
+          <div class="step-card"><span class="step-number">2</span> Suma 6 a unidades (7+6=13): desactiva todo Col U, +1 a Decenas → U queda 3, D=6</div>
+          <div class="step-card"><span class="step-number">3</span> Suma 8 a decenas (6+8=14): desactiva todo Col D, +1 a Centenas → D queda 4, C=4</div>
+          <div class="step-card"><span class="step-number">4</span> Suma 2 a centenas (4+2=6): activa 1 inferior más → C=6</div>
+          <div class="step-card"><span class="step-number">5</span> Resultado: <strong style="color:#ffd700;">643</strong></div>
+        </div>
+        <div>
+          <div class="example-box">
+            <div class="example-title">🎯 Verifica en el ábaco principal</div>
+            <p>1. Haz clic en Reiniciar</p>
+            <p>2. Configura las columnas según los pasos</p>
+            <p style="color:#ffd700;margin-top:8px;">El display debe mostrar 643</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 6: INTRODUCCIÓN (CON SLOT BASE64 #6) -->
+<!-- ============================================================ -->
+<div id="modal-intro" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-intro')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🎓 Introducción: Sistema Decimal y Filosofía</h2>
+      <button class="modal-close" onclick="closeModal('modal-intro')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #6: INTRODUCCIÓN === -->
+      <div class="img-placeholder">
+					  <img id="Sistema decimal posicional chino"
+						   src=" img/abaco/abaco-sistema-decimal-posicional-chino.jpg "
+						   class="img-full"
+						   alt="Sistema decimal posicional chino"
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/abaco-milenaria-herramienta de cálculo-reforzar-memoria.mp4',
+							 'img/abaco/uso-básico-abaco-chino-suanpan.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Sistema decimal posicional chino y filosofía del cálculo</p>
+					</div>					
+        
+        <div class="img-instructions">
+        SISTEMA DECIMAL POSICIONAL CHINO:<br>
+            CARACTERES NUMÉRICOS TRADICIONALES:<br> 一 (1), 二 (2), 三 (3), 十 (10), 百 (100), 千 (1000)
+            Representación visual del valor posicional: cada columna representa una potencia de 10
+            Base del sistema matemático que anticipó conceptos modernos de notación posicional<br>  
+        FILOSOFÍA DEL CÁLCULO :<br>
+            SÍMBOLO YIN-YANG:<br>
+                  equilibrio entre operaciones opuestas (suma/resta, lleno/vacío) <br>
+             TRIGRAMAS DEL I CHING:<br> conexión entre matemáticas y cosmología china Caligrafía con conceptos como armonía,
+          precisión y sabiduría, reflejando que el cálculo no era solo técnico, sino también una práctica mental y ética
+ 
+         
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #6 -->
+
+      <div class="history-note">El ábaco chino no es solo una herramienta de cálculo: encarna la cosmología taoísta del equilibrio entre el Cielo (阳, yang) y la Tierra (阴, yin).</div>
+
+      <div class="two-col">
+        <div class="info-box">
+          <h3>Fundamentos del Sistema Decimal Chino</h3>
+          <ul class="feature-list">
+            <li><strong>Base 10 (十进制):</strong> China usó base decimal milenios antes que Europa.</li>
+            <li><strong>Posicional:</strong> El valor de un dígito depende de su posición.</li>
+            <li><strong>Cero implícito:</strong> Una columna sin cuentas activas = cero.</li>
+            <li><strong>Números negativos:</strong> Los chinos usaban cuentas rojas (positivo) y negras (negativo) desde el s. II a.C.</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h3>Filosofía del Cálculo</h3>
+          <p style="color:#cd853f;margin-bottom:12px;">El Tao de los números: "El uno genera el dos, el dos genera el tres, el tres genera las diez mil cosas" — Laozi, Tao Te Ching.</p>
+          <ul class="feature-list">
+            <li>Cielo (天): abstracto, 5 unidades, yang</li>
+            <li>Tierra (地): concreto, 1 unidad, yin</li>
+            <li>La barra central: el horizonte entre mundos</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="formula">算盘 = 算 (suàn: calcular) + 盘 (pán: bandeja/tablero)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 7: PLANOS Y ESQUEMAS (CON SLOT BASE64 #7) -->
+<!-- ============================================================ -->
+<div id="modal-planos" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-planos')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">📐 Planos y Esquemas Técnicos</h2>
+      <button class="modal-close" onclick="closeModal('modal-planos')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #7: PLANOS Y ESQUEMAS === -->
+     <div class="img-placeholder">
+					  <img id="Dimensiones exactas  chino"
+						   src='img/abaco/medidas-abaco-suanpan.jpg'
+						   class="img-full"
+						   alt=" proporciones del diseño tradicional chino"
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/artesano-abaco.mp4',
+							 'img/abaco/idea-abaco.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Dimensiones exactas y proporciones del diseño tradicional del Suanpan</p>
+					</div>
+        <div class="img-instructions">📐 DIMENSIONES TRADICIONALES DEL SUANPAN<br>
+              Proporciones Generales:<br>
+              Relación larga: ancho: Aproximadamente 2:1 
+              Altura típica: 20 cm (8 pulgadas) 
+              Ancho: Variable según el número de varillas (generalmente 40-45 cm para 13 varillas)<br>
+              Proporciones Internas (según 《- Libro de Lu Ban, siglo XV):
+              División del Marco:<br>  Sección superior (天珠 - cuentas del cielo): 1.1 pulgadas (2.8 cm)
+              Sección inferior (地珠 - cuentas de la tierra): 3.1 pulgadas (7.9 cm)
+              Relación: Aproximadamente 1:3 o 2:1 según la fuente <br>
+              Configuración Estándar:<br>
+              Varillas (档): 13 (estándar), aunque existen de 9 a 15 varillas 百度
+              Cuentas superiores: 2 por varilla (cada un vale 5)
+              Cuentas inferiores: 5 por varilla (cada un vale 1)
+              Total, de cuentas: 91 cuentas para 13 varillas			
+                  
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #7 -->
+
+      <div class="history-note">Los artesanos Han seguían proporciones basadas en el sistema de medidas chino: 1 chi (尺) ≈ 23 cm, 1 cun (寸) ≈ 2.3 cm.</div>
+
+      <div class="two-col">
+        <div>
+          <div class="info-box">
+            <h3>Medidas Estándar (Suanpan 13 varillas)</h3>
+            <table>
+              <tr><th>Componente</th><th>Medida</th></tr>
+              <tr><td>Largo total del marco</td><td>32–45 cm</td></tr>
+              <tr><td>Alto total del marco</td><td>13–17 cm</td></tr>
+              <tr><td>Grosor del marco</td><td>1.2–2 cm</td></tr>
+              <tr><td>Zona Cielo (alto)</td><td>4–5 cm</td></tr>
+              <tr><td>Barra central (grosor)</td><td>0.8–1.2 cm</td></tr>
+              <tr><td>Zona Tierra (alto)</td><td>7–9 cm</td></tr>
+              <tr><td>Separación entre varillas</td><td>1.8–2.2 cm</td></tr>
+              <tr><td>Diámetro de la cuenta</td><td>16–20 mm</td></tr>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="info-box">
+            <h3>Proporciones Áureas</h3>
+            <p style="color:#cd853f;margin-bottom:10px;">Los artesanos chinos aplicaban la proporción <strong style="color:#ffd700;">3:7</strong> para dividir el marco entre zona de Cielo y Tierra.</p>
+            <div class="formula" style="font-size:0.95em;">Alto Cielo : Alto Tierra = 3 : 7</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 8: SIMULADOR (CON SLOT BASE64 #8) -->
+<!-- ============================================================ -->
+<div id="modal-simulador" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-simulador')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🎮 Simulador de Práctica Progresiva</h2>
+      <button class="modal-close" onclick="closeModal('modal-simulador')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #8: SIMULADOR === -->
+      <div class="img-placeholder">
+					  <img id="ejercicios progresivos por niveles"
+						   src="img/abaco/Interfaz-ejercicios-progresivos-niveles.jpg "
+						   class="img-full"
+						   alt=" ejercicios progresivos por niveles"
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/abaco-niveles.mp4',
+							 'img/abaco/niveles-suanpan-abaco.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Interfaz de ejercicios progresivos por niveles</p>
+					</div>			
+					        
+        <div class="img-instructions">
+             La interfaz de ejercicios progresivos de ábaco está diseñada para transformar el aprendizaje
+              de la aritmética en un proceso visual y táctil, aumentando la dificultad gradualmente
+               para fortalecer la agilidad mental. Estas plataformas suelen estructurarse por niveles,
+              permitiendo a los usuarios avanzar desde conceptos básicos hasta cálculos complejos.
+          
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #8 -->
+
+      <div class="history-note">El aprendizaje tradicional del Suanpan seguía 4 etapas: posicionamiento → suma/resta de 1 cifra → múltiples cifras → operaciones combinadas.</div>
+
+      <div class="info-box">
+        <h3>Progresión de Niveles</h3>
+        <div class="three-col">
+          <div style="text-align:center;padding:15px;background:rgba(144,238,144,0.08);border:1px solid rgba(144,238,144,0.3);border-radius:8px;">
+            <div style="font-size:2em;">🌱</div>
+            <strong style="color:#90ee90;">Nivel 1 — Principiante</strong>
+            <ul class="feature-list" style="text-align:left;margin-top:10px;">
+              <li>Representar dígitos 0–9</li>
+              <li>Leer configuraciones</li>
+              <li>Suma directa 1+1 hasta 4+5</li>
+            </ul>
+          </div>
+          <div style="text-align:center;padding:15px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:8px;">
+            <div style="font-size:2em;">⚔️</div>
+            <strong style="color:#ffd700;">Nivel 2 — Intermedio</strong>
+            <ul class="feature-list" style="text-align:left;margin-top:10px;">
+              <li>Suma y resta con acarreo</li>
+              <li>Números de 2–3 dígitos</li>
+              <li>Complementos a 5 y 10</li>
+            </ul>
+          </div>
+          <div style="text-align:center;padding:15px;background:rgba(139,0,0,0.15);border:1px solid rgba(139,0,0,0.4);border-radius:8px;">
+            <div style="font-size:2em;">🏆</div>
+            <strong style="color:#ff6b6b;">Nivel 3 — Avanzado</strong>
+            <ul class="feature-list" style="text-align:left;margin-top:10px;">
+              <li>Multiplicación y división</li>
+              <li>Números de 4–6 dígitos</li>
+              <li>Velocidad: 60+ operaciones/min</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 9: SIMULADOR DIDÁCTICO (CON SLOT BASE64 #9) -->
+<!-- ============================================================ -->
+<div id="modal-didactico" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-didactico')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">👨‍🏫 Simulador Didáctico Interactivo</h2>
+      <button class="modal-close" onclick="closeModal('modal-didactico')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #9: SIMULADOR DIDÁCTICO === -->
+  
+		<div class="img-placeholder">
+					  <img id="Tutorial interactivo "
+						   src="img/abaco/soroban-o-clásico-cuentas-colores.jpg"
+						   class="img-full"
+						   alt="Tutorial interactivo "
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/abaco-Tradicional-y-Rimas.mp4',
+							 'img/abaco/activo-para-enseñar-aritmética.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Tutorial interactivo con rimas tradicionales y corrección en tiempo real</p>
+					</div>
+					
+        
+        <div class="img-instructions">
+          El uso del ábaco tradicional, combinado con rimas y herramientas digitales de corrección en tiempo real,
+          representa un enfoque educativo  innovador que une la manipulación
+          física con el aprendizaje activo para enseñar aritmética<br>
+          Ábaco Tradicional y Rimas <br>
+          El ábaco físico (ya sea soroban o el clásico de cuentas de colores) permite a los niños visualizar la composición 
+          numérica,el valor posicional (unidades, decenas, centenas) y realizar sumas y restas sin usar los dedos
+          
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #9 -->
+
+      <div class="history-note">En la China tradicional, los maestros de ábaco (珠算师, zhūsuàn shī) enseñaban mediante rimas y cantos que codificaban los movimientos.</div>
+
+      <h3 style="color:#ffd700;margin-bottom:15px;">Rimas Didácticas Tradicionales (口诀, Kǒujué)</h3>
+      <div class="two-col">
+        <div class="example-box">
+          <div class="example-title">🎵 Rima para sumar 1</div>
+          <p style="font-size:1.1em;color:#ffd700;font-style:italic;">"Una gota de lluvia, activa la tierra"</p>
+          <p style="margin-top:8px;color:#cd853f;">→ Activa 1 cuenta inferior.<br>Si ya hay 4 inferiores: "La lluvia llena el río, asciende al cielo" → Usa complemento a 5.</p>
+        </div>
+        <div class="example-box">
+          <div class="example-title">🎵 Rima para sumar 5</div>
+          <p style="font-size:1.1em;color:#ffd700;font-style:italic;">"El dragón asciende al cielo"</p>
+          <p style="margin-top:8px;color:#cd853f;">→ Activa 1 cuenta superior.<br>Si el cielo está lleno: "El dragón desborda, nace el trueno" → Acarreo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 10: ALGORITMO (CON SLOT BASE64 #10) -->
+<!-- ============================================================ -->
+<div id="modal-algoritmo" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-algoritmo')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">⚙️ Algoritmo y Lógica Computacional</h2>
+      <button class="modal-close" onclick="closeModal('modal-algoritmo')">×</button>
+    </div>
+    <div class="modal-body">
+      
+      <!-- === BASE64 IMAGE SLOT #10: ALGORITMO === -->
+      <!-- NOTA: Esta es la imagen #10 de 10. Los modales restantes 
+           (Hardware, Historia, Entorno, Legado, Galería, Galería II) 
+           no tienen slot Base64 asignado por solicitud del usuario. 
+           Puedes añadir más slots copiando esta estructura si lo deseas. -->
+      <div class="img-placeholder">
+					  <img id="Diagrama de flujo del algoritmo"
+						   src="img/abaco/suanpan-algoritmo-suma.jpg"
+						   class="img-full"
+						   alt="Diagrama de flujo del algoritmo "
+						   onclick="openLBImage(this.src, [
+							 'img/abaco/算盘-suanpan-la sabiduria-china-al-alcance-de-tu-mano.mp4',
+							 'img/abaco/abacus-suanpan-digital-analogico.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">Diagrama de flujo del algoritmo de suma y pseudocódigo</p>
+        
+        <div class="img-instructions">
+          
+        </div>
+      </div>
+      <!-- FIN BASE64 IMAGE SLOT #10 -->
+
+      <div class="history-note">El ábaco es en esencia un <strong>procesador analógico de estado</strong>. Cada columna es un "registro" de 4 bits (valores 0–9).</div>
+
+      <div class="two-col">
+        <div>
+          <div class="info-box">
+            <h3>Modelo Computacional</h3>
+            <ul class="feature-list">
+              <li><strong>Estado:</strong> Array de 13 pares [cielo, tierra] por columna</li>
+              <li><strong>Lectura:</strong> O(n) donde n = número de columnas</li>
+              <li><strong>Escritura:</strong> O(1) por dígito</li>
+              <li><strong>Suma:</strong> O(n) con posible propagación de acarreo</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="info-box">
+            <h3>Analogías con Hardware Digital</h3>
+            <ul class="feature-list">
+              <li>Columna = Registro de CPU</li>
+              <li>Barra central = Bus de datos</li>
+              <li>Acarreo = Carry flag en ALU</li>
+              <li>Reset = Señal RESET del procesador</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="color:#ffd700;margin:25px 0 12px;">Pseudocódigo Extendido — Suma en Ábaco</h3>
+      <pre>
+ESTADO: rods[13] = array de [upper:0-2, lower:0-5]
+
+FUNCION leer_columna(col):
+    RETORNAR rods[col].upper * 5 + rods[col].lower
+
+FUNCION escribir_columna(col, valor):
+    rods[col].upper = floor(valor / 5)
+    rods[col].lower = valor MOD 5
+
+FUNCION sumar_digito(col, cantidad):
+    actual = leer_columna(col)
+    nuevo = actual + cantidad
+    SI nuevo >= 10 ENTONCES:
+        escribir_columna(col, nuevo - 10)
+        sumar_digito(col - 1, 1)    // Acarreo recursivo
+    SINO:
+        escribir_columna(col, nuevo)
+    FIN SI
+
+FUNCION restar_digito(col, cantidad):
+    actual = leer_columna(col)
+    SI actual >= cantidad:
+        escribir_columna(col, actual - cantidad)
+    SINO:
+        escribir_columna(col, (actual + 10) - cantidad)
+        restar_digito(col - 1, 1)   // Préstamo recursivo
+    FIN SI
+      </pre>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 11: HARDWARE (SIN SLOT BASE64 ASIGNADO) -->
+<!-- ============================================================ -->
+<div id="modal-hardware" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-hardware')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🔨 Hardware: Materiales y Construcción</h2>
+      <button class="modal-close" onclick="closeModal('modal-hardware')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-note">La calidad del Suanpan determinaba el prestigio social de su dueño. Un ábaco imperial de jade y ébano incrustado en oro era símbolo del poder del estado.</div>
+
+      <h3 style="color:#ffd700;margin-bottom:15px;">Categorías de Materiales por Calidad</h3>
+      <div class="three-col">
+        <div class="step-card" style="border-left-color:#cd853f;">
+          <strong style="color:#cd853f;">Clase Popular</strong><br>
+          <span class="badge badge-green">Bambú</span><br>
+          Marco y varillas de bambú. Cuentas de madera de pino o cerezo.
+        </div>
+        <div class="step-card" style="border-left-color:#d4af37;">
+          <strong style="color:#d4af37;">Clase Mercantil</strong><br>
+          <span class="badge badge-gold">Palisandro</span><br>
+          Marco de palisandro o huanghuali. Cuentas de madera dura lacada.
+        </div>
+        <div class="step-card" style="border-left-color:#ff6b6b;">
+          <strong style="color:#ff6b6b;">Clase Imperial</strong><br>
+          <span class="badge badge-red">Ébano + Jade</span><br>
+          Marco de ébano africano. Cuentas de jade nefritas verde.
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:25px;">
+        <div>
+          <div class="info-box">
+            <h3>Maderas Tradicionales</h3>
+            <table>
+              <tr><th>Madera</th><th>Características</th><th>Uso</th></tr>
+              <tr><td>Ébano (乌木)</td><td>Densidad 1.1 g/cm³, negro</td><td>Marco imperial</td></tr>
+              <tr><td>Huanghuali (黄花梨)</td><td>Densidad 0.9, veteado miel</td><td>Marco mercantil</td></tr>
+              <tr><td>Zitan (紫檀)</td><td>Densidad 1.05, púrpura</td><td>Cuentas finas</td></tr>
+              <tr><td>Bambú (竹)</td><td>Densidad 0.7, flexible</td><td>Varillas y marco popular</td></tr>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="info-box">
+            <h3>Proceso de Construcción Tradicional</h3>
+            <ol style="margin-left:20px;color:#cd853f;line-height:1.9;font-size:0.9em;">
+              <li>Corte de la madera siguiendo la veta</li>
+              <li>Secado natural 2–3 años</li>
+              <li>Desbaste a mano con cepillo de madera</li>
+              <li>Torneado de las cuentas en torno de pedal</li>
+              <li>Perforación central de 3.5 mm</li>
+              <li>Ensamblaje del marco con cola de pez y espiga</li>
+              <li>Inserción de varillas y cuentas</li>
+              <li>Lijado con piedra pómez</li>
+              <li>Aplicación de 3–7 capas de laca natural</li>
+              <li>Pulido final con piel de tiburón</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 12: HISTORIA (SIN SLOT BASE64 ASIGNADO) -->
+<!-- ============================================================ -->
+<div id="modal-historia" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-historia')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">📚 Historia Completa del Ábaco</h2>
+      <button class="modal-close" onclick="closeModal('modal-historia')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-note">La historia del ábaco es la historia del pensamiento matemático humano: desde las marcas en hueso del Paleolítico hasta los circuitos integrados modernos.</div>
+
+      <h3 style="color:#ffd700;margin-bottom:15px;">Línea Temporal Completa</h3>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-date">~3000 a.C. — Mesopotamia</div><p>Primeras tablillas de arcilla con marcas de conteo. El ábaco de arena (tablero con polvo) se usa en Babilonia.</p></div>
+        <div class="timeline-item"><div class="timeline-date">~2700 a.C. — Sumeria</div><p>Fichas de arcilla (tokens) usadas para contabilidad comercial: precursores directos de las cuentas del ábaco.</p></div>
+        <div class="timeline-item"><div class="timeline-date">~300 a.C. — China Han temprana</div><p>Tableros de cálculo con líneas y fichas (算筹, suànchou). Bambú y trozos de jade como contadores.</p></div>
+        <div class="timeline-item"><div class="timeline-date">190 a.C. — Suanpan formalizado</div><p>Primera mención textual en el <em>Shushu Jiyi</em>. El diseño 2+5 se establece como estándar imperial.</p></div>
+        <div class="timeline-item"><div class="timeline-date">Siglo I–III d.C.</div><p>El Suanpan viaja por la Ruta de la Seda. Los mercaderes persas adaptan el diseño.</p></div>
+        <div class="timeline-item"><div class="timeline-date">Siglos VI–IX d.C.</div><p>El ábaco llega a Corea (주판, jupan) y Japón (算盤, soroban).</p></div>
+        <div class="timeline-item"><div class="timeline-date">Siglo XIV</div><p>Japón reforma el Soroban a formato 1+4. Más compacto y eficiente para el sistema decimal puro.</p></div>
+        <div class="timeline-item"><div class="timeline-date">1946 — Tokio, Japón</div><p>Competición histórica: Kiyoshi Matsuzaki (Soroban) vs. Thomas Wood (calculadora eléctrica). El Soroban gana en suma y resta.</p></div>
+        <div class="timeline-item"><div class="timeline-date">2013 — UNESCO</div><p>El <em>Zhusuan</em> (cálculo con ábaco chino) es declarado Patrimonio Cultural Inmaterial de la Humanidad.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 13: ENTORNO DE LA ÉPOCA (SIN SLOT BASE64 ASIGNADO) -->
+<!-- ============================================================ -->
+<div id="modal-entorno" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-entorno')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🏯 Entorno: La Dinastía Han (202 a.C. – 220 d.C.)</h2>
+      <button class="modal-close" onclick="closeModal('modal-entorno')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-note">La Dinastía Han fue el período más influyente de la historia china clásica. Su legado es tan profundo que los chinos étnicos se autodenominan "Han" (汉族) hasta hoy.</div>
+
+      <div class="two-col">
+        <div class="info-box">
+          <h3>Contexto Político y Social</h3>
+          <ul class="feature-list">
+            <li><strong>Capital:</strong> Chang'an (actual Xi'an), ~400,000 habitantes — la ciudad más grande del mundo en ese momento.</li>
+            <li><strong>Población:</strong> ~60 millones de personas bajo control Han.</li>
+            <li><strong>Gobierno:</strong> Burocracia imperial meritocrática. Primer examen civil (科举, kēju) del mundo.</li>
+            <li><strong>Moneda:</strong> Moneda de bronce estandarizada (五铢钱, wúzhū qián).</li>
+            <li><strong>Escritura:</strong> Invención del papel (蔡伦, Cài Lún, ~105 d.C.).</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h3>Usos del Ábaco en la Época Han</h3>
+          <ul class="feature-list">
+            <li><strong>Astronomía:</strong> Cálculo de eclipses, solsticios y el calendario lunisolar de 19 años.</li>
+            <li><strong>Ingeniería:</strong> Dimensionamiento de la Gran Muralla, sistemas de irrigación.</li>
+            <li><strong>Comercio:</strong> Registro de transacciones en la Ruta de la Seda (汉代丝绸之路).</li>
+            <li><strong>Medicina:</strong> Cálculo de proporciones en recetas de la <em>Materia Médica</em> (本草经).</li>
+            <li><strong>Milicia:</strong> Logística: cálculo de raciones, distancias y suministros militares.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="color:#ffd700;margin:25px 0 12px;">La Ruta de la Seda y el Ábaco</h3>
+      <div class="three-col">
+        <div class="step-card">
+          <strong style="color:#ffd700;">Chang'an → Dunhuang</strong><br>
+          Los mercaderes llevaban sus Suanpan para registrar cargas y precios.
+        </div>
+        <div class="step-card">
+          <strong style="color:#ffd700;">Dunhuang → Samarcanda</strong><br>
+          En los oasis, los contadores sogdianos adoptaron versiones del ábaco chino.
+        </div>
+        <div class="step-card">
+          <strong style="color:#ffd700;">Samarcanda → Roma</strong><br>
+          Los romanos tenían su propio abacus (tablero), pero el diseño chino era más rápido.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 14: LEGADO (SIN SLOT BASE64 ASIGNADO) -->
+<!-- ============================================================ -->
+<div id="modal-legado" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-legado')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🌏 Legado Cultural y Tecnológico</h2>
+      <button class="modal-close" onclick="closeModal('modal-legado')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-note">El ábaco es el único instrumento de cálculo que ha sobrevivido 2000 años de tecnología sin volverse obsoleto. Hoy se usa en escuelas de todo el mundo.</div>
+
+      <div class="two-col">
+        <div class="info-box">
+          <h3>Influencia en Tecnología Moderna</h3>
+          <ul class="feature-list">
+            <li><strong>Memoria posicional → RAM:</strong> El concepto de "registros" con valores independientes por posición.</li>
+            <li><strong>Carry propagation → ALU:</strong> El acarreo del ábaco es idéntico al carry flag de la Unidad Aritmético-Lógica.</li>
+            <li><strong>Interfaz física → Touch:</strong> La interacción táctil directa con datos prefiguró las interfaces táctiles digitales.</li>
+            <li><strong>Cálculo paralelo → SIMD:</strong> El ábaco procesa múltiples columnas simultáneamente.</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h3>Investigación Científica Actual</h3>
+          <ul class="feature-list">
+            <li><strong>Neurociencia:</strong> Estudios de la Universidad de Tokio muestran que el cálculo mental con ábaco visualizado activa simultáneamente los lóbulos frontal, parietal y temporal.</li>
+            <li><strong>Pedagogía:</strong> El método Soroban mejora la memoria de trabajo en un 30% según estudios de la Universidad de Osaka (2018).</li>
+            <li><strong>Terapia cognitiva:</strong> Usado en programas de prevención de Alzheimer en Japón y Corea desde 2010.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="color:#ffd700;margin:25px 0 12px;">El Ábaco en el Mundo Hoy</h3>
+      <table>
+        <tr><th>País</th><th>Nombre local</th><th>Estudiantes anuales</th><th>Uso actual</th></tr>
+        <tr><td>China</td><td>算盘 (Suanpan)</td><td>~5 millones</td><td>Escuelas primarias, competiciones</td></tr>
+        <tr><td>Japón</td><td>算盤 (Soroban)</td><td>~2 millones</td><td>Certificaciones, cálculo mental</td></tr>
+        <tr><td>Corea</td><td>주판 (Jupan)</td><td>~800,000</td><td>Educación temprana</td></tr>
+        <tr><td>Taiwan</td><td>算盤</td><td>~500,000</td><td>Concursos internacionales</td></tr>
+        <tr><td>India</td><td>Abacus</td><td>~3 millones</td><td>Centros de aprendizaje privados</td></tr>
+      </table>
+
+      <div class="example-box" style="margin-top:20px;">
+        <div class="example-title">🏆 Campeonatos Mundiales de Ábaco</div>
+        <p>El <strong>World Abacus & Mental Arithmetic Championship</strong> reúne a competidores de 30+ países. El récord actual de adición de 15 números de 8 dígitos: <strong>1.8 segundos</strong> (Chen Yan, China, 2019).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 15: GALERÍA (SIN SLOT BASE64 ASIGNADO) -->
+<!-- ============================================================ -->
+<div id="modal-galeria" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-galeria')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🖼️ Galería: Ábaco a Través de los Siglos</h2>
+      <button class="modal-close" onclick="closeModal('modal-galeria')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-note">Esta galería documenta la evolución visual y material del ábaco desde la Antigüedad hasta el presente.</div>
+
+      <div class="gallery-grid">
+        <!-- SVG 1 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#2a1a0e"/>
+            <rect x="15" y="15" width="270" height="150" rx="8" fill="#3e2723" stroke="#d4af37" stroke-width="2"/>
+            <rect x="25" y="95" width="250" height="12" fill="#4a3728" stroke="#d4af37" stroke-width="1"/>
+            <line x1="60" y1="25" x2="60" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <line x1="100" y1="25" x2="100" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <line x1="140" y1="25" x2="140" y2="155" stroke="#ffd700" stroke-width="3"/>
+            <line x1="180" y1="25" x2="180" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <line x1="220" y1="25" x2="220" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <circle cx="60" cy="55" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1"/>
+            <circle cx="60" cy="75" r="9" fill="#4a3728"/>
+            <circle cx="140" cy="55" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="140" cy="75" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="140" cy="115" r="9" fill="#8b0000" stroke="#ff6b6b" stroke-width="1.5"/>
+            <circle cx="140" cy="130" r="9" fill="#8b0000" stroke="#ff6b6b" stroke-width="1"/>
+            <circle cx="220" cy="55" r="9" fill="#4a3728"/>
+            <circle cx="220" cy="75" r="9" fill="#4a3728"/>
+            <text x="150" y="172" text-anchor="middle" fill="#d4af37" font-size="10" font-family="serif">Suanpan — Dinastía Han (190 a.C.)</text>
+          </svg>
+          <div class="gallery-caption">Suanpan Original — Dinastía Han</div>
+        </div>
+        <!-- SVG 2 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#1a1a1a"/>
+            <rect x="15" y="15" width="270" height="150" rx="5" fill="#2d2d2d" stroke="#cd853f" stroke-width="2"/>
+            <rect x="25" y="105" width="250" height="10" fill="#4a3728" stroke="#cd853f" stroke-width="1"/>
+            <line x1="55" y1="25" x2="55" y2="155" stroke="#666" stroke-width="2.5"/>
+            <line x1="95" y1="25" x2="95" y2="155" stroke="#666" stroke-width="2.5"/>
+            <line x1="135" y1="25" x2="135" y2="155" stroke="#ffd700" stroke-width="2.5"/>
+            <line x1="175" y1="25" x2="175" y2="155" stroke="#666" stroke-width="2.5"/>
+            <line x1="215" y1="25" x2="215" y2="155" stroke="#666" stroke-width="2.5"/>
+            <circle cx="135" cy="65" r="8" fill="#cd853f" stroke="#ffd700" stroke-width="1.5"/>
+            <circle cx="135" cy="120" r="8" fill="#cd853f" stroke="#ffd700" stroke-width="1"/>
+            <circle cx="135" cy="133" r="8" fill="#cd853f" stroke="#ffd700" stroke-width="1"/>
+            <circle cx="55" cy="65" r="8" fill="#555"/>
+            <circle cx="55" cy="120" r="8" fill="#cd853f" stroke="#ffd700" stroke-width="1"/>
+            <text x="150" y="172" text-anchor="middle" fill="#cd853f" font-size="10" font-family="serif">Soroban Japonés — Siglo XIV (1+4)</text>
+          </svg>
+          <div class="gallery-caption">Soroban — Reforma Japonesa s. XIV</div>
+        </div>
+        <!-- SVG 3 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#0a1a0a"/>
+            <rect x="15" y="15" width="270" height="150" rx="8" fill="#1a3a1a" stroke="#90ee90" stroke-width="2"/>
+            <line x1="30" y1="50" x2="270" y2="50" stroke="#4a8a4a" stroke-width="3"/>
+            <line x1="30" y1="80" x2="270" y2="80" stroke="#4a8a4a" stroke-width="3"/>
+            <line x1="30" y1="110" x2="270" y2="110" stroke="#4a8a4a" stroke-width="3"/>
+            <line x1="30" y1="140" x2="270" y2="140" stroke="#4a8a4a" stroke-width="3"/>
+            <circle cx="50" cy="50" r="7" fill="#228b22"/><circle cx="75" cy="50" r="7" fill="#228b22"/>
+            <circle cx="100" cy="50" r="7" fill="#90ee90"/><circle cx="125" cy="50" r="7" fill="#90ee90"/>
+            <circle cx="150" cy="50" r="7" fill="#90ee90"/><circle cx="175" cy="50" r="7" fill="#4a4a4a"/>
+            <circle cx="200" cy="50" r="7" fill="#4a4a4a"/><circle cx="225" cy="50" r="7" fill="#4a4a4a"/>
+            <circle cx="50" cy="80" r="7" fill="#90ee90"/><circle cx="75" cy="80" r="7" fill="#90ee90"/>
+            <circle cx="100" cy="80" r="7" fill="#90ee90"/><circle cx="125" cy="80" r="7" fill="#4a4a4a"/>
+            <text x="150" y="172" text-anchor="middle" fill="#90ee90" font-size="10" font-family="serif">Schoty Ruso — Siglo XVII (10 cuentas)</text>
+          </svg>
+          <div class="gallery-caption">Schoty Ruso — Variante s. XVII</div>
+        </div>
+        <!-- SVG 4 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="jadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#1a5c1a;stop-opacity:1"/>
+                <stop offset="100%" style="stop-color:#0d3d0d;stop-opacity:1"/>
+              </linearGradient>
+            </defs>
+            <rect width="300" height="180" fill="#1a0f05"/>
+            <rect x="15" y="15" width="270" height="150" rx="8" fill="#2a1a08" stroke="#ffd700" stroke-width="3"/>
+            <rect x="18" y="18" width="264" height="144" rx="6" fill="none" stroke="#8b6914" stroke-width="1" stroke-dasharray="5,3"/>
+            <rect x="25" y="95" width="250" height="12" fill="#8b6914" stroke="#ffd700" stroke-width="1.5"/>
+            <line x1="70" y1="28" x2="70" y2="152" stroke="#d4af37" stroke-width="3.5"/>
+            <line x1="120" y1="28" x2="120" y2="152" stroke="#d4af37" stroke-width="3.5"/>
+            <line x1="150" y1="28" x2="150" y2="152" stroke="#ffd700" stroke-width="4"/>
+            <line x1="180" y1="28" x2="180" y2="152" stroke="#d4af37" stroke-width="3.5"/>
+            <line x1="230" y1="28" x2="230" y2="152" stroke="#d4af37" stroke-width="3.5"/>
+            <circle cx="150" cy="52" r="11" fill="url(#jadeGrad)" stroke="#ffd700" stroke-width="2"/>
+            <circle cx="150" cy="72" r="11" fill="url(#jadeGrad)" stroke="#ffd700" stroke-width="2"/>
+            <circle cx="150" cy="110" r="11" fill="url(#jadeGrad)" stroke="#ffd700" stroke-width="1.5"/>
+            <circle cx="150" cy="128" r="11" fill="#1a0f05" stroke="#8b6914"/>
+            <circle cx="150" cy="146" r="11" fill="#1a0f05" stroke="#8b6914"/>
+            <text x="40" y="35" fill="#8b6914" font-size="12" font-family="serif">龍</text>
+            <text x="248" y="155" fill="#8b6914" font-size="12" font-family="serif">龍</text>
+            <text x="150" y="172" text-anchor="middle" fill="#d4af37" font-size="10" font-family="serif">Ábaco Imperial — Jade y Oro (Han)</text>
+          </svg>
+          <div class="gallery-caption">Ábaco Imperial — Jade y Oro</div>
+        </div>
+        <!-- SVG 5 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#0a0a2a"/>
+            <rect x="15" y="15" width="270" height="150" rx="5" fill="#0d1533" stroke="#3498db" stroke-width="2"/>
+            <rect x="25" y="95" width="250" height="10" fill="#1a3a5c" stroke="#3498db" stroke-width="1"/>
+            <line x1="60" y1="25" x2="60" y2="155" stroke="#3498db" stroke-width="2.5"/>
+            <line x1="100" y1="25" x2="100" y2="155" stroke="#3498db" stroke-width="2.5"/>
+            <line x1="140" y1="25" x2="140" y2="155" stroke="#ecf0f1" stroke-width="2.5"/>
+            <line x1="180" y1="25" x2="180" y2="155" stroke="#3498db" stroke-width="2.5"/>
+            <line x1="220" y1="25" x2="220" y2="155" stroke="#3498db" stroke-width="2.5"/>
+            <circle cx="140" cy="55" r="9" fill="#3498db" stroke="#ecf0f1" stroke-width="1.5"/>
+            <circle cx="140" cy="72" r="9" fill="#1a3a5c" stroke="#3498db"/>
+            <circle cx="140" cy="110" r="9" fill="#3498db" stroke="#ecf0f1" stroke-width="1.5"/>
+            <circle cx="140" cy="127" r="9" fill="#3498db" stroke="#ecf0f1" stroke-width="1"/>
+            <circle cx="140" cy="144" r="9" fill="#1a3a5c" stroke="#3498db"/>
+            <rect x="30" y="160" width="240" height="14" rx="3" fill="#0d1533" stroke="#3498db" stroke-width="1"/>
+            <text x="150" y="171" text-anchor="middle" fill="#3498db" font-size="9" font-family="monospace">DISPLAY: 7 &nbsp;|&nbsp; COL: 3</text>
+          </svg>
+          <div class="gallery-caption">Simulador Digital Moderno</div>
+        </div>
+        <!-- SVG 6 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#1a0508"/>
+            <rect x="15" y="15" width="270" height="150" rx="10" fill="#2d0a10" stroke="#ff6b6b" stroke-width="2"/>
+            <rect x="25" y="90" width="250" height="14" fill="#4a1a1a" stroke="#ff6b6b" stroke-width="1.5"/>
+            <line x1="60" y1="25" x2="60" y2="152" stroke="#8b2020" stroke-width="3"/>
+            <line x1="100" y1="25" x2="100" y2="152" stroke="#8b2020" stroke-width="3"/>
+            <line x1="140" y1="25" x2="140" y2="152" stroke="#8b2020" stroke-width="3"/>
+            <line x1="180" y1="25" x2="180" y2="152" stroke="#8b2020" stroke-width="3"/>
+            <circle cx="100" cy="55" r="10" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="140" cy="55" r="10" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="180" cy="55" r="10" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <text x="100" y="59" text-anchor="middle" fill="#ffd700" font-size="8" font-family="serif">天</text>
+            <text x="140" y="59" text-anchor="middle" fill="#ffd700" font-size="8" font-family="serif">地</text>
+            <text x="180" y="59" text-anchor="middle" fill="#ffd700" font-size="8" font-family="serif">人</text>
+            <circle cx="100" cy="115" r="10" fill="#4a1a1a" stroke="#8b2020"/>
+            <circle cx="100" cy="132" r="10" fill="#8b0000" stroke="#d4af37" stroke-width="1"/>
+            <text x="150" y="172" text-anchor="middle" fill="#ff6b6b" font-size="10" font-family="serif">Ábaco Decorativo — Signos Taoístas</text>
+          </svg>
+          <div class="gallery-caption">Ábaco Ceremonial Taoísta</div>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top:25px;">
+        <h3>Colecciones Museísticas de Referencia</h3>
+        <table>
+          <tr><th>Museo</th><th>Pieza destacada</th><th>Época</th></tr>
+          <tr><td>Museo Nacional de China, Pekín</td><td>Suanpan de ébano con incrustaciones</td><td>Dinastía Ming (s. XV)</td></tr>
+          <tr><td>Tokyo National Museum</td><td>Soroban de 13 columnas en caja de laca</td><td>Período Edo (s. XVII)</td></tr>
+          <tr><td>Science Museum, Londres</td><td>Suanpan Han auténtico excavado</td><td>~200 d.C.</td></tr>
+          <tr><td>Smithsonian, Washington D.C.</td><td>Colección de 15 ábacos de 8 culturas</td><td>Varios</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL 16: GALERÍA II (NUEVA, SIN SLOT BASE64 ASIGNADO) -->
+<!-- ============================================================ -->
+<div id="modal-galeria2" class="modal-overlay" onclick="closeModalOnOverlay(event,'modal-galeria2')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">🖼️ Galería II: Variantes y Aplicaciones Modernas</h2>
+      <button class="modal-close" onclick="closeModal('modal-galeria2')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-note">Esta galería complementaria muestra variantes regionales del ábaco, competiciones modernas y aplicaciones contemporáneas en educación y neurociencia.</div>
+
+      <h3 style="color:#ffd700;margin-bottom:15px;">Variantes Regionales del Mundo</h3>
+      <div class="gallery-grid">
+        <!-- SVG 7 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#1a1510"/>
+            <rect x="15" y="15" width="270" height="150" rx="8" fill="#2d2420" stroke="#d4af37" stroke-width="2"/>
+            <rect x="25" y="95" width="250" height="12" fill="#4a3728" stroke="#d4af37" stroke-width="1"/>
+            <line x1="60" y1="25" x2="60" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <line x1="100" y1="25" x2="100" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <line x1="140" y1="25" x2="140" y2="155" stroke="#ffd700" stroke-width="3"/>
+            <line x1="180" y1="25" x2="180" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <line x1="220" y1="25" x2="220" y2="155" stroke="#5d4037" stroke-width="3"/>
+            <circle cx="60" cy="55" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1"/>
+            <circle cx="60" cy="75" r="9" fill="#4a3728"/>
+            <circle cx="140" cy="55" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="140" cy="75" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="140" cy="115" r="9" fill="#8b0000" stroke="#ff6b6b" stroke-width="1.5"/>
+            <circle cx="140" cy="130" r="9" fill="#8b0000" stroke="#ff6b6b" stroke-width="1"/>
+            <text x="150" y="172" text-anchor="middle" fill="#d4af37" font-size="10" font-family="serif">Suanpan Coreano (Jupan) — 2+5</text>
+          </svg>
+          <div class="gallery-caption">Suanpan Coreano (Jupan)</div>
+        </div>
+        <!-- SVG 8 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#0f0f1f"/>
+            <rect x="15" y="15" width="270" height="150" rx="6" fill="#1a1a2e" stroke="#9370db" stroke-width="2"/>
+            <rect x="25" y="100" width="250" height="10" fill="#2d2d44" stroke="#9370db" stroke-width="1"/>
+            <line x1="55" y1="25" x2="55" y2="155" stroke="#6a5acd" stroke-width="2.5"/>
+            <line x1="95" y1="25" x2="95" y2="155" stroke="#6a5acd" stroke-width="2.5"/>
+            <line x1="135" y1="25" x2="135" y2="155" stroke="#ffd700" stroke-width="2.5"/>
+            <line x1="175" y1="25" x2="175" y2="155" stroke="#6a5acd" stroke-width="2.5"/>
+            <line x1="215" y1="25" x2="215" y2="155" stroke="#6a5acd" stroke-width="2.5"/>
+            <circle cx="135" cy="60" r="8" fill="#9370db" stroke="#ffd700" stroke-width="1.5"/>
+            <circle cx="135" cy="115" r="8" fill="#9370db" stroke="#ffd700" stroke-width="1"/>
+            <circle cx="135" cy="128" r="8" fill="#9370db" stroke="#ffd700" stroke-width="1"/>
+            <circle cx="135" cy="141" r="8" fill="#9370db" stroke="#ffd700" stroke-width="1"/>
+            <text x="150" y="172" text-anchor="middle" fill="#9370db" font-size="10" font-family="serif">Ábaco Vietnamita — 1+4</text>
+          </svg>
+          <div class="gallery-caption">Ábaco Vietnamita</div>
+        </div>
+        <!-- SVG 9 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#1a0a0a"/>
+            <rect x="15" y="15" width="270" height="150" rx="8" fill="#2d1a1a" stroke="#cd853f" stroke-width="2"/>
+            <rect x="25" y="95" width="250" height="12" fill="#4a3728" stroke="#cd853f" stroke-width="1"/>
+            <line x1="60" y1="25" x2="60" y2="155" stroke="#8b4513" stroke-width="3"/>
+            <line x1="100" y1="25" x2="100" y2="155" stroke="#8b4513" stroke-width="3"/>
+            <line x1="140" y1="25" x2="140" y2="155" stroke="#ffd700" stroke-width="3"/>
+            <line x1="180" y1="25" x2="180" y2="155" stroke="#8b4513" stroke-width="3"/>
+            <line x1="220" y1="25" x2="220" y2="155" stroke="#8b4513" stroke-width="3"/>
+            <circle cx="60" cy="55" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1"/>
+            <circle cx="60" cy="75" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1"/>
+            <circle cx="140" cy="55" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="140" cy="75" r="9" fill="#8b0000" stroke="#d4af37" stroke-width="1.5"/>
+            <circle cx="140" cy="115" r="9" fill="#8b0000" stroke="#ff6b6b" stroke-width="1.5"/>
+            <circle cx="140" cy="130" r="9" fill="#8b0000" stroke="#ff6b6b" stroke-width="1"/>
+            <circle cx="140" cy="145" r="9" fill="#8b0000" stroke="#ff6b6b" stroke-width="1"/>
+            <text x="150" y="172" text-anchor="middle" fill="#cd853f" font-size="10" font-family="serif">Suanpan Clásico — 2+5 completo</text>
+          </svg>
+          <div class="gallery-caption">Suanpan Clásico 2+5</div>
+        </div>
+        <!-- SVG 10 -->
+        <div class="gallery-item">
+          <svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="180" fill="#0a1a0a"/>
+            <rect x="15" y="15" width="270" height="150" rx="8" fill="#1a3a1a" stroke="#90ee90" stroke-width="2"/>
+            <line x1="30" y1="50" x2="270" y2="50" stroke="#4a8a4a" stroke-width="3"/>
+            <line x1="30" y1="80" x2="270" y2="80" stroke="#4a8a4a" stroke-width="3"/>
+            <line x1="30" y1="110" x2="270" y2="110" stroke="#4a8a4a" stroke-width="3"/>
+            <line x1="30" y1="140" x2="270" y2="140" stroke="#4a8a4a" stroke-width="3"/>
+            <circle cx="50" cy="50" r="7" fill="#228b22"/><circle cx="75" cy="50" r="7" fill="#228b22"/>
+            <circle cx="100" cy="50" r="7" fill="#90ee90"/><circle cx="125" cy="50" r="7" fill="#90ee90"/>
+            <circle cx="150" cy="50" r="7" fill="#90ee90"/><circle cx="175" cy="50" r="7" fill="#4a4a4a"/>
+            <circle cx="200" cy="50" r="7" fill="#4a4a4a"/><circle cx="225" cy="50" r="7" fill="#4a4a4a"/>
+            <circle cx="50" cy="80" r="7" fill="#90ee90"/><circle cx="75" cy="80" r="7" fill="#90ee90"/>
+            <circle cx="100" cy="80" r="7" fill="#90ee90"/><circle cx="125" cy="80" r="7" fill="#4a4a4a"/>
+            <text x="150" y="172" text-anchor="middle" fill="#90ee90" font-size="10" font-family="serif">Schoty Ruso — 10 cuentas horizontales</text>
+          </svg>
+          <div class="gallery-caption">Schoty Ruso</div>
+        </div>
+      </div>
+
+      <h3 style="color:#ffd700;margin:25px 0 15px;">Aplicaciones Modernas</h3>
+      <div class="two-col">
+        <div class="info-box">
+          <h3>Educación Cognitiva</h3>
+          <ul class="feature-list">
+            <li><strong>Desarrollo cerebral:</strong> Mejora la coordinación mano-ojo y la memoria de trabajo</li>
+            <li><strong>Cálculo mental (Anzan):</strong> Visualización del ábaco sin el instrumento físico</li>
+            <li><strong>Prevención Alzheimer:</strong> Programas en Japón y Corea desde 2010</li>
+            <li><strong>Matemáticas tempranas:</strong> Introducción a conceptos numéricos en preescolar</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h3>Competiciones Internacionales</h3>
+          <ul class="feature-list">
+            <li><strong>World Abacus Championship:</strong> Reúne a 30+ países anualmente</li>
+            <li><strong>Récord de velocidad:</strong> 1.8 segundos para sumar 15 números de 8 dígitos</li>
+            <li><strong>Categorías:</strong> Suma, resta, multiplicación, división, mixto</li>
+            <li><strong>Edades:</strong> Desde 5 años hasta adultos mayores de 60</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="example-box" style="margin-top:20px;">
+        <div class="example-title">🏆 Competidores Destacados</div>
+        <table>
+          <tr><th>Nombre</th><th>País</th><th>Logro</th><th>Año</th></tr>
+          <tr><td>Kiyoshi Matsuzaki</td><td>Japón</td><td>Venció calculadora eléctrica (1946)</td><td>1946</td></tr>
+          <tr><td>Chen Yan</td><td>China</td><td>Récord mundial de adición</td><td>2019</td></tr>
+          <tr><td>Yuki Kimura</td><td>Japón</td><td>Campeona mundial juvenil</td><td>2022</td></tr>
+          <tr><td>Priya Sharma</td><td>India</td><td>Mejor cálculo mental Anzan</td><td>2023</td></tr>
+        </table>
+      </div>
+
+      <div class="info-box" style="margin-top:20px;">
+        <h3>📱 Apps y Software Moderno</h3>
+        <p style="color:#cd853f;">Hoy existen más de 50 aplicaciones móviles de ábaco disponibles en iOS y Android, con millones de descargas. Las más populares incluyen tutoriales interactivos, competiciones online y seguimiento de progreso.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- FOOTER IMPERIAL -->
+<!-- ============================================================ -->
+<footer>
+    <p style="font-size:1.2em;margin-bottom:10px;">算盘 — Suanpan</p>
+    <p>Instrumento matemático milenario • Precursor del computador digital</p>
+    <p style="margin-top:15px;font-size:0.9em;">"Con siete cuentas en trece varillas, el sabio calcula el universo entero"</p>
+    <p style="margin-top:20px;color:#666;font-size:0.8em;">Reconstrucción histórica basada en textos de la Dinastía Han y tratados de matemáticas clásicas chinas.</p>
+</footer>
+
+<!-- ============================================================ -->
+<!-- MOTOR DE INTERACTIVIDAD Y NAVEGACIÓN ENTRE MODALES -->
+<!-- ============================================================ -->
+<script>
+    // ===== MODAL SYSTEM: AISLAMIENTO TOTAL =====
+    // Al abrir un modal, se oculta todo el resto de la interfaz mediante
+    // el overlay de fondo negro. Solo el modal activo es visible e interactivo.
+    // Cierre: ESC, clic en ✕, o clic fuera del contenido.
+    
+    function openModal(id) {
+        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        const m = document.getElementById(id);
+        if (m) { m.classList.add('active'); document.body.style.overflow = 'hidden'; }
+    }
+    function closeModal(id) {
+        const m = document.getElementById(id);
+        if (m) { m.classList.remove('active'); document.body.style.overflow = ''; }
+    }
+    function closeModalOnOverlay(e, id) {
+        if (e.target === e.currentTarget) closeModal(id);
+    }
+    
+    // Cierre global con ESC y navegación con flechas
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+            document.body.style.overflow = '';
+        }
+    });
+
+    // ===== ABACUS ENGINE =====
+    const state = { rods: Array(7).fill(null).map(() => [0, 0]) };
+    const colNames = ['Millones','C.Miles','D.Miles','U.Miles','Centenas','Decenas','Unidades'];
+
+    function initAbacus() {
+        const rc = document.getElementById('rods-container');
+        const bc = document.getElementById('beads-container');
+        rc.innerHTML = ''; bc.innerHTML = '';
+        const sx = 70, sp = 60;
+        for (let c = 0; c < 7; c++) {
+            const x = sx + c * sp;
+            const l = document.createElementNS('http://www.w3.org/2000/svg','line');
+            l.setAttribute('x1',x); l.setAttribute('y1',60);
+            l.setAttribute('x2',x); l.setAttribute('y2',340);
+            l.setAttribute('class','rod');
+            rc.appendChild(l);
+            for (let i = 0; i < 2; i++) bc.appendChild(mkBead(x, 85+i*25, 'upper', c, i));
+            for (let i = 0; i < 5; i++) bc.appendChild(mkBead(x, 215+i*25, 'lower', c, i));
+        }
+        updateBeads(); updateDisplay();
+    }
+
+    function mkBead(x, y, type, col, idx) {
+        const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+        g.setAttribute('class','bead');
+        g.setAttribute('data-col',col); g.setAttribute('data-type',type); g.setAttribute('data-index',idx);
+        g.onclick = () => toggleBead(col, type, idx);
+        const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',10);
+        c.setAttribute('fill', type==='upper' ? 'url(#beadUpper)' : 'url(#beadLower)');
+        c.setAttribute('stroke','#2c1810'); c.setAttribute('stroke-width','1');
+        c.setAttribute('filter','url(#beadShadow)');
+        const s = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        s.setAttribute('cx',x-3); s.setAttribute('cy',y-3); s.setAttribute('r',3);
+        s.setAttribute('fill','rgba(255,255,255,0.3)');
+        g.appendChild(c); g.appendChild(s);
+        return g;
+    }
+
+    function toggleBead(col, type, idx) {
+        const r = state.rods[col];
+        if (type === 'upper') {
+            r[0] = idx === 0 ? (r[0]===1 ? 0 : 1) : (r[0]===2 ? 1 : 2);
+        } else {
+            r[1] = r[1] === idx+1 ? idx : idx+1;
+        }
+        updateBeads(); updateDisplay();
+    }
+
+    function updateBeads() {
+        document.querySelectorAll('.bead').forEach(b => {
+            const col = +b.getAttribute('data-col');
+            const type = b.getAttribute('data-type');
+            const idx = +b.getAttribute('data-index');
+            const circ = b.querySelectorAll('circle');
+            const x = 70 + col * 60;
+            let y;
+            if (type === 'upper') {
+                const act = state.rods[col][0];
+                const isAct = idx < act;
+                y = isAct ? 162 + idx*2 : 85 + idx*25;
+                circ[0].setAttribute('stroke', isAct ? '#ff6b6b' : '#2c1810');
+                circ[0].setAttribute('stroke-width', isAct ? '2' : '1');
+            } else {
+                const act = state.rods[col][1];
+                const isAct = idx < act;
+                y = isAct ? 215-(act-idx-1)*2 : 215+idx*25;
+                circ[0].setAttribute('stroke', isAct ? '#90ee90' : '#2c1810');
+                circ[0].setAttribute('stroke-width', isAct ? '2' : '1');
+            }
+            circ[0].setAttribute('cx',x); circ[0].setAttribute('cy',y);
+            circ[1].setAttribute('cx',x-3); circ[1].setAttribute('cy',y-3);
+        });
+    }
+
+    function updateDisplay() {
+        let total = 0, html = '';
+        for (let i = 0; i < 7; i++) {
+            const v = state.rods[i][0]*5 + state.rods[i][1];
+            total += v * Math.pow(10, 6-i);
+            if (i >= 4) html += `<div class="column-state"><div style="font-size:.7em;color:#8b7355;">${colNames[i]}</div><div class="column-value">${v}</div><div style="font-size:.6em;color:#666;">${state.rods[i][0]}×5+${state.rods[i][1]}</div></div>`;
+        }
+        document.getElementById('totalValue').textContent = total.toLocaleString();
+        document.getElementById('columnStates').innerHTML = html;
+    }
+
+    function resetAbacus() {
+        state.rods = Array(7).fill(null).map(() => [0,0]);
+        updateBeads(); updateDisplay();
+    }
+
+    function setExample(n) {
+        resetAbacus();
+        const s = n.toString().padStart(7,'0');
+        for (let i = 0; i < 7; i++) {
+            const d = +s[i];
+            state.rods[i] = [Math.floor(d/5), d%5];
+        }
+        updateBeads(); updateDisplay();
+    }
+
+    function animateCounting() {
+        resetAbacus();
+        let c = 0;
+        const t = setInterval(() => {
+            if (c > 100) { clearInterval(t); return; }
+            const s = c.toString().padStart(7,'0');
+            for (let i = 0; i < 7; i++) { const d = +s[i]; state.rods[i] = [Math.floor(d/5), d%5]; }
+            updateBeads(); updateDisplay();
+            c++;
+        }, 80);
+    }
+
+    function showTab(name, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(name).classList.add('active');
+        if (btn) btn.classList.add('active');
+    }
+
+    window.onload = initAbacus;
+    /* ── LIGHTBOX ──*/
+
+// ── LIGHTBOX + IMAGEN → PLAYLIST ──
+let playlist     = [];
+let currentVideo = 0;
+let lbPhase      = 'idle';
+
+function openLBImage(imgSrc, videos) {
+  playlist = videos;
+  lbPhase  = 'image';
+
+  const img = document.getElementById('lb-img');
+  img.src           = imgSrc;
+  img.style.display = 'block';
+  img.onclick       = startPlaylist;
+
+  document.getElementById('lb-playlist').style.display = 'none';
+  document.getElementById('lb-hint').style.display     = 'block';
+  document.getElementById('lightbox').style.cursor     = 'default';
+  document.getElementById('lightbox').onclick          = null;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function startPlaylist(e) {
+  if (e) e.stopPropagation();
+  lbPhase      = 'video';
+  currentVideo = 0;
+
+  document.getElementById('lb-img').style.display      = 'none';
+  document.getElementById('lb-hint').style.display     = 'none';
+  document.getElementById('lb-playlist').style.display = 'flex';
+  document.getElementById('lightbox').style.cursor     = 'zoom-out';
+  document.getElementById('lightbox').onclick          = closeLB;
+
+  loadVideo(currentVideo);
+}
+
+function loadVideo(index) {
+  const video = document.getElementById('lb-video');
+  video.querySelector('source').src = playlist[index];
+  video.load();
+  video.play();
+  document.getElementById('lb-counter').textContent =
+    `${index + 1} / ${playlist.length}`;
+  // actualiza botón pausa
+  document.querySelector('[onclick="togglePause(event)"]').textContent = '⏸ Pausa';
+}
+
+function togglePause(e) {
+  e.stopPropagation();
+  const video = document.getElementById('lb-video');
+  const btn   = document.querySelector('[onclick="togglePause(event)"]');
+  if (video.paused) {
+    video.play();
+    btn.textContent = '⏸ Pausa';
+  } else {
+    video.pause();
+    btn.textContent = '▶ Reanudar';
+  }
+}
+
+function nextVideo(e) {
+  e.stopPropagation();
+  if (currentVideo < playlist.length - 1) {
+    currentVideo++;
+    loadVideo(currentVideo);
+  }
+}
+
+function prevVideo(e) {
+  e.stopPropagation();
+  if (currentVideo > 0) {
+    currentVideo--;
+    loadVideo(currentVideo);
+  }
+}
+
+function closeLB() {
+  const video = document.getElementById('lb-video');
+  if (video) { video.pause(); video.currentTime = 0; }
+  const pl   = document.getElementById('lb-playlist');
+  const img  = document.getElementById('lb-img');
+  const hint = document.getElementById('lb-hint');
+  const lb   = document.getElementById('lightbox');
+  if (pl)   pl.style.display   = 'none';
+  if (img)  img.style.display  = 'none';
+  if (hint) hint.style.display = 'none';
+  if (lb)   lb.classList.remove('open');
+  document.body.style.overflow = '';
+  lbPhase = 'idle';
+}
+
+// avance automático
+document.getElementById('lb-video').addEventListener('ended', () => {
+  if (currentVideo < playlist.length - 1) {
+    currentVideo++;
+    loadVideo(currentVideo);
+  } else {
+    closeLB();
+  }
+});
+
+// teclado — captura en document Y en window
+function handleKey(e) {
+  if (lbPhase === 'idle') return;     // ← solo actúa si el lightbox está abierto
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeLB();
+    return;
+  }
+  if (lbPhase === 'video') {
+    if (e.key === 'ArrowRight') nextVideo(e);
+    if (e.key === 'ArrowLeft')  prevVideo(e);
+    if (e.key === ' ') { e.preventDefault(); togglePause(e); }
+  }
+  if (lbPhase === 'image' && e.key === 'Enter') startPlaylist(null);
+}
+
+window.addEventListener('keydown',   handleKey, true); // ← true = fase captura
+document.addEventListener('keydown', handleKey, true); // ← doble cobertura
+
+document.getElementById('lb-video').addEventListener('click', e => e.stopPropagation());
+document.getElementById('lb-img').addEventListener('click',   e => e.stopPropagation());
+</script>
+
+<div id="lightbox">
+  <button id="lb-close" onclick="closeLB()">✕</button>
+  <span id="lb-hint">🎬 Clic para ver los videos</span>
+
+  <img id="lb-img" src="" alt="" style="display:none">
+
+  <div id="lb-playlist" style="display:none; flex-direction:column; align-items:center; width:100%;">
+    
+    <!-- SIN controls — los ponemos nosotros -->
+    <video id="lb-video" style="width:100vw; height:75vh; object-fit:contain;">
+      <source src="" type="video/mp4">
+    </video>
+
+    <div id="lb-playlist-nav">
+      <button class="lb-nav-btn" onclick="prevVideo(event)">⬅ Anterior</button>
+      <button class="lb-nav-btn" onclick="togglePause(event)">⏸ Pausa</button>
+      <span id="lb-counter" style="color:white;">1 / 5</span>
+      <button class="lb-nav-btn" onclick="nextVideo(event)">Siguiente ➡</button>
+      <button class="lb-nav-btn lb-nav-close" onclick="closeLB()">✕ Cerrar</button>
+    </div>
+
+  </div>
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I.J. Good y la Explosión de Inteligencia (1965)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Share+Tech+Mono&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+        :root {
+            --bg-dark: #0b1016;
+            --bg-panel: #111827;
+            --accent-cyan: #00f3ff;
+            --accent-blue: #2563eb;
+            --accent-gold: #d4af37;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --grid-line: rgba(0, 243, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(180deg, #000 0%, var(--bg-panel) 100%);
+            border-bottom: 2px solid var(--accent-cyan);
+            padding: 3rem 1rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .badge {
+            display: inline-block;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 0.3rem 1rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        /* NAVIGATION */
+        nav {
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-btn:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .nav-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* SECTIONS */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        h3 {
+            color: var(--accent-gold);
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        /* QUOTE BLOCK */
+        .quote-box {
+            background: rgba(0, 243, 255, 0.05);
+            border-left: 4px solid var(--accent-cyan);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-style: italic;
+            font-size: 1.2rem;
+        }
+
+        /* GRID LAYOUTS */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* 3D VIEWER & CANVAS */
+        .canvas-container {
+            background: #000;
+            border: 1px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* COMPONENTS / HARDWARE CARDS */
+        .comp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .comp-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .comp-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-cyan);
+        }
+
+        .comp-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-gold);
+        }
+
+        .comp-title {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* SIMULATOR CONTROLS */
+        .sim-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        button.action-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            border-radius: 4px;
+        }
+
+        button.action-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        /* TIMELINE */
+        .timeline-item {
+            border-left: 2px solid var(--accent-gold);
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+        }
+
+        .year {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+
+        /* BLUEPRINT SVG STYLES */
+        .blueprint-svg {
+            width: 100%;
+            height: auto;
+            background: #002233;
+            border: 2px solid #004466;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="badge">1965 · INTELIGENCIA ARTIFICIAL</div>
+    <h1>I.J. GOOD Y LA EXPLOSIÓN DE INTELIGENCIA</h1>
+    <div class="subtitle">El Origen de la Singularidad Tecnológica</div>
+    <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+        "Speculations Concerning the First Ultraintelligent Machine" · Advances in Computers, Vol 6
+    </div>
+</header>
+
+<nav>
+    <button class="nav-btn active" onclick="showSection('inicio')">01 · INICIO</button>
+    <button class="nav-btn" onclick="showSection('historia')">02 · HISTORIA</button>
+    <button class="nav-btn" onclick="showSection('entorno')">03 · ENTORNO</button>
+    <button class="nav-btn" onclick="showSection('planos')">04 · PLANOS</button>
+    <button class="nav-btn" onclick="showSection('hardware')">05 · HARDWARE</button>
+    <button class="nav-btn" onclick="showSection('simulador')">06 · SIMULADOR</button>
+    <button class="nav-btn" onclick="showSection('legado')">07 · LEGADO</button>
+</nav>
+
+<div class="container">
+
+    <!-- SECCIÓN 01: INICIO -->
+    <section id="inicio" class="section active">
+        <h2>01 · Introducción al Concepto</h2>
+        <p>En 1965, el matemático británico <strong>Irving John Good</strong> (originalmente Isidore Jacob Gudak) publicó un artículo que cambiaría para siempre nuestra visión del futuro de la inteligencia artificial.</p>
+        
+        <div class="quote-box">
+            "Definamos una máquina ultrainteligente como una máquina que puede superar con creces todas las actividades intelectuales de cualquier hombre, por muy inteligente que sea. Dado que el diseño de máquinas es una de estas actividades intelectuales, una máquina ultrainteligente podría diseñar máquinas aún mejores."
+            <br><span style="font-size: 0.9rem; color: var(--accent-gold);">— I.J. Good, 1965</span>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <h3>La Tesis Central</h3>
+                <p>Good argumentó que una vez que se cree una máquina más inteligente que los humanos, esta máquina podrá mejorar su propia inteligencia de manera recursiva, desencadenando una "explosión de inteligencia" (intelligence explosion) que dejaría muy atrás a la inteligencia humana.</p>
+                <p>Este es el nacimiento conceptual de lo que hoy llamamos <strong>Singularidad Tecnológica</strong>.</p>
+            </div>
+            <div class="canvas-container">
+                <canvas id="intro3D" width="400" height="300"></canvas>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Visualización 3D: Nodos de una Red Neuronal en expansión</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 02: HISTORIA -->
+    <section id="historia" class="section">
+        <h2>02 · Contexto Histórico</h2>
+        
+        <div class="timeline-item">
+            <div class="year">1916</div>
+            <p>Nace Isidore Jacob Gudak en Londres, hijo de inmigrantes judíos polacos. Más tarde cambia su nombre a Irving John Good.</p>
+        </div>
+        <div class="timeline-item">
+            <div class="year">1941-1945</div>
+            <p>Trabaja en <strong>Bletchley Park</strong> junto a Alan Turing, descifrando el código Enigma nazi. Esta experiencia le da una visión única sobre el potencial del cálculo mecánico.</p>
+        </div>
+        <div class="timeline-item">
+            <div class="year">1965</div>
+            <p>Publica su artículo seminal en la revista <em>Advances in Computers</em>, mientras trabajaba en el Atlas Computer Laboratory y el Trinity College de Oxford.</p>
+        </div>
+
+        <h3>¿Quién fue I.J. Good?</h3>
+        <p>Good no era solo un teórico; era un estadístico y criptógrafo brillante. Su trabajo con Turing le permitió entender que las máquinas no solo podían calcular números, sino que podían simular procesos de toma de decisiones. A diferencia de muchos de sus contemporáneos que veían las computadoras como simples calculadoras, Good vislumbró la posibilidad de una <strong>inteligencia artificial general</strong>.</p>
+    </section>
+
+    <!-- SECCIÓN 03: ENTORNO -->
+    <section id="entorno" class="section">
+        <h2>03 · El Entorno de 1965</h2>
+        <p>Para entender la magnitud de la predicción de Good, debemos mirar el entorno tecnológico de la época.</p>
+
+        <div class="grid-2">
+            <div>
+                <h3>La Realidad de 1965</h3>
+                <ul style="margin-left: 1.5rem; color: var(--text-muted);">
+                    <li>Computadoras del tamaño de habitaciones (Mainframes).</li>
+                    <li>Uso de tarjetas perforadas y cintas magnéticas.</li>
+                    <li>Memoria medida en Kilobytes, no Gigabytes.</li>
+                    <li>La IA estaba en su infancia (programas de lógica simbólica básicos).</li>
+                </ul>
+            </div>
+            <div>
+                <h3>La Visión de Good</h3>
+                <p>A pesar de las limitaciones del hardware de la época, Good razonó que:</p>
+                <ul style="margin-left: 1.5rem; color: var(--accent-cyan);">
+                    <li>El software es independiente del hardware.</li>
+                    <li>El intelecto es un proceso de información.</li>
+                    <li>Si una máquina supera al humano en diseño, el crecimiento es exponencial, no lineal.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="canvas-container" style="margin-top: 2rem;">
+            <svg class="blueprint-svg" viewBox="0 0 800 200">
+                <!-- Diagrama de Comparación -->
+                <text x="400" y="30" text-anchor="middle" fill="#00f3ff" font-family="monospace" font-size="16">EVOLUCIÓN DE LA INTELIGENCIA</text>
+                
+                <!-- Línea Base Humana -->
+                <line x1="50" y1="80" x2="750" y2="80" stroke="#d4af37" stroke-width="2" stroke-dasharray="5,5"/>
+                <text x="760" y="85" fill="#d4af37" font-family="monospace" font-size="12">Límite Humano</text>
+                
+                <!-- Curva Exponencial (Good's Prediction) -->
+                <path d="M 50 150 Q 300 140 500 100 T 750 20" fill="none" stroke="#00f3ff" stroke-width="3"/>
+                <text x="760" y="25" fill="#00f3ff" font-family="monospace" font-size="12">Explosión de IA</text>
+
+                <!-- Etiquetas -->
+                <text x="50" y="170" fill="#94a3b8" font-family="monospace" font-size="12">1965</text>
+                <text x="750" y="170" fill="#94a3b8" font-family="monospace" font-size="12">Futuro</text>
+            </svg>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 04: PLANOS -->
+    <section id="planos" class="section">
+        <h2>04 · Planos Didácticos del Proceso</h2>
+        <p>A continuación, un despiece lógico de cómo funciona el bucle de retroalimentación propuesto por Good.</p>
+
+        <div class="canvas-container">
+            <svg class="blueprint-svg" viewBox="0 0 800 400">
+                <!-- Fondo técnico -->
+                <defs>
+                    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#00f3ff" />
+                    </marker>
+                </defs>
+
+                <!-- Caja 1: Máquina 1 -->
+                <rect x="50" y="150" width="180" height="100" rx="10" fill="#111827" stroke="#00f3ff" stroke-width="2"/>
+                <text x="140" y="180" text-anchor="middle" fill="#fff" font-family="monospace" font-size="16">MÁQUINA 1</text>
+                <text x="140" y="200" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="12">(Inteligencia Superior)</text>
+
+                <!-- Flecha 1 -->
+                <line x1="230" y1="200" x2="330" y2="200" stroke="#00f3ff" stroke-width="2" marker-end="url(#arrow)"/>
+
+                <!-- Caja 2: Diseño -->
+                <rect x="330" y="150" width="140" height="100" rx="10" fill="#111827" stroke="#d4af37" stroke-width="2"/>
+                <text x="400" y="190" text-anchor="middle" fill="#d4af37" font-family="monospace" font-size="14">DISEÑO DE</text>
+                <text x="400" y="210" text-anchor="middle" fill="#d4af37" font-family="monospace" font-size="14">MÁQUINA 2</text>
+
+                <!-- Flecha 2 -->
+                <line x1="470" y1="200" x2="550" y2="200" stroke="#00f3ff" stroke-width="2" marker-end="url(#arrow)"/>
+
+                <!-- Caja 3: Máquina 2 -->
+                <rect x="550" y="150" width="180" height="100" rx="10" fill="#111827" stroke="#00f3ff" stroke-width="2"/>
+                <text x="640" y="180" text-anchor="middle" fill="#fff" font-family="monospace" font-size="16">MÁQUINA 2</text>
+                <text x="640" y="200" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="12">(Más Inteligente)</text>
+
+                <!-- Bucle de Retroalimentación (Flecha grande curva) -->
+                <path d="M 640 250 Q 640 350 140 350 Q 50 350 50 250" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+                <text x="350" y="370" text-anchor="middle" fill="#ef4444" font-family="monospace" font-size="14">RECURSIÓN INFINITA</text>
+
+                <!-- Etiquetas -->
+                <text x="400" y="80" text-anchor="middle" fill="#fff" font-family="serif" font-size="20" font-style="italic">"Una máquina ultrainteligente diseñaría máquinas aún mejores"</text>
+            </svg>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Diagrama: El ciclo recursivo de mejora de IA.</p>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 05: HARDWARE -->
+    <section id="hardware" class="section">
+        <h2>05 · Hardware Teórico</h2>
+        <p>Aunque Good no especificó componentes exactos, el "Hardware" necesario para lograr esta singularidad implica ciertos requisitos lógicos y físicos.</p>
+
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">🧠</div>
+                <div class="comp-title">Cerebro Electrónico</div>
+                <p>Un procesador capaz de emular o superar las funciones cognitivas humanas (memoria, razonamiento, aprendizaje).</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">💾</div>
+                <div class="comp-title">Almacenamiento Masivo</div>
+                <p>Capacidad para contener todo el conocimiento humano y las experiencias de aprendizaje de la máquina.</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🔌</div>
+                <div class="comp-title">Bucle de E/S (I/O)</div>
+                <p>Interfaz para que la máquina pueda interactuar con el mundo real, obtener datos y ejecutar sus diseños.</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">⚡</div>
+                <div class="comp-title">Velocidad de Reloj</div>
+                <p>La capacidad de procesar información a velocidades mucho mayores que las neuronas biológicas.</p>
+            </div>
+        </div>
+
+        <h3>Despiece de la Máquina Ultrainteligente</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--bg-panel);">
+            <tr style="border-bottom: 1px solid var(--border);">
+                <th style="padding: 1rem; text-align: left; color: var(--accent-cyan);">Componente Lógico</th>
+                <th style="padding: 1rem; text-align: left; color: var(--accent-cyan);">Función</th>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 1rem;">Módulo de Auto-Mejora</td>
+                <td style="padding: 1rem;">Algoritmo capaz de reescribir el propio código fuente para optimizar la eficiencia.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 1rem;">Base de Conocimiento</td>
+                <td style="padding: 1rem;">Acceso a toda la literatura científica y técnica existente.</td>
+            </tr>
+            <tr>
+                <td style="padding: 1rem;">Simulador de Escenarios</td>
+                <td style="padding: 1rem;">Capacidad de predecir las consecuencias de sus propios cambios antes de aplicarlos.</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- SECCIÓN 06: SIMULADOR -->
+    <section id="simulador" class="section">
+        <h2>06 · Simulador Didáctico</h2>
+        <p>Simulación interactiva de la "Explosión de Inteligencia". Observa cómo una máquina que mejora a otra acelera exponencialmente la capacidad intelectual.</p>
+
+        <div class="sim-controls">
+            <button class="action-btn" onclick="startSimulation()">▶ INICIAR SIMULACIÓN</button>
+            <button class="action-btn" style="background: #333;" onclick="resetSimulation()">⟲ REINICIAR</button>
+        </div>
+
+        <div class="grid-2">
+            <div class="canvas-container">
+                <canvas id="simCanvas" width="500" height="300"></canvas>
+            </div>
+            <div style="background: var(--bg-panel); padding: 1rem; border-radius: 4px; border: 1px solid var(--border);">
+                <h3 style="margin-top: 0; color: var(--accent-cyan);">Datos en Tiempo Real</h3>
+                <div id="simStats">
+                    <p>Iteración: <span id="iterCount" style="color: var(--accent-gold); font-weight: bold;">0</span></p>
+                    <p>Nivel de Inteligencia: <span id="intelLevel" style="color: var(--accent-gold); font-weight: bold;">1 (Humana)</span></p>
+                    <p>Máquina Generada: <span id="genMachine" style="color: var(--accent-gold); font-weight: bold;">-</span></p>
+                    <p>Estado: <span id="simStatus" style="color: #ef4444;">Detenido</span></p>
+                </div>
+                <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+                    <p><strong>Leyenda Gráfica:</strong><br>
+                    Eje X: Tiempo (Ciclos de diseño)<br>
+                    Eje Y: Coeficiente Intelectual (Escala Logarítmica)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 07: LEGADO -->
+    <section id="legado" class="section">
+        <h2>07 · Legado e Impacto</h2>
+        <p>El concepto de I.J. Good ha permeado profundamente la cultura tecnológica y filosófica actual.</p>
+
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">📚</div>
+                <div class="comp-title">Vernor Vinge & Ray Kurzweil</div>
+                <p>Popularizaron el término "Singularidad" basándose directamente en la intuición de Good de 1965.</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">⚠️</div>
+                <div class="comp-title">Riesgo Existencial</div>
+                <p>Pensadores como Nick Bostrom y Elon Musk citan este argumento como la razón principal para regular la IA.</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🤖</div>
+                <div class="comp-title">Investigación Actual</div>
+                <p>La búsqueda de la "Inteligencia Artificial General" (AGI) es la materialización del sueño (o pesadilla) de Good.</p>
+            </div>
+        </div>
+
+        <div class="quote-box" style="border-left-color: var(--accent-gold);">
+            "Es muy posible que dentro de unos años... se construya una máquina ultrainteligente... La primera máquina ultrainteligente es la última invención que el hombre necesita hacer, siempre que la máquina sea lo suficientemente dócil para decirnos cómo mantenerla bajo control."
+            <br><span style="font-size: 0.9rem; color: var(--accent-gold);">— I.J. Good, Conclusión del artículo (1965)</span>
+        </div>
+    </section>
+
+</div>
+
+<footer style="text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem;">
+    <p>Herramienta Didáctica · Basada en "Speculations Concerning the First Ultraintelligent Machine" (1965)</p>
+    <p>Creado con fines educativos para la comprensión de la Singularidad Tecnológica.</p>
+</footer>
+
+<script>
+    // --- NAVIGATION LOGIC ---
+    function showSection(id) {
+        // Hide all sections
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        
+        // Show selected
+        document.getElementById(id).classList.add('active');
+        
+        // Highlight button
+        const btns = document.querySelectorAll('.nav-btn');
+        btns.forEach(btn => {
+            if(btn.getAttribute('onclick').includes(id)) {
+                btn.classList.add('active');
+            }
+        });
+
+        // Init 3D if needed
+        if(id === 'inicio') initIntro3D();
+    }
+
+    // --- 3D INTRO VISUALIZATION ---
+    let introCtx;
+    let introCanvas;
+    let nodes = [];
+    let angle = 0;
+
+    function initIntro3D() {
+        introCanvas = document.getElementById('intro3D');
+        introCtx = introCanvas.getContext('2d');
+        
+        // Initialize nodes
+        nodes = [];
+        for(let i=0; i<15; i++) {
+            nodes.push({
+                x: (Math.random() - 0.5) * 200,
+                y: (Math.random() - 0.5) * 200,
+                z: (Math.random() - 0.5) * 200
+            });
+        }
+        
+        animateIntro();
+    }
+
+    function animateIntro() {
+        if(!introCtx) return;
+        
+        introCtx.clearRect(0, 0, 400, 300);
+        
+        // Sort by Z for depth
+        nodes.sort((a, b) => b.z - a.z);
+        
+        // Draw connections
+        introCtx.strokeStyle = 'rgba(0, 243, 255, 0.3)';
+        introCtx.lineWidth = 1;
+        for(let i=0; i<nodes.length; i++) {
+            for(let j=i+1; j<nodes.length; j++) {
+                const dx = nodes[i].x - nodes[j].x;
+                const dy = nodes[i].y - nodes[j].y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if(dist < 150) {
+                    // Project to 2D
+                    const p1 = project(nodes[i]);
+                    const p2 = project(nodes[j]);
+                    introCtx.beginPath();
+                    introCtx.moveTo(p1.x, p1.y);
+                    introCtx.lineTo(p2.x, p2.y);
+                    introCtx.stroke();
+                }
+            }
+        }
+
+        // Draw nodes
+        nodes.forEach(node => {
+            const p = project(node);
+            const size = (node.z + 200) / 400 * 5 + 2; // Size based on depth
+            
+            introCtx.fillStyle = `rgba(0, 243, 255, ${Math.max(0.2, (node.z + 200) / 400)})`;
+            introCtx.beginPath();
+            introCtx.arc(p.x, p.y, size, 0, Math.PI * 2);
+            introCtx.fill();
+            
+            // Rotate
+            const cosA = Math.cos(0.02);
+            const sinA = Math.sin(0.02);
+            const newX = node.x * cosA - node.z * sinA;
+            const newZ = node.x * sinA + node.z * cosA;
+            node.x = newX;
+            node.z = newZ;
+        });
+
+        requestAnimationFrame(animateIntro);
+    }
+
+    function project(p) {
+        const scale = 300 / (300 + p.z);
+        return {
+            x: p.x * scale + 200,
+            y: p.y * scale + 150
+        };
+    }
+
+    // --- SIMULATOR LOGIC ---
+    let simInterval;
+    let currentIter = 0;
+    let intelligence = 1;
+    
+    function startSimulation() {
+        if(simInterval) return;
+        
+        document.getElementById('simStatus').innerText = "Ejecutando...";
+        document.getElementById('simStatus').style.color = "#00f3ff";
+        
+        simInterval = setInterval(() => {
+            currentIter++;
+            
+            // Logic: Each machine improves the next one by a factor
+            // Good's logic: Machine 1 designs Machine 2 (smarter), which designs Machine 3 (even smarter)
+            // The speed of improvement increases.
+            
+            const improvementFactor = 1 + (intelligence * 0.05); // Accelerating improvement
+            intelligence *= improvementFactor;
+            
+            updateStats();
+            drawGraph();
+            
+            if(intelligence > 1000000) {
+                clearInterval(simInterval);
+                simInterval = null;
+                document.getElementById('simStatus').innerText = "SINGULARIDAD ALCANZADA";
+                document.getElementById('simStatus').style.color = "#d4af37";
+            }
+        }, 200);
+    }
+
+    function resetSimulation() {
+        clearInterval(simInterval);
+        simInterval = null;
+        currentIter = 0;
+        intelligence = 1;
+        document.getElementById('simStatus').innerText = "Detenido";
+        document.getElementById('simStatus').style.color = "#ef4444";
+        updateStats();
+        
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function updateStats() {
+        document.getElementById('iterCount').innerText = currentIter;
+        document.getElementById('intelLevel').innerText = intelligence.toFixed(2);
+        
+        let machineName = "Mk I";
+        if(intelligence > 10) machineName = "Mk II";
+        if(intelligence > 100) machineName = "Mk III";
+        if(intelligence > 1000) machineName = "Ultra-Mk";
+        if(intelligence > 100000) machineName = "GOD-MODE";
+        
+        document.getElementById('genMachine').innerText = machineName;
+    }
+
+    function drawGraph() {
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Draw background grid
+        ctx.fillStyle = '#0b1016';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw curve
+        // We redraw the whole curve based on logic to keep it smooth
+        // For this simple demo, we just plot the current point growing
+        
+        ctx.strokeStyle = '#00f3ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        
+        // Simple exponential visualization
+        // Map iteration (0 to ~50) to X (0 to 500)
+        // Map intelligence (1 to 10000) to Y (300 to 0)
+        
+        // Since we don't store history in this simple version, we draw a generic exponential curve that "grows"
+        // A proper version would store an array of points.
+        
+        let points = [];
+        let tempInt = 1;
+        for(let i=0; i<=currentIter; i++) {
+            tempInt *= (1 + (tempInt * 0.05));
+            let x = (i / 50) * 500;
+            let y = 300 - (Math.log(tempInt) / Math.log(100000)) * 300; // Log scale for visibility
+            if(y < 0) y = 0;
+            points.push({x, y});
+        }
+        
+        if(points.length > 0) {
+            ctx.moveTo(points[0].x, points[0].y);
+            for(let i=1; i<points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+        }
+        ctx.stroke();
+        
+        // Glow effect at the end
+        const lastPt = points[points.length-1];
+        if(lastPt) {
+            ctx.fillStyle = '#d4af37';
+            ctx.beginPath();
+            ctx.arc(lastPt.x, lastPt.y, 5, 0, Math.PI*2);
+            ctx.fill();
+        }
+    }
+
+    // Initialize on load
+    window.onload = function() {
+        initIntro3D();
+    };
+
+</script>
+
+</body>
+</html>

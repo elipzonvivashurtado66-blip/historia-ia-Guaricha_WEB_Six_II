@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tik-Tok de Oz (1907) - Proyecto Didáctico Interactivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #f4d03f 0%, #d4ac0d 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            text-align: center;
+            margin-bottom: 30px;
+            border: 5px solid #8b4513;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '⚙️';
+            position: absolute;
+            font-size: 15em;
+            opacity: 0.1;
+            top: -50px;
+            right: -50px;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            color: #8b4513;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #5a3d0a;
+            font-size: 1.4em;
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border: 3px solid #d4ac0d;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #8b4513 0%, #a0522d 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            font-weight: bold;
+            border: 2px solid #d4ac0d;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #a0522d 0%, #8b4513 100%);
+        }
+
+        .section {
+            background: rgba(255,255,255,0.98);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            display: none;
+            animation: fadeIn 0.6s ease;
+            border: 4px solid #d4ac0d;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #8b4513;
+            font-size: 2.8em;
+            margin-bottom: 25px;
+            border-bottom: 4px solid #f4d03f;
+            padding-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Tik-Tok 3D Representation */
+        .tiktok-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 40px 0;
+            perspective: 1000px;
+        }
+
+        .tiktok-3d {
+            background: linear-gradient(145deg, #cd7f32 0%, #8b4513 50%, #654321 100%);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: float3D 4s ease-in-out infinite;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            border: 5px solid #d4ac0d;
+        }
+
+        @keyframes float3D {
+            0%, 100% { transform: rotateY(-5deg) rotateX(5deg); }
+            50% { transform: rotateY(5deg) rotateX(-5deg); }
+        }
+
+        .tiktok-head {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #daa520 0%, #b8860b 100%);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            position: relative;
+            border: 4px solid #8b4513;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .tiktok-eye {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            top: 35px;
+            border: 3px solid #333;
+        }
+
+        .tiktok-eye.left { left: 25px; }
+        .tiktok-eye.right { right: 25px; }
+
+        .tiktok-body {
+            width: 150px;
+            height: 180px;
+            background: radial-gradient(circle, #cd7f32 0%, #8b4513 100%);
+            margin: 0 auto;
+            border-radius: 20px;
+            position: relative;
+            border: 4px solid #654321;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.4);
+        }
+
+        .gear {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #daa520 0%, #b8860b 100%);
+            border-radius: 50%;
+            border: 3px solid #8b4513;
+            animation: rotate 10s linear infinite;
+        }
+
+        .gear::before {
+            content: '⚙️';
+            font-size: 2.5em;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .gear.top { top: 30px; left: 50%; transform: translateX(-50%); }
+        .gear.bottom { bottom: 30px; left: 50%; transform: translateX(-50%); animation-direction: reverse; }
+
+        .wind-key {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #d4ac0d;
+            border-radius: 50%;
+            border: 3px solid #8b4513;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .wind-key:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+
+        .wind-thinking { top: -20px; right: -20px; }
+        .wind-speaking { top: 50%; right: -25px; transform: translateY(-50%); }
+        .wind-walking { bottom: -20px; right: -20px; }
+
+        .info-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 6px solid #8b4513;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .info-card h3 {
+            color: #8b4513;
+            margin-bottom: 15px;
+            font-size: 1.6em;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 30px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #f4d03f, #8b4513);
+        }
+
+        .timeline-item {
+            margin: 30px 0;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            width: 45%;
+            position: relative;
+            border: 3px solid #d4ac0d;
+            transition: transform 0.3s;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(10px);
+        }
+
+        .timeline-item:nth-child(odd) {
+            margin-left: auto;
+            margin-right: 55%;
+        }
+
+        .timeline-item:nth-child(even) {
+            margin-left: 55%;
+        }
+
+        .timeline-date {
+            background: #8b4513;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border: 2px solid #f4d03f;
+        }
+
+        /* Blueprint Section */
+        .blueprint-container {
+            background: #1a1a2e;
+            color: #00ffff;
+            padding: 40px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            margin: 30px 0;
+            border: 3px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0,255,255,0.3);
+        }
+
+        .blueprint-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .blueprint-box {
+            background: rgba(0,255,255,0.1);
+            border: 2px solid #00ffff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .blueprint-box h4 {
+            color: #f4d03f;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #00ffff;
+            padding-bottom: 8px;
+        }
+
+        /* Mechanism Diagram */
+        .mechanism-diagram {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .mechanism-unit {
+            background: linear-gradient(145deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            min-width: 250px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 3px solid #f4d03f;
+            transition: transform 0.3s;
+        }
+
+        .mechanism-unit:hover {
+            transform: translateY(-10px);
+        }
+
+        .mechanism-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .mechanism-label {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #f4d03f;
+            margin: 10px 0;
+        }
+
+        /* Simulator */
+        .simulator-container {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            padding: 40px;
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+
+        .simulator-screen {
+            background: #1a1a2e;
+            border: 8px solid #8b4513;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 300px;
+            position: relative;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .sim-tiktok {
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(145deg, #cd7f32 0%, #8b4513 100%);
+            border-radius: 20px;
+            margin: 0 auto;
+            position: relative;
+            border: 4px solid #d4ac0d;
+            transition: all 0.3s;
+        }
+
+        .sim-status {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .status-meter {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 150px;
+            border: 2px solid #f4d03f;
+        }
+
+        .meter-label {
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            color: #f4d03f;
+        }
+
+        .meter-bar {
+            height: 25px;
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #00ffff;
+        }
+
+        .meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #00ff88);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1a1a2e;
+        }
+
+        .control-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 3px solid #d4ac0d;
+        }
+
+        .wind-btn {
+            background: linear-gradient(135deg, #f4d03f 0%, #d4ac0d 100%);
+            color: #1a1a2e;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .log-output {
+            background: #000;
+            color: #0f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            min-height: 100px;
+            border: 2px solid #0f0;
+            overflow-y: auto;
+            max-height: 200px;
+        }
+
+        /* Environment Section */
+        .environment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .env-card {
+            background: linear-gradient(145deg, #8b4513 0%, #654321 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 3px solid #f4d03f;
+            transition: all 0.3s;
+        }
+
+        .env-card:hover {
+            transform: translateY(-5px) rotateX(5deg);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+        }
+
+        .env-icon {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+        }
+
+        /* Legacy Section */
+        .legacy-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .legacy-item {
+            background: linear-gradient(135deg, #f4d03f 0%, #d4ac0d 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 6px solid #8b4513;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .legacy-item:hover {
+            transform: translateX(10px);
+        }
+
+        footer {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 4px solid #d4ac0d;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2em; }
+            h2 { font-size: 1.8em; }
+            .tiktok-container { grid-template-columns: 1fr; }
+            .blueprint-grid { grid-template-columns: 1fr; }
+            .timeline-item { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ Tik-Tok de Oz</h1>
+            <p class="subtitle">"El Hombre de Cobre" - L. Frank Baum (1907)</p>
+            <p style="margin-top: 10px; font-size: 1.1em;">Primer Robot Literario de la Historia</p>
+        </header>
+
+        <nav class="nav-menu">
+            <button class="nav-btn" onclick="showSection('inicio')">🏠 Inicio</button>
+            <button class="nav-btn" onclick="showSection('historia')">📚 Historia</button>
+            <button class="nav-btn" onclick="showSection('entorno')">🌍 Entorno</button>
+            <button class="nav-btn" onclick="showSection('planos')">📐 Planos</button>
+            <button class="nav-btn" onclick="showSection('escenografia')">🎭 Escenografía</button>
+            <button class="nav-btn" onclick="showSection('simulador')">🎮 Simulador</button>
+            <button class="nav-btn" onclick="showSection('legado')">🏆 Legado</button>
+        </nav>
+
+        <!-- SECCIÓN INICIO -->
+        <section id="inicio" class="section active">
+            <h2>🎯 Inicio del Proyecto</h2>
+            
+            <div class="tiktok-container">
+                <div class="tiktok-3d">
+                    <div class="tiktok-head">
+                        <div class="tiktok-eye left"></div>
+                        <div class="tiktok-eye right"></div>
+                    </div>
+                    <div class="tiktok-body">
+                        <div class="gear top"></div>
+                        <div class="gear bottom"></div>
+                    </div>
+                    <div class="wind-key wind-thinking" title="Cuerda de Pensar">🔑</div>
+                    <div class="wind-key wind-speaking" title="Cuerda de Hablar">🔑</div>
+                    <div class="wind-key wind-walking" title="Cuerda de Caminar">🔑</div>
+                    <p style="text-align: center; color: white; margin-top: 20px; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                        Tik-Tok 3D
+                    </p>
+                </div>
+
+                <div>
+                    <div class="info-card">
+                        <h3>🤖 ¿Qué es Tik-Tok?</h3>
+                        <p>Tik-Tok es un autómata de cobre creado por <strong>Smith & Tinker</strong> en el país de Ev. Es considerado el <strong>primer robot de la literatura infantil</strong>, precediendo incluso a los robots modernos de la ciencia ficción.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>⚙️ Sistema de Funcionamiento</h3>
+                        <p>Posee <strong>tres cuerdas independientes</strong> que deben ser cargadas periódicamente:</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li><strong> Cuerda de Pensar:</strong> Controla su capacidad cognitiva</li>
+                            <li><strong>🗣️ Cuerda de Hablar:</strong> Permite la comunicación verbal</li>
+                            <li><strong>🚶 Cuerda de Caminar:</strong> Controla su locomoción</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>🎭 Personalidad y Características</h3>
+                        <p><strong>Leal, valiente y lógico.</strong> Aunque limitado por su naturaleza mecánica y la necesidad constante de cuerda, Tik-Tok demuestra ser un compañero confiable y un estratega brillante.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mechanism-diagram">
+                <div class="mechanism-unit">
+                    <div class="mechanism-icon">🧠</div>
+                    <div class="mechanism-label">Pensamiento</div>
+                    <p>Lógica binaria y procesamiento de información</p>
+                </div>
+                <div class="mechanism-unit">
+                    <div class="mechanism-icon">🗣️</div>
+                    <div class="mechanism-label">Comunicación</div>
+                    <p>Sistema de voz mecánica sincronizada</p>
+                </div>
+                <div class="mechanism-unit">
+                    <div class="mechanism-icon">🚶</div>
+                    <div class="mechanism-label">Locomoción</div>
+                    <p>Mecanismo de marcha autónoma</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN HISTORIA -->
+        <section id="historia" class="section">
+            <h2>📚 Historia y Contexto</h2>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">1907</div>
+                    <h3>Publicación Original</h3>
+                    <p>L. Frank Baum publica "Tik-Tok of Oz", el séptimo libro de la serie de Oz. Tik-Tok se convierte en el primer robot literario.</p>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">1914</div>
+                    <h3>Adaptación Teatral</h3>
+                    <p>Se estrena la obra teatral "The Tik-Tok Man of Oz" en Los Ángeles, consolidando al personaje en la cultura popular.</p>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">1986</div>
+                    <h3>Retorno a Oz</h3>
+                    <p>La película de Disney "Return to Oz" presenta a Tik-Tok como personaje principal, introduciéndolo a una nueva generación.</p>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">2026</div>
+                    <h3>Legado Continuo</h3>
+                    <p>Más de 119 años después, Tik-Tok sigue siendo un ícono de la literatura infantil y precursor de la robótica moderna.</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📖 Trama Principal</h3>
+                <p>Tik-Tok ayuda a la <strong>Princesa Ozma</strong> y a <strong>Dorothy</strong> a enfrentarse al <strong>Rey Nome</strong> para rescatar a la familia real de Ev. Su lógica impecable y lealtad inquebrantable son cruciales para el éxito de la misión.</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN ENTORNO -->
+        <section id="entorno" class="section">
+            <h2>🌍 Entorno y Ambientación</h2>
+            
+            <div class="environment-grid">
+                <div class="env-card">
+                    <div class="env-icon">🏰</div>
+                    <h3>País de Ev</h3>
+                    <p>Lugar de creación de Tik-Tok por los inventores Smith & Tinker. Un reino mágico al oeste de Oz, conocido por sus avances mecánicos.</p>
+                </div>
+                
+                <div class="env-card">
+                    <div class="env-icon">👑</div>
+                    <h3>Reino Nome</h3>
+                    <p>El antagonista principal. Un reino subterráneo gobernado por el malvado Rey Nome, donde la familia real de Ev está prisionera.</p>
+                </div>
+                
+                <div class="env-card">
+                    <div class="env-icon">️</div>
+                    <h3>Ciudad Esmeralda</h3>
+                    <p>Capital de Oz, gobernada por la Princesa Ozma. Centro del poder mágico y punto de reunión de los héroes.</p>
+                </div>
+                
+                <div class="env-card">
+                    <div class="env-icon">⚙️</div>
+                    <h3>Taller de Smith & Tinker</h3>
+                    <p>Laboratorio donde se construyó a Tik-Tok. Representa la intersección entre magia y tecnología en el mundo de Oz.</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>🎨 Características del Mundo de Oz</h3>
+                <p>El universo creado por Baum combina <strong>magia y tecnología</strong> de manera única. Tik-Tok representa la tecnología mecánica en un mundo predominantemente mágico, creando un contraste fascinante entre lo sobrenatural y lo artificial.</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN PLANOS -->
+        <section id="planos" class="section">
+            <h2>📐 Planos Técnicos y Funcionamiento</h2>
+            
+            <div class="blueprint-container">
+                <h3 style="text-align: center; color: #f4d03f; margin-bottom: 20px; font-size: 1.8em;">
+                    ⚙️ ESPECIFICACIONES TÉCNICAS - TIK-TOK v1.0 ⚙️
+                </h3>
+                
+                <div class="blueprint-grid">
+                    <div class="blueprint-box">
+                        <h4>🔧 MATERIALES DE CONSTRUCCIÓN</h4>
+                        <ul style="line-height: 2;">
+                            <li>Cuerpo: Cobre pulido</li>
+                            <li>Articulaciones: Engranajes de bronce</li>
+                            <li>Ojos: Cristal con mecanismo rotatorio</li>
+                            <li>Cabeza: Esfera de cobre hueca</li>
+                            <li>Sistema interno: Relojería suiza</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="blueprint-box">
+                        <h4>⚡ SISTEMA DE CUERDAS</h4>
+                        <ul style="line-height: 2;">
+                            <li><strong>Cuerda #1:</strong> Pensamiento (duración: 24h)</li>
+                            <li><strong>Cuerda #2:</strong> Habla (duración: 24h)</li>
+                            <li><strong>Cuerda #3:</strong> Locomoción (duración: 24h)</li>
+                            <li>Mecanismo: Resorte de acero templado</li>
+                            <li>Carga: Manual (giro de 360°)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="blueprint-box">
+                        <h4>🧠 CAPACIDADES COGNITIVAS</h4>
+                        <ul style="line-height: 2;">
+                            <li>Procesamiento lógico binario</li>
+                            <li>Memoria mecánica de eventos</li>
+                            <li>Capacidad de decisión basada en reglas</li>
+                            <li>Respuestas preprogramadas</li>
+                            <li>Aprendizaje limitado</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="blueprint-box">
+                        <h4>📏 DIMENSIONES</h4>
+                        <ul style="line-height: 2;">
+                            <li>Altura: 1.5 metros</li>
+                            <li>Peso: 80 kg (cobre macizo)</li>
+                            <li>Ancho de hombros: 60 cm</li>
+                            <li>Diámetro de cabeza: 30 cm</li>
+                            <li>Velocidad máxima: 5 km/h</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>🔬 Diagrama de Funcionamiento Interno</h3>
+                <p>El interior de Tik-Tok contiene un complejo sistema de engranajes, resortes y mecanismos de relojería. Cada cuerda activa un sistema independiente:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Sistema de Pensamiento:</strong> Engranajes principales que procesan información</li>
+                    <li><strong>Sistema de Voz:</strong> Cilindros fonográficos y diafragmas</li>
+                    <li><strong>Sistema Motor:</strong> Transmisión a piernas y pies articulados</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECCIÓN ESCENOGRAFÍA -->
+        <section id="escenografia" class="section">
+            <h2>🎭 Escenografía y Puesta en Escena</h2>
+            
+            <div class="tiktok-container">
+                <div class="info-card">
+                    <h3>🎪 Adaptación Teatral (1914)</h3>
+                    <p>La obra "The Tik-Tok Man of Oz" se estrenó en 1914 con gran éxito. La escenografía requería:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Disfraz mecánico articulado de cobre</li>
+                        <li>Efectos de sonido de engranajes</li>
+                        <li>Iluminación especial para resaltar el metal</li>
+                        <li>Mecanismos de cuerda visibles</li>
+                        <li>Coreografía de movimientos robóticos</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>🎬 Elementos Visuales Clave</h3>
+                    <p>Para representar a Tik-Tok en escena o cine:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Color:</strong> Cobre brillante y dorado</li>
+                        <li><strong>Movimiento:</strong> Mecánico, articulado, con pausas</li>
+                        <li><strong>Voz:</strong> Monótona, metálica, pausada</li>
+                        <li><strong>Sonidos:</strong> Tictac, engranajes, resortes</li>
+                        <li><strong>Iluminación:</strong> Reflejos metálicos dramáticos</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mechanism-diagram">
+                <div class="mechanism-unit">
+                    <div class="mechanism-icon">🎭</div>
+                    <div class="mechanism-label">Teatro</div>
+                    <p>Actores con trajes mecánicos articulados y maquillaje metálico</p>
+                </div>
+                <div class="mechanism-unit">
+                    <div class="mechanism-icon">🎬</div>
+                    <div class="mechanism-label">Cine</div>
+                    <p>Animatrónica y efectos prácticos (Return to Oz, 1986)</p>
+                </div>
+                <div class="mechanism-unit">
+                    <div class="mechanism-icon">📺</div>
+                    <div class="mechanism-label">Animación</div>
+                    <p>CGI y animación tradicional para series y películas</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>🎨 Paleta de Colores para Escenografía</h3>
+                <p><strong>Dominantes:</strong> Cobre (#B87333), Bronce (#CD7F32), Dorado (#FFD700)</p>
+                <p><strong>Ambiente:</strong> Tonos cálidos que contrasten con el metal</p>
+                <p><strong>Iluminación:</strong> Luces ámbar y doradas para resaltar reflejos metálicos</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN SIMULADOR -->
+        <section id="simulador" class="section">
+            <h2>🎮 Simulador Didáctico Interactivo</h2>
+            
+            <div class="simulator-container">
+                <h3 style="text-align: center; margin-bottom: 20px; color: #f4d03f;">
+                    Controla a Tik-Tok - Sistema de Cuerdas
+                </h3>
+                
+                <div class="simulator-screen">
+                    <div class="sim-tiktok" id="simTiktok">
+                        <div style="position: absolute; top: 30px; left: 50%; transform: translateX(-50%); font-size: 3em;">🤖</div>
+                        <div style="position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); color: white; font-weight: bold;">
+                            Tik-Tok
+                        </div>
+                    </div>
+                    
+                    <div class="sim-status">
+                        <div class="status-meter">
+                            <div class="meter-label">🧠 Cuerda de Pensar</div>
+                            <div class="meter-bar">
+                                <div class="meter-fill" id="meterThinking" style="width: 100%;">100%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-meter">
+                            <div class="meter-label">🗣️ Cuerda de Hablar</div>
+                            <div class="meter-bar">
+                                <div class="meter-fill" id="meterSpeaking" style="width: 100%;">100%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-meter">
+                            <div class="meter-label">🚶 Cuerda de Caminar</div>
+                            <div class="meter-bar">
+                                <div class="meter-fill" id="meterWalking" style="width: 100%;">100%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <button class="control-btn wind-btn" onclick="windCord('thinking')">🔑 Dar Cuerda Pensar</button>
+                    <button class="control-btn wind-btn" onclick="windCord('speaking')">🔑 Dar Cuerda Hablar</button>
+                    <button class="control-btn wind-btn" onclick="windCord('walking')">🔑 Dar Cuerda Caminar</button>
+                </div>
+
+                <div class="control-panel" style="margin-top: 20px;">
+                    <button class="control-btn action-btn" onclick="performAction('think')">🧠 Pensar</button>
+                    <button class="control-btn action-btn" onclick="performAction('speak')">🗣️ Hablar</button>
+                    <button class="control-btn action-btn" onclick="performAction('walk')">🚶 Caminar</button>
+                </div>
+
+                <div class="log-output" id="logOutput">
+                    <div>> Sistema Tik-Tok iniciado...</div>
+                    <div>> Todas las cuerdas cargadas al 100%</div>
+                    <div>> Esperando comandos...</div>
+                </div>
+            </div>
+
+            <div class="info-card" style="margin-top: 30px;">
+                <h3>📖 Instrucciones del Simulador</h3>
+                <p><strong>Objetivo:</strong> Mantener cargadas las tres cuerdas de Tik-Tok para que pueda funcionar correctamente.</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Usa los botones <strong>"Dar Cuerda"</strong> para cargar cada sistema</li>
+                    <li>Las cuerdas se descargan con el tiempo</li>
+                    <li>Sin cuerda de pensar: Tik-Tok no puede procesar</li>
+                    <li>Sin cuerda de hablar: Tik-Tok no puede comunicarse</li>
+                    <li>Sin cuerda de caminar: Tik-Tok no puede moverse</li>
+                    <li>¡Mantén las tres cuerdas cargadas para completar la misión!</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECCIÓN LEGADO -->
+        <section id="legado" class="section">
+            <h2>🏆 Legado e Importancia Cultural</h2>
+            
+            <div class="legacy-timeline">
+                <div class="legacy-item">
+                    <h3>🤖 Primer Robot Literario</h3>
+                    <p>Tik-Tok es considerado el <strong>primer robot de la literatura infantil</strong>, precediendo incluso a los robots de Karel Čapek (quien acuñó el término "robot" en 1920). Su creación marca un hito en la representación de la inteligencia artificial en la ficción.</p>
+                </div>
+                
+                <div class="legacy-item">
+                    <h3>🎬 Influencia en el Cine y la Cultura Pop</h3>
+                    <p>Ha aparecido en múltiples adaptaciones cinematográficas, series de TV, cómics y videojuegos. Su diseño icónico ha inspirado a generaciones de diseñadores de robots y personajes de ficción.</p>
+                </div>
+                
+                <div class="legacy-item">
+                    <h3>📚 Precursor de la Ciencia Ficción</h3>
+                    <p>Tik-Tok anticipó conceptos modernos de robótica: la necesidad de energía, la programación limitada, la lógica binaria y la interacción humano-máquina.</p>
+                </div>
+                
+                <div class="legacy-item">
+                    <h3>🎓 Valor Educativo</h3>
+                    <p>Se utiliza en educación para enseñar:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Conceptos básicos de robótica y automatización</li>
+                        <li>Historia de la tecnología</li>
+                        <li>Literatura infantil clásica</li>
+                        <li>Ética de la inteligencia artificial</li>
+                        <li>Pensamiento lógico y algorítmico</li>
+                    </ul>
+                </div>
+                
+                <div class="legacy-item">
+                    <h3>🌟 Símbolo de Lealtad y Servicio</h3>
+                    <p>Más allá de su importancia tecnológica, Tik-Tok representa valores humanos como la lealtad, el coraje y el servicio desinteresado, a pesar de ser una máquina.</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📊 Impacto Cultural</h3>
+                <div class="environment-grid" style="margin-top: 20px;">
+                    <div class="env-card" style="text-align: center;">
+                        <div class="env-icon">📖</div>
+                        <h4>119+ Años</h4>
+                        <p>De presencia literaria continua</p>
+                    </div>
+                    <div class="env-card" style="text-align: center;">
+                        <div class="env-icon">🎬</div>
+                        <h4>15+ Adaptaciones</h4>
+                        <p>Entre cine, TV y teatro</p>
+                    </div>
+                    <div class="env-card" style="text-align: center;">
+                        <div class="env-icon">🌍</div>
+                        <h4>50+ Idiomas</h4>
+                        <p>Traducciones publicadas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card" style="margin-top: 30px; text-align: center;">
+                <h3>💭 Cita Célebre</h3>
+                <p style="font-style: italic; font-size: 1.2em; margin: 20px 0;">
+                    "Soy un autómata que piensa, habla y camina cuando se le da cuerda. No tengo alma ni sentimientos, pero hago exactamente lo que se me programa para hacer."
+                </p>
+                <p style="font-weight: bold;">— Tik-Tok, "Tik-Tok of Oz" (1907)</p>
+            </div>
+        </section>
+
+        <footer>
+            <p style="font-size: 1.3em; margin-bottom: 10px;">⚙️ <strong>Tik-Tok de Oz - Proyecto Educativo</strong> ⚙️</p>
+            <p>Una herramienta didáctica para explorar la historia de la robótica en la literatura</p>
+            <p style="margin-top: 20px; color: #666;">
+                © 2026 - Material educativo sin fines de lucro<br>
+                Basado en la obra de L. Frank Baum (1907)
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Navegación entre secciones
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Simulador de Tik-Tok
+        let cords = {
+            thinking: 100,
+            speaking: 100,
+            walking: 100
+        };
+
+        let dischargeInterval;
+
+        function updateMeters() {
+            document.getElementById('meterThinking').style.width = cords.thinking + '%';
+            document.getElementById('meterThinking').textContent = Math.floor(cords.thinking) + '%';
+            
+            document.getElementById('meterSpeaking').style.width = cords.speaking + '%';
+            document.getElementById('meterSpeaking').textContent = Math.floor(cords.speaking) + '%';
+            
+            document.getElementById('meterWalking').style.width = cords.walking + '%';
+            document.getElementById('meterWalking').textContent = Math.floor(cords.walking) + '%';
+
+            // Cambiar color según nivel
+            ['thinking', 'speaking', 'walking'].forEach(cord => {
+                const meter = document.getElementById('meter' + cord.charAt(0).toUpperCase() + cord.slice(1));
+                if (cords[cord] < 30) {
+                    meter.style.background = 'linear-gradient(90deg, #ff4444, #ff0000)';
+                } else if (cords[cord] < 60) {
+                    meter.style.background = 'linear-gradient(90deg, #ffaa00, #ff8800)';
+                } else {
+                    meter.style.background = 'linear-gradient(90deg, #00ffff, #00ff88)';
+                }
+            });
+        }
+
+        function windCord(cordType) {
+            cords[cordType] = 100;
+            addLog(`> Cuerda de ${getCordName(cordType)} cargada al 100%`);
+            updateMeters();
+            
+            // Animación visual
+            const tiktok = document.getElementById('simTiktok');
+            tiktok.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                tiktok.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function getCordName(type) {
+            const names = {
+                'thinking': 'Pensar',
+                'speaking': 'Hablar',
+                'walking': 'Caminar'
+            };
+            return names[type];
+        }
+
+        function performAction(action) {
+            const cordNeeded = action;
+            
+            if (cords[cordNeeded] <= 0) {
+                addLog(`> ¡ERROR! Sin cuerda de ${getCordName(cordNeeded)}. ¡Carga la cuerda!`);
+                addLog(`> Tik-Tok se detiene...`);
+                return;
+            }
+
+            const messages = {
+                'thinking': [
+                    '> Tik-Tok procesa información...',
+                    '> Analizando situación...',
+                    '> Lógica: La familia real está en el Reino Nome',
+                    '> Conclusión: Debemos rescatarlos'
+                ],
+                'speaking': [
+                    '> Tik-Tok: "Mi cuerda de pensar funciona bien"',
+                    '> Tik-Tok: "Estoy listo para ayudar a Dorothy"',
+                    '> Tik-Tok: "El Rey Nome es un adversario formidable"',
+                    '> Tik-Tok: "Calculo un 87% de éxito en la misión"'
+                ],
+                'walking': [
+                    '> Tik-Tok avanza mecánicamente...',
+                    '> Tik-Tok: Marchando hacia el Reino Nome',
+                    '> Tik-Tok cruza el desierto mortal',
+                    '> Tik-Tok llega a las cavernas del Rey Nome'
+                ]
+            };
+
+            const randomMsg = messages[action][Math.floor(Math.random() * messages[action].length)];
+            addLog(randomMsg);
+            
+            // Reducir cuerda
+            cords[cordNeeded] -= 15;
+            if (cords[cordNeeded] < 0) cords[cordNeeded] = 0;
+            
+            updateMeters();
+        }
+
+        function addLog(message) {
+            const logOutput = document.getElementById('logOutput');
+            const newLine = document.createElement('div');
+            newLine.textContent = message;
+            logOutput.appendChild(newLine);
+            logOutput.scrollTop = logOutput.scrollHeight;
+            
+            // Limitar líneas
+            while (logOutput.children.length > 20) {
+                logOutput.removeChild(logOutput.firstChild);
+            }
+        }
+
+        function dischargeCords() {
+            ['thinking', 'speaking', 'walking'].forEach(cord => {
+                if (cords[cord] > 0) {
+                    cords[cord] -= 2;
+                    if (cords[cord] < 0) cords[cord] = 0;
+                }
+            });
+            updateMeters();
+
+            // Alertas automáticas
+            ['thinking', 'speaking', 'walking'].forEach(cord => {
+                if (cords[cord] === 30) {
+                    addLog(`> ⚠️ ADVERTENCIA: Cuerda de ${getCordName(cord)} baja (30%)`);
+                }
+                if (cords[cord] === 0) {
+                    addLog(`> 🚨 ALERTA: ¡Cuerda de ${getCordName(cord)} AGOTADA!`);
+                }
+            });
+        }
+
+        // Iniciar simulador
+        window.onload = function() {
+            updateMeters();
+            dischargeInterval = setInterval(dischargeCords, 1000);
+        };
+
+        // Efectos adicionales
+        document.querySelectorAll('.wind-key').forEach(key => {
+            key.addEventListener('click', function() {
+                this.style.transform = 'rotate(360deg) scale(1.3)';
+                setTimeout(() => {
+                    this.style.transform = 'rotate(0deg) scale(1)';
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>

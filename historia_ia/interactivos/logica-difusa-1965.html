@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lógica Difusa - Zadeh & Haack</title>
+    <style>
+        :root {
+            --bg-dark: #0b1026;
+            --bg-card: rgba(20, 25, 50, 0.7);
+            --accent-cyan: #00f3ff;
+            --accent-magenta: #bc13fe;
+            --accent-green: #00ff66;
+            --accent-orange: #ff6600;
+            --accent-yellow: #ffd700;
+            --text-main: #e0e6ed;
+            --text-muted: #8b9bb4;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+            --glow-cyan: 0 0 15px rgba(0, 243, 255, 0.4);
+            --glow-magenta: 0 0 15px rgba(188, 19, 254, 0.4);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(188, 19, 254, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(0, 243, 255, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, var(--accent-cyan), #fff, var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        .authors {
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        h2 {
+            color: var(--accent-magenta);
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--accent-magenta);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+        }
+
+        p { margin-bottom: 1rem; color: var(--text-muted); }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 968px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-4 { grid-template-columns: 1fr; }
+            h1 { font-size: 2.5rem; }
+        }
+
+        /* Canvas Containers */
+        .canvas-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        button:hover, button.active {
+            background: var(--accent-cyan);
+            color: var(--bg-dark);
+            box-shadow: var(--glow-cyan);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+            margin: 1rem 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-magenta);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-magenta);
+        }
+
+        /* Architecture Diagram */
+        .architecture-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-box {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(188, 19, 254, 0.1));
+            border: 1px solid var(--accent-cyan);
+            padding: 1rem;
+            border-radius: 10px;
+            width: 140px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .arrow {
+            color: var(--accent-green);
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.5; transform: scale(1); }
+        }
+
+        /* Formulas */
+        .formula-box {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-green);
+            margin: 1rem 0;
+            color: var(--accent-green);
+            font-size: 1.1rem;
+        }
+
+        /* Case Study */
+        .case-study {
+            background: linear-gradient(180deg, rgba(188, 19, 254, 0.05), rgba(0, 0, 0, 0));
+            border-top: 2px solid var(--accent-magenta);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item h4 {
+            font-size: 2.5rem;
+            color: var(--accent-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item span {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Quote */
+        .quote {
+            font-size: 1.4rem;
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+            border-left: none;
+            border-right: none;
+            border-top: 1px solid var(--accent-cyan);
+            border-bottom: 1px solid var(--accent-cyan);
+            margin: 2rem 0;
+            color: var(--accent-cyan);
+        }
+
+        /* NUEVOS ESTILOS PARA SECCIONES ADICIONALES */
+        .pillar-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .pillar-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+        .pillar-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .pillar-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-magenta);
+            margin-bottom: 0.5rem;
+        }
+        
+        .truth-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 1rem 0;
+            position: relative;
+        }
+        .truth-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-magenta), var(--accent-cyan));
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .operator-viz {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        .set-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: rgba(0, 243, 255, 0.1);
+        }
+        .set-label {
+            position: absolute;
+            top: -30px;
+            font-weight: bold;
+            color: var(--accent-cyan);
+        }
+        .membership-badge {
+            background: var(--accent-magenta);
+            color: #fff;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .inference-step {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-yellow);
+        }
+        .step-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-yellow);
+            margin-right: 1rem;
+            min-width: 40px;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .comparison-table th, .comparison-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .comparison-table th {
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+        .comparison-table tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .height-marker {
+            position: absolute;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent-orange);
+            transition: all 0.3s;
+        }
+        .height-label {
+            position: absolute;
+            bottom: -25px;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: var(--accent-orange);
+            white-space: nowrap;
+        }
+    /* ── GALERÍA ── */
+        .gallery-section { background: rgba(0,0,0,0.4); border-top: 1px solid rgba(0,243,255,0.2); border-bottom: 1px solid rgba(0,243,255,0.2); padding: 3rem 2rem; }
+        .gallery-title { font-size: 1.8rem; font-weight: 700; color: var(--accent-cyan); text-align: center; margin-bottom: 0.3rem; letter-spacing: 0.05em; }
+        .gallery-sub { font-size: 0.8rem; color: var(--text-muted); text-align: center; letter-spacing: 0.12em; margin-bottom: 2rem; text-transform: uppercase; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 1.2rem; max-width: 1200px; margin: 0 auto; }
+        .gal-card { background: rgba(20,25,50,0.8); border: 1px solid rgba(0,243,255,0.2); border-top: 2px solid var(--accent-cyan); border-radius: 12px; overflow: hidden; transition: transform .25s,box-shadow .25s; cursor: pointer; }
+        .gal-card:hover { transform: translateY(-6px); box-shadow: 0 12px 35px rgba(0,243,255,0.2); }
+        .gal-card img { width: 100%; height: 190px; object-fit: cover; display: block; filter: brightness(0.9) contrast(1.05) saturate(1.1); transition: filter .3s; }
+        .gal-card:hover img { filter: brightness(1.05) contrast(1.1) saturate(1.2); }
+        .gal-placeholder { width: 100%; height: 190px; background: linear-gradient(135deg,rgba(0,243,255,0.05),rgba(188,19,254,0.05)); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.5rem; border-bottom: 1px solid rgba(0,243,255,0.1); }
+        .gal-caption { padding: 0.8rem 1rem; }
+        .gal-caption h4 { font-size: 0.78rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.2rem; }
+        .gal-caption p { font-size: 0.76rem; color: var(--text-muted); line-height: 1.5; font-style: italic; margin: 0; }
+        /* Lightbox */
+        .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.93); z-index: 1000; align-items: center; justify-content: center; flex-direction: column; }
+        .lightbox.on { display: flex; }
+        .lightbox img { max-width: 90vw; max-height: 72vh; border-radius: 10px; border: 2px solid var(--accent-cyan); box-shadow: 0 0 60px rgba(0,243,255,0.3); }
+        .lb-cap { color: var(--accent-cyan); margin-top: 1rem; font-size: 0.9rem; text-align: center; max-width: 600px; }
+        .lb-close { position: absolute; top: 1.5rem; right: 2rem; color: var(--accent-cyan); font-size: 2rem; cursor: pointer; background: none; border: none; line-height: 1; }
+        .lb-nav { display: flex; gap: 2rem; margin-top: 1rem; }
+        .lb-nav button { background: rgba(0,243,255,0.1); border: 1px solid rgba(0,243,255,0.3); color: var(--accent-cyan); padding: 0.4rem 1.2rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .lb-nav button:hover { background: rgba(0,243,255,0.2); }
+
+        /* ── TIMELINE ── */
+        .timeline { max-width: 720px; margin: 1.5rem auto; position: relative; padding: 1rem 0; }
+        .timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg,var(--accent-cyan),transparent); transform: translateX(-50%); }
+        .tl-item { display: flex; gap: 1rem; margin: 1.5rem 0; position: relative; align-items: flex-start; }
+        .tl-item:nth-child(odd) { flex-direction: row-reverse; text-align: right; }
+        .tl-dot { min-width: 14px; height: 14px; background: var(--accent-cyan); border-radius: 50%; border: 2px solid var(--bg-dark); position: absolute; left: 50%; transform: translateX(-50%); top: 6px; z-index: 1; box-shadow: 0 0 10px var(--accent-cyan); }
+        .tl-content { background: rgba(20,25,50,0.8); border: 1px solid rgba(0,243,255,0.2); border-radius: 10px; padding: 0.8rem 1rem; flex: 1; max-width: 46%; }
+        .tl-year { font-weight: 700; color: var(--accent-cyan); font-size: 0.9rem; }
+        .tl-content p { font-size: 0.83rem; color: var(--text-muted); margin-top: 0.2rem; line-height: 1.5; margin-bottom: 0; }
+        @media(max-width:700px) { .timeline::before { left: 14px; } .tl-item,.tl-item:nth-child(odd) { flex-direction: row; text-align: left; } .tl-dot { left: 14px; } .tl-content { max-width: 82%; } }
+
+        /* ── SECCIÓN ENTORNO ÉPOCA ── */
+        .era-card { background: linear-gradient(135deg,rgba(0,243,255,0.05),rgba(188,19,254,0.05)); border: 1px solid rgba(0,243,255,0.25); border-radius: 12px; padding: 1.2rem; }
+        .era-badge { display: inline-block; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-magenta); border: 1px solid var(--accent-magenta); padding: 0.2rem 0.7rem; border-radius: 20px; margin-bottom: 0.6rem; }
+
+        /* ── LEGADO TARJETAS ── */
+        .legacy-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .legacy-card { background: rgba(0,0,0,0.4); border: 1px solid rgba(0,243,255,0.15); border-top: 3px solid var(--accent-green); border-radius: 10px; padding: 1.2rem; transition: .2s; }
+        .legacy-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,255,102,0.15); }
+        .legacy-card h4 { font-size: 0.85rem; color: var(--accent-green); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.5rem; }
+        .legacy-card p { font-size: 0.82rem; color: var(--text-muted); margin: 0; }
+
+        /* ── HIGHLIGHT ── */
+        .hl { background: linear-gradient(135deg,rgba(0,243,255,0.06),rgba(0,0,0,0)); border-left: 3px solid var(--accent-cyan); padding: 1rem 1.5rem; margin: 1.2rem 0; border-radius: 0 8px 8px 0; }
+        .hl b { color: var(--accent-cyan); }
+
+        footer { background: rgba(0,0,0,0.6); border-top: 1px solid rgba(0,243,255,0.15); text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.06em; }
+        footer .big { font-size: 1.4rem; color: var(--accent-cyan); display: block; margin-bottom: 0.4rem; }
+    
+		/* ── LIGHTBOX ── */
+		#lightbox {
+		  display:none; position:fixed; inset:0; z-index:9999;
+		  background:rgba(0,0,0,0.88); backdrop-filter:blur(8px);
+		  align-items:center; justify-content:center; cursor:zoom-out;
+		}
+		#lightbox.open { display:flex; animation:fadeIn .2s; }
+		@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+		#lightbox img {
+		  max-width:95vw; max-height:90vh;
+		  object-fit:contain; border-radius:8px;
+		  box-shadow:0 0 40px rgba(0,0,0,.6);
+		  transform:scale(0.95);
+		  animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+		  cursor:pointer;
+		}
+        #lightbox video {
+      width:92vw;
+      height:92vh;
+      object-fit:contain;
+      transform:scale(0.95);
+      animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+      display:block;
+      margin:0 auto;
+    }
+		@keyframes zoomIn { to{transform:scale(1)} }
+
+		/* botón X esquina superior */
+		#lb-close {
+		  position:fixed; top:20px; right:26px;
+		  color:white; font-size:2rem; cursor:pointer;
+		  background:rgba(255,255,255,.15); border:none;
+		  width:46px; height:46px; border-radius:50%;
+		  display:flex; align-items:center; justify-content:center;
+		  z-index:10000;
+		}
+		#lb-close:hover { background:rgba(255,255,255,.25); }
+
+		/* hint debajo de la imagen expandida */
+		#lb-hint {
+		  position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+		  color:rgba(255,255,255,.75); font-size:0.9rem;
+		  background:rgba(0,0,0,.45); padding:6px 18px; border-radius:20px;
+		  pointer-events:none;
+		}
+
+		/* barra de navegación de videos */
+		#lb-playlist-nav {
+		  display:flex; gap:16px; margin-top:14px; align-items:center;
+		}
+		.lb-nav-btn {
+		  background:rgba(255,255,255,.15); color:white;
+		  border:none; padding:8px 18px; border-radius:20px;
+		  font-size:0.95rem; cursor:pointer;
+		}
+		.lb-nav-btn:hover { background:rgba(255,255,255,.28); }
+		.lb-nav-close {
+		  background:rgba(220,50,50,.5);
+		}
+		.lb-nav-close:hover { background:rgba(220,50,50,.8); }
+    
+    </style> 
+       
+
+    
+</head>
+<div class="container">
+
+<!-- ══════════ HISTORIA ══════════ -->
+<div class="card" id="historia">
+    <h2>📜 Historia de la Lógica Difusa</h2>
+    <div class="grid-2">
+        <div>
+            <div class="hl"><b>Lotfi A. Zadeh</b> (1921–2017), nacido en Azerbaiyán y formado en el MIT y Columbia University, fue profesor en UC Berkeley. Su artículo <em>"Fuzzy Sets"</em> (1965) en la revista <em>Information and Control</em> cambió para siempre el paradigma de la lógica matemática.</div>
+            <p>Antes de Zadeh, la lógica bivalente de Aristóteles (verdadero/falso) dominaba la computación. Zadeh argumentó que este enfoque era inadecuado para sistemas del mundo real que trabajan con conceptos vagos como "temperatura alta" o "velocidad moderada".</p>
+            <p><strong style="color:var(--accent-cyan);">Susan Haack</strong> (filosofa, nacida 1945) complementó la teoría en el plano epistemológico, argumentando en su obra <em>"Philosophy of Logics"</em> (1978) que la vaguedad es inherente al lenguaje natural y no puede eliminarse sin perder significado.</p>
+        </div>
+        <div>
+            <h3>// Línea de Tiempo</h3>
+            <div class="timeline">
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1920s</div><p>Jan Łukasiewicz propone la lógica trivalente (V, F, Posible). Primer antecedente formal.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1937</div><p>Max Black publica "Vagueness: An Exercise in Logical Analysis" — precursor directo.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1965</div><p>Zadeh publica <em>"Fuzzy Sets"</em>. Nace formalmente la Lógica Difusa.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1973</div><p>Zadeh introduce las reglas lingüísticas: "Si... Entonces..." con variables difusas.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1974</div><p>Mamdani y Assilian aplican lógica difusa al control de un motor de vapor. Primer sistema real.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1978</div><p>Susan Haack publica <em>"Philosophy of Logics"</em> — fundamentación epistemológica.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1987</div><p>Metro de Sendai (Japón) — primer tren controlado por lógica difusa. Revolución industrial.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">1990s</div><p>Sony, Hitachi y Siemens comercializan productos con lógica difusa: cámaras, lavadoras, ACs.</p></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">Hoy</div><p>Base de sistemas de IA, redes neuronales difusas, vehículos autónomos y diagnóstico médico.</p></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════ GALERÍA ══════════ -->
+</div><!-- /container -->
+<section class="gallery-section" id="galeria">
+    <h2 class="gallery-title">🖼️ Galería — Lógica Difusa en Acción</h2>
+    <p class="gallery-sub">Imágenes incrustadas · Click para ampliar · ← → para navegar</p>
+    <div class="gallery-grid">
+        
+        <div class="gal-card" onclick="lbOpen(1)">
+        <div class="img-placeholder">
+					  <img id="IA y redes Neuronales"
+						   src="img/logica-difusa/i-a-logica-difusa-rdes.jpg"
+						   class="img-full"
+						   alt=" Gráfico de complejidad exponencial"
+						   onclick="openLBImage(this.src, [
+                            'img/logica-difusa/fuzzy-logic.mp4',
+							'img/logica-difusa/logica-difusa-ingenieria.mp4'
+			                 ])"
+						   style="width:95%; cursor:zoom-in;">
+					  <p class="img-caption"> <br> </p>
+                   </div>
+                    <div class="gal-caption"><h4>la lógica difusa (o lógica borrosa) es uno de los pilares 
+                        fundamentales de la Inteligencia Artificial moderna</h4><p>Para conocer más detalles sobre su aplicación técnica en el campo de la
+                        informática, puedes consultar el tutorial de DataCamp sobre Lógica Difusa o explorar su implementación
+                        práctica a nivel de modelado en la documentación de Ultralytics</p></div>
+        </div>               	
+
+        <div class="gal-card" onclick="lbOpen(2)">
+           <div class="img-placeholder">
+					  <img id="Función de Membresía 3D" 
+						   src="img/logica-difusa/funcion-membresia.png"
+						   class="img-full"
+						   alt=" Superficie Difusa"
+						   onclick="openLBImage(this.src, [
+							 'img/logica-difusa/temp-logica-difusa.mp4',
+							 'img/logica-difusa/contr-temp-logi-difusa.mp4'
+						   ])"
+						   style="width:120%; cursor:zoom-in;">
+					  <p class="img-caption"><br> </p>
+					</div>
+			            <div class="gal-caption"><h4>Representación tridimensional de una  función de membresía</h4><p>suele darse cuando se evalúan dos variables
+                             de entrada simultáneamente (por ejemplo, Temperatura y Humedad)
+                             para determinar una salida o el grado de pertenencia a un conjunto difuso</p></div>		
+           		
+        </div>
+        <div class="gal-card" onclick="lbOpen(3)">
+            <div class="img-placeholder">
+						  <img id="Control de Velocidad"
+							   src="img/logica-difusa/logic-difus-predicion-ubicacion.png"
+							   class="img-full"
+							   alt=" Control de Velocidad"
+							   onclick="openLBImage(this.src, [
+								 'img/logica-difusa/posi-logi-difus.mp4',
+								 'img/logica-difusa/nivel-cotrol-logi-difu.mp4'
+							   ])"
+							   style="width:110%; cursor:zoom-in;">
+						  <p class="img-caption"><br> </p>
+					</div>  					
+            
+            <div class="gal-caption"><h4>Control de Velocidad con Lógica Difusa </h4>
+                <p>algoritmo que regula motores o mecanismos basándose en el razonamiento 
+                humano en lugar de ecuaciones matemáticas complejas. Utiliza reglas condicionales "Si-Entonces"
+                (ej. "Si el motor está muy lento, entonces aumentar mucho el voltaje") para gestionar la velocida.</p></div>
+        </div>
+        <div class="gal-card" onclick="lbOpen(4)">
+             <div class="img-placeholder">
+					  <img id="Control de Voltaje" 
+						   src="img/logica-difusa/logic-difus-control-voltaje.png"
+						   class="img-full"
+						   alt=" Control de Voltaje  Motor de Ventilador"
+						   onclick="openLBImage(this.src, [
+							 'img/logica-difusa/control-voltaje-logi.difu.mp4',
+							 'img/logica-difusa/Control-motor-trifásico-logica-difu.mp4'
+						   ])"
+						   style="width:100%; cursor:zoom-in;">
+					  <p class="img-caption"><br> </p>
+					</div>		       
+            
+            <div class="gal-caption"><h4>técnica que ajusta automáticamente los niveles de tensión</h4><p>
+                utilizando reglas basadas en el razonamiento humano en lugar de ecuaciones matemáticas complejas.
+                        Resulta ideal para sistemas no lineales o cargas fluctuantes, garantizando que el voltaje se mantenga 
+                        dentro de los límites operativos seguro</p></div>
+        </div>
+
+        <div class="gal-card" onclick="lbOpen(5)">
+            <div class="img-placeholder">
+					  <img id="Era Digital IA y Lógica Difusa" 
+						   src="img/logica-difusa/digital-i-a-logic-difusa.png" 
+						   class="img-full"
+						   alt=" Era Digital IA y Lógica Difusa"
+						   onclick="openLBImage(this.src, [
+							 'img/logica-difusa/i-a-digital-era-difusa-logica.mp4',
+							 'img/logica-difusa/ligic-difus-i-a-digital.mp4'
+						   ])"
+						   style="width:100%; cursor:zoom-in;">
+					  <p class="img-caption"><br> </p>
+					</div>		       
+            
+            <div class="gal-caption"><h4>En el mundo digital, los dispositivos enfrentan situaciones ambiguas.
+			           La lógica difusa traduce el lenguaje humano a reglas computacionales en tres pasos Fusificación,Inferencia,Desfusificación</h4><p>
+               Vehículos Autónomos:<br>
+							   Permite calcular distancias y velocidades para tomar decisiones de frenado o aceleración de forma suave y humana.
+				Internet de las Cosas (IoT):<br>
+				Controla electrodomésticos inteligentes (aires acondicionados, lavadoras) que ajustan su funcionamiento según el entorno.
+				Visión Artificial y Robótica:<br>
+				Ayuda a los sistemas a reconocer patrones y navegar en espacios complejos con obstáculos.
+				Finanzas: Evalúa riesgos y toma decisiones comerciales frente a mercados inestables</p></div>						 
+							  
+        </div>
+        
+        <div class="gal-card" onclick="lbOpen(6)">
+             <div class="img-placeholder">
+					  <img id="Aplicaciones Lógica Difusa" 
+						   src="img/logica-difusa/aplicaciones-logic-difus.png" 
+						   class="img-full"
+						   alt=" Aplicaciones Lógica Difusa"
+						   onclick="openLBImage(this.src, [
+							 'img/logica-difusa/logica-difus-aplicacion.mp4',
+							 'img/logica-difusa/logic-difus-maglev.mp4'
+						   ])"
+						   style="width:100%; cursor:zoom-in;">
+					  <p class="img-caption"><br> </p>
+			          </div>	                 
+			 <div class="gal-caption"><h4>Permite construir sistemas inteligentes basados en el razonamiento humano y en reglas lingüísticas sencillas.</h4><p>
+						<br>CONTROL DE SISTEMAS
+						Visión general: Emplea reglas del tipo SI-ENTONCES basadas en el conocimiento experto para dirigir procesos sin requerir modelos matemáticos sumamente complejos o ecuaciones tradicionales. 
+						Ejemplos: Ajuste de ciclos en lavadoras según la carga, regulación del aire acondicionado para mantener una temperatura óptima, o el frenado antibloqueo (ABS) y control de crucero en vehículos autónomos. 
+						<br>CLASIFICACIÓN
+						Visión general: Los clasificadores difusos agrupan datos u objetos basándose en grados de pertenencia, permitiendo que un elemento pertenezca a múltiples categorías simultáneamente con distintos niveles de certeza. 
+
+						Ejemplos: Reconocimiento de patrones, como la segmentación de imágenes o el reconocimiento facial, y evaluación de riesgos crediticios en el sector financiero. 
+						<br>DIAGNÓSTICO
+						Visión general: Gestiona la ambigüedad en los datos de entrada para extraer conclusiones lógicas, siendo vital cuando los síntomas o indicadores son vagos o se superponen. 
+						Ejemplos: Sistemas de soporte para decisiones médicas (por ejemplo, el diagnóstico de enfermedades o evaluación de síntomas) y diagnóstico de fallas en maquinaria industrial. 
+						LENGUAJE Y LINGÜÍSTICA (PROCESAMIENTO DEL LENGUAJE NATURAL)
+						Visión general: Permite que las máquinas procesen expresiones cualitativas y el lenguaje natural humano mediante "variables lingüísticas" (ej. temperatura: frío, templado, caliente), en lugar de depender únicamente de valores numéricos estrictos. 
+						Ejemplos: Sistemas de inteligencia artificial para la traducción automática, asistentes virtuales y motores de búsqueda que interpretan el significado semántico o la intención del usuario a través de adjetivos modificadores (ej. bastante, muy, poco)
+                        </p></div> 	 
+							  
+        </div>
+    </div>
+</section>
+<div class="container">
+
+<!-- ══════════ ENTORNO DE LA ÉPOCA ══════════ -->
+<div class="card" id="epoca">
+    <h2>🏛️ Entorno de la Época — Berkeley 1965</h2>
+    <div class="grid-2">
+        <div>
+            <div class="era-badge">Contexto histórico · 1960s</div>
+            <p>Cuando Zadeh propuso la lógica difusa en 1965, el mundo académico reaccionó con escepticismo. Los matemáticos formales consideraban la "vaguedad" un defecto, no una propiedad. La computación estaba dominada por el álgebra booleana estricta.</p>
+            <p>Zadeh trabajaba en el departamento de Ingeniería Eléctrica de UC Berkeley, durante la misma era en que nacía ARPANET (1969), el hombre llegaba a la luna (1969) y se desarrollaban los primeros sistemas expertos en IA.</p>
+            <div class="era-card">
+                <h3 style="font-size:0.95rem;margin-bottom:.5rem">Contexto tecnológico 1965:</h3>
+                <ul style="color:var(--text-muted);font-size:0.85rem;line-height:2;margin-left:1.2rem">
+                    <li>IBM System/360 — primer ordenador de propósito general masivo</li>
+                    <li>Moore's Law (1965) — Gordon Moore predice la duplicación de transistores</li>
+                    <li>BASIC (1964) — primer lenguaje de programación accesible</li>
+                    <li>Primer satélite comercial de comunicaciones (INTELSAT I, 1965)</li>
+                    <li>Lógica bivalente dominaba totalmente la computación</li>
+                </ul>
+            </div>
+        </div>
+        <div>
+            <div class="era-card" style="margin-bottom:1rem">
+                <h3 style="font-size:0.95rem;margin-bottom:.5rem;color:var(--accent-magenta)">¿Por qué era revolucionario?</h3>
+                <p style="font-size:0.88rem;">En 1965, decir que "A puede ser verdadero en un 0.7" era herético en matemáticas formales. La comunidad académica tardó 20 años en aceptar la lógica difusa, hasta que Japón demostró su utilidad industrial en los años 80.</p>
+            </div>
+            <div class="era-card" style="border-color:var(--accent-magenta)">
+                <h3 style="font-size:0.95rem;margin-bottom:.5rem;color:var(--accent-yellow)">La "guerra difusa"</h3>
+                <p style="font-size:0.88rem;">Los matemáticos William Kahan y Rudolf Kalman atacaron públicamente la teoría. Zadeh respondió: "El enemigo de la lógica difusa es la gente que diseña sistemas que solo saben de verdad y mentira." Hoy, esos sistemas han transformado la industria global.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<body>
+
+    <header>
+        <h1>Lógica Difusa</h1>
+        <div class="subtitle">Fuzzy Sets & Multivalued Logic</div>
+        <div class="authors">Lotfi A. Zadeh · Susan Haack · 1965</div>
+    </header>
+
+    <div class="container">
+
+        <!-- INTRO & CONCEPT -->
+        <div class="card">
+            <h2>El Fin de lo Rígido</h2>
+            <div class="grid-2">
+                <div>
+                    <p>En la lógica clásica (Aristotélica), una proposición es <strong>Verdadera (1)</strong> o <strong>Falsa (0)</strong>. Sin embargo, el lenguaje humano y el mundo real están llenos de vaguedades: "está un poco caliente", "el tren va bastante rápido".</p>
+                    <p><strong>Lotfi Zadeh</strong> propuso que las categorías rígidas son insuficientes. La Lógica Difusa permite valores de verdad intermedios (por ejemplo, 0.75 de verdad). Esto permite que las máquinas procesen conceptos subjetivos como lo hacen los humanos.</p>
+                    <p>Susan Haack complementó esto en la teoría del conocimiento, argumentando que la vaguedad no es un defecto, sino una propiedad esencial del razonamiento y el lenguaje.</p>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="crispVsFuzzy" width="400" height="250"></canvas>
+                    <div style="margin-top:1rem; font-size:0.9rem; color:var(--accent-cyan)">
+                        Interactivo: Mueve el slider para ver el "Grado de Pertenencia"
+                    </div>
+                    <input type="range" id="tempSlider" min="0" max="100" value="50">
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                        <span>Frío (0)</span>
+                        <span id="tempValue" style="color:var(--accent-magenta); font-weight:bold;">50°C</span>
+                        <span>Caliente (100)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUOTE -->
+        <div class="quote">
+            "La vaguedad no es un defecto del lenguaje, sino una característica necesaria para manejar la complejidad del mundo real." <br>
+            <span style="font-size:1rem; color:var(--text-muted);">— Lotfi A. Zadeh</span>
+        </div>
+
+        <!-- NUEVA SECCIÓN: LOS 4 PILARES DE LA LÓGICA DIFUSA -->
+        <div class="card">
+            <h2>🏛️ Los Cuatro Pilares Fundamentales</h2>
+            <p style="margin-bottom:2rem; text-align:center; font-size:1.1rem;">
+                La lógica difusa se sustenta en cuatro características esenciales que la distinguen de los sistemas rígidos tradicionales.
+            </p>
+            
+            <div class="grid-4">
+                <div class="pillar-card">
+                    <div class="pillar-number">01</div>
+                    <div class="pillar-icon">📊</div>
+                    <h3>Valores de Verdad Graduados</h3>
+                    <p>Entre el 0 (falso absoluto) y el 1 (verdadero absoluto), existen infinitos grados de verdad. Una proposición puede ser "verdadera en un 70%".</p>
+                    <div class="truth-bar">
+                        <div class="truth-fill" style="width: 70%">0.7</div>
+                    </div>
+                </div>
+                
+                <div class="pillar-card">
+                    <div class="pillar-number">02</div>
+                    <div class="pillar-icon">🎯</div>
+                    <h3>Conjuntos Difusos</h3>
+                    <p>Los elementos pertenecen parcialmente a los conjuntos. Juan puede pertenecer al conjunto "Altos" con grado 0.8, y a "Medianos" con 0.3.</p>
+                    <div style="margin-top:1rem; font-size:0.9rem; color:var(--accent-cyan);">
+                        Pertinencia gradual ≠ Probabilidad
+                    </div>
+                </div>
+                
+                <div class="pillar-card">
+                    <div class="pillar-number">03</div>
+                    <div class="pillar-icon">⚖️</div>
+                    <h3>Operadores Lógicos Difusos</h3>
+                    <p>AND, OR y NOT se redefinen. El AND difuso toma el mínimo, el OR el máximo, y el NOT resta de 1.</p>
+                    <div class="formula-box" style="font-size:0.9rem; margin-top:0.5rem;">
+                        μ(A AND B) = min(μA, μB)
+                    </div>
+                </div>
+                
+                <div class="pillar-card">
+                    <div class="pillar-number">04</div>
+                    <div class="pillar-icon">🔮</div>
+                    <h3>Lógica Aproximada</h3>
+                    <p>Inferencias basadas en verdades parciales. Si "Juan es bastante alto" y "Los altos son buenos jugadores", entonces "Juan es razonablemente buen jugador".</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: CASO JUAN ES ALTO -->
+        <div class="card" style="border: 2px solid var(--accent-orange);">
+            <h2 style="border-color: var(--accent-orange); color: var(--accent-orange);">👤 Caso de Estudio: "Juan es Alto"</h2>
+            <div class="grid-2">
+                <div>
+                    <p><strong>Análisis del Lenguaje Natural:</strong> En lógica clásica, "Juan es alto" sería una proposición binaria: verdadera o falsa. Pero ¿a partir de qué altura? Si Juan mide 1.79m, ¿es alto? ¿Y si mide 1.80m?</p>
+                    
+                    <p><strong>La transición gradual:</strong> La lógica difusa permite asignar grados de verdad:</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-main); line-height: 2;">
+                        <li>1.60m → <span style="color:var(--accent-magenta)">Grado 0.0</span> (Falso, no es alto)</li>
+                        <li>1.75m → <span style="color:var(--accent-yellow)">Grado 0.6</span> (Parcialmente alto)</li>
+                        <li>1.80m → <span style="color:var(--accent-cyan)">Grado 0.8</span> (Bastante alto)</li>
+                        <li>1.95m → <span style="color:var(--accent-green)">Grado 1.0</span> (Verdadero, definitivamente alto)</li>
+                    </ul>
+                    
+                    <div class="info-box" style="background: rgba(255, 102, 0, 0.1); border-left: 3px solid var(--accent-orange); padding: 1rem; margin-top: 1rem; border-radius: 0 8px 8px 0;">
+                        <strong>Contexto importa:</strong> En un país donde la media es 1.65m, 1.75m es "muy alto" (grado 0.9). En una selección de baloncesto, podría ser solo "medio" (grado 0.4).
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="juanHeightCanvas" width="400" height="300"></canvas>
+                    <div style="margin-top:1rem;">
+                        <label style="color:var(--text-muted); font-size:0.9rem;">Altura de Juan: <span id="juanHeightVal" style="color:var(--accent-orange); font-weight:bold; font-size:1.2rem;">1.75m</span></label>
+                        <input type="range" id="juanHeightSlider" min="150" max="210" value="175" step="1">
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted);">
+                            <span>1.50m</span>
+                            <span>1.80m</span>
+                            <span>2.10m</span>
+                        </div>
+                    </div>
+                    <div id="juanVerdict" style="margin-top:1rem; padding:1rem; background:rgba(0,0,0,0.5); border-radius:8px; text-align:center; font-size:1.1rem; color:var(--accent-cyan);">
+                        "Juan es parcialmente alto" <br>
+                        <span style="font-size:2rem; color:var(--accent-orange);">μ = 0.60</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEMBERSHIP FUNCTIONS -->
+        <div class="card">
+            <h2>Funciones de Pertenencia</h2>
+            <p>Para cuantificar la vaguedad, utilizamos funciones matemáticas que asignan a cada valor de entrada un grado de pertenencia entre 0 y 1.</p>
+            
+            <div class="grid-2">
+                <div class="canvas-container">
+                    <canvas id="membershipCanvas" width="400" height="300"></canvas>
+                    <div class="controls">
+                        <button class="active" onclick="setFunc('triangular')">Triangular</button>
+                        <button onclick="setFunc('trapezoidal')">Trapezoidal</button>
+                        <button onclick="setFunc('gaussian')">Gaussiana</button>
+                    </div>
+                </div>
+                <div>
+                    <h3 id="funcTitle">Triangular</h3>
+                    <p id="funcDesc">La forma más simple y computacionalmente eficiente. Define un rango con un pico claro.</p>
+                    
+                    <div class="formula-box" id="formulaBox">
+                        μ(x) = max(min((x-a)/(b-a), (c-x)/(c-b)), 0)
+                    </div>
+
+                    <p><strong>¿Por qué usarlas?</strong></p>
+                    <p>Permiten transformar entradas numéricas precisas (ej: 25°C) en conceptos difusos (ej: "Tibio" con grado 0.8) para que el sistema de inferencia pueda aplicar reglas lingüísticas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: OPERADORES LÓGICOS DIFUSOS -->
+        <div class="card">
+            <h2>⚖️ Operadores Lógicos Difusos: AND, OR, NOT</h2>
+            <p>En lógica clásica, AND y OR siguen tablas de verdad rígidas. En lógica difusa, operan sobre grados de membresía continuos.</p>
+            
+            <div class="operator-viz">
+                <div style="text-align:center;">
+                    <div class="set-circle" id="setA" style="border-color: var(--accent-cyan); background: rgba(0, 243, 255, 0.2);">
+                        <span class="set-label">Conjunto A</span>
+                        <div>
+                            <div class="membership-badge">μ(A) = <span id="valA">0.8</span></div>
+                        </div>
+                    </div>
+                    <input type="range" id="sliderA" min="0" max="100" value="80" style="width:100px; margin-top:1rem;" oninput="updateOperators()">
+                </div>
+                
+                <div style="font-size:3rem; color:var(--accent-yellow);" id="operatorSymbol">∩</div>
+                
+                <div style="text-align:center;">
+                    <div class="set-circle" id="setB" style="border-color: var(--accent-magenta); background: rgba(188, 19, 254, 0.2);">
+                        <span class="set-label" style="color:var(--accent-magenta);">Conjunto B</span>
+                        <div>
+                            <div class="membership-badge" style="background:var(--accent-magenta);">μ(B) = <span id="valB">0.6</span></div>
+                        </div>
+                    </div>
+                    <input type="range" id="sliderB" min="0" max="100" value="60" style="width:100px; margin-top:1rem;" oninput="updateOperators()">
+                </div>
+                
+                <div style="font-size:2rem; color:var(--accent-green);">=</div>
+                
+                <div style="text-align:center;">
+                    <div class="set-circle" id="setResult" style="border-color: var(--accent-green); background: rgba(0, 255, 102, 0.2); width: 180px; height: 180px;">
+                        <span class="set-label" style="color:var(--accent-green);">Resultado</span>
+                        <div style="text-align:center;">
+                            <div style="font-size:0.9rem; margin-bottom:0.5rem; color:var(--text-muted);" id="opName">AND (mínimo)</div>
+                            <div class="membership-badge" style="background:var(--accent-green); font-size:1.3rem; padding:0.5rem 1rem;" id="resultBadge">0.6</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls" style="margin-top:2rem;">
+                <button class="active" onclick="setOperator('and')" id="btnAnd">AND (mínimo)</button>
+                <button onclick="setOperator('or')" id="btnOr">OR (máximo)</button>
+                <button onclick="setOperator('not')" id="btnNot">NOT (complemento)</button>
+            </div>
+            
+            <div class="grid-2" style="margin-top:2rem;">
+                <div class="formula-box" id="opFormula">
+                    μ(A AND B) = min(μ(A), μ(B))<br>
+                    Ejemplo: min(0.8, 0.6) = 0.6
+                </div>
+                <div style="padding:1rem; background:rgba(0,0,0,0.3); border-radius:8px;">
+                    <strong style="color:var(--accent-cyan);">Interpretación:</strong>
+                    <p style="margin-top:0.5rem; font-size:0.9rem;">
+                        Si Juan es "alto" con fuerza 0.8 y "fuerte" con fuerza 0.6, entonces es "alto Y fuerte" con fuerza 0.6 (el más restrictivo prevalece).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: INFERENCIA APROXIMADA -->
+        <div class="card">
+            <h2>🧠 Inferencia Aproximada: Razonando con Verdades Parciales</h2>
+            <p>La lógica difusa permite el <strong>Modus Ponens Generalizado</strong>: si sabemos que una premisa es parcialmente cierta, la conclusión también lo será proporcionalmente.</p>
+            
+            <div style="background:rgba(0,0,0,0.3); padding:2rem; border-radius:12px; margin:2rem 0;">
+                <h3 style="text-align:center; margin-bottom:2rem; color:var(--accent-yellow);">Ejemplo: Sistema de Control de Temperatura</h3>
+                
+                <div class="inference-step">
+                    <div class="step-number">1</div>
+                    <div>
+                        <strong style="color:var(--accent-cyan);">Premisa 1 (Hecho):</strong><br>
+                        "La temperatura es <span style="color:var(--accent-orange);">bastante alta</span>"<br>
+                        <span style="font-size:0.9rem; color:var(--text-muted);">Grado de activación: 0.7</span>
+                    </div>
+                </div>
+                
+                <div style="text-align:center; font-size:2rem; color:var(--text-muted);">↓</div>
+                
+                <div class="inference-step">
+                    <div class="step-number">2</div>
+                    <div>
+                        <strong style="color:var(--accent-cyan);">Premisa 2 (Regla):</strong><br>
+                        <em>"Si la temperatura es alta, entonces el ventilador debe girar rápido"</em><br>
+                        <span style="font-size:0.9rem; color:var(--text-muted);">Regla difusa con peso 1.0</span>
+                    </div>
+                </div>
+                
+                <div style="text-align:center; font-size:2rem; color:var(--text-muted);">↓</div>
+                
+                <div class="inference-step">
+                    <div class="step-number">3</div>
+                    <div>
+                        <strong style="color:var(--accent-green);">Conclusión:</strong><br>
+                        "El ventilador debe girar <span style="color:var(--accent-orange);">razonablemente rápido</span>"<br>
+                        <span style="font-size:0.9rem; color:var(--text-muted);">Grado de salida: min(0.7, 1.0) = 0.7</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div>
+                    <h3>Ventajas sobre la lógica rígida:</h3>
+                    <ul style="color:var(--text-muted); margin-left:1.5rem; line-height:2;">
+                        <li>No requiere precisión exacta en las entradas</li>
+                        <li>Maneja contradicciones suaves (sistemas robustos)</li>
+                        <li>Interpola entre reglas (comportamiento suave)</li>
+                        <li>Modela el conocimiento experto humano</li>
+                    </ul>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="inferenceCanvas" width="400" height="250"></canvas>
+                    <p style="margin-top:0.5rem; font-size:0.85rem; color:var(--text-muted);">
+                        Visualización: La regla se "dispara" parcialmente según el grado de match
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: PROBABILIDAD VS POSIBILIDAD -->
+        <div class="card">
+            <h2>🎲 Probabilidad vs. Posibilidad: Certeza Absoluta</h2>
+            <p>Susan Haack destacó que la lógica difusa trata sobre <strong>vaguedad ontológica</strong> (grado de pertenencia), no sobre <strong>incertidumbre epistemológica</strong> (falta de conocimiento).</p>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Aspecto</th>
+                        <th>Probabilidad (Bayes)</th>
+                        <th>Lógica Difusa (Zadeh)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Naturaleza</strong></td>
+                        <td>Incertidumbre sobre ocurrencia de eventos</td>
+                        <td>Grado de pertenencia a categorías</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ejemplo</strong></td>
+                        <td>"Hay un 70% de probabilidad de lluvia mañana"</td>
+                        <td>"El clima está 70% húmedo ahora"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ley del Medio Excluido</strong></td>
+                        <td>Aplica (ocurre o no ocurre)</td>
+                        <td>No aplica (grados intermedios válidos)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Certeza</strong></td>
+                        <td>Raramente alcanzable (información limitada)</td>
+                        <td>Permite certezas graduales (0.8 es cierto en grado 0.8)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="quote" style="margin:2rem 0; font-size:1.2rem;">
+                "La certeza absoluta es rara vez alcanzable en el conocimiento humano cotidiano. La lógica difusa nos permite actuar racionalmente con verdades parciales."
+                <br><span style="font-size:0.9rem; color:var(--text-muted);">— Interpretación de Susan Haack sobre sistemas epistemológicos</span>
+            </div>
+        </div>
+
+        <!-- ARCHITECTURE -->
+        <div class="card">
+            <h2>Arquitectura del Sistema</h2>
+            <p>Un sistema de Lógica Difusa (FLS) transforma entradas precisas en salidas precisas pasando por un proceso de razonamiento aproximado.</p>
+            
+            <div class="architecture-flow">
+                <div class="flow-box">
+                    <strong style="color:var(--accent-cyan)">Entradas</strong><br>
+                    Datos Crisp<br>
+                    (Ej: Velocidad)
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-box" style="border-color:var(--accent-magenta)">
+                    <strong style="color:var(--accent-magenta)">Fuzzificación</strong><br>
+                    Conversión a<br>Grados [0,1]
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-box" style="border-color:var(--accent-green)">
+                    <strong style="color:var(--accent-green)">Inferencia</strong><br>
+                    Reglas "Si... Entonces"<br>
+                    (Motor Difuso)
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-box" style="border-color:var(--accent-orange)">
+                    <strong style="color:var(--accent-orange)">Defuzzificación</strong><br>
+                    Centroide / Promedio<br>de los Máximos
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-box">
+                    <strong style="color:var(--accent-cyan)">Salida</strong><br>
+                    Acción Crisp<br>
+                    (Ej: Frenar 20%)
+                </div>
+            </div>
+        </div>
+
+        <!-- SENDAI CASE STUDY -->
+        <div class="card case-study">
+            <h2>Caso Emblemático: Metro de Sendai (1987)</h2>
+            <div class="grid-2">
+                <div>
+                    <p>Antes de 1987, los trenes usaban controladores PID (Proporcional-Integral-Derivativo) que eran rígidos: o aceleraban mucho o frenaban mucho, causando incomodidad y desperdicio de energía.</p>
+                    <p><strong>Hitachi</strong> aplicó lógica difusa para programar el tren pensando como un conductor experto humano. En lugar de reglas matemáticas rígidas, el tren usaba reglas como:</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-main);">
+                        <li><em>"Si la velocidad es muy alta, entonces frena fuertemente."</em></li>
+                        <li><em>"Si la distancia a la parada es corta, entonces reduce potencia suavemente."</em></li>
+                    </ul>
+                    <p>El resultado fue un control suave que imitaba la intuición humana.</p>
+                </div>
+                <div>
+                    <div class="canvas-container" style="border-color:var(--accent-green)">
+                        <canvas id="trainCanvas" width="400" height="200"></canvas>
+                        <div style="margin-top:1rem; font-size:0.9rem;">Simulación de Suavidad: Fuzzy vs PID</div>
+                        <div style="display:flex; justify-content:center; gap:1rem; margin-top:0.5rem;">
+                            <span style="color:var(--accent-magenta)">— PID (Rígido)</span>
+                            <span style="color:var(--accent-green)">— Fuzzy (Suave)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <h4>10%</h4>
+                    <span>Menos consumo energético</span>
+                </div>
+                <div class="stat-item">
+                    <h4>2x</h4>
+                    <span>Mejor confort pasajeros</span>
+                </div>
+                <div class="stat-item">
+                    <h4>±10cm</h4>
+                    <span>Precisión de parada</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const crispVsFuzzyCanvas = document.getElementById('crispVsFuzzy');
+        const ctxCrisp = crispVsFuzzyCanvas.getContext('2d');
+        const membershipCanvas = document.getElementById('membershipCanvas');
+        const ctxMember = membershipCanvas.getContext('2d');
+        const trainCanvas = document.getElementById('trainCanvas');
+        const ctxTrain = trainCanvas.getContext('2d');
+        const juanCanvas = document.getElementById('juanHeightCanvas');
+        const ctxJuan = juanCanvas.getContext('2d');
+        const inferenceCanvas = document.getElementById('inferenceCanvas');
+        const ctxInference = inferenceCanvas.getContext('2d');
+
+        const tempSlider = document.getElementById('tempSlider');
+        const tempValue = document.getElementById('tempValue');
+        const juanSlider = document.getElementById('juanHeightSlider');
+        const juanHeightVal = document.getElementById('juanHeightVal');
+        const juanVerdict = document.getElementById('juanVerdict');
+        
+        let currentFunc = 'triangular';
+        let currentOperator = 'and';
+
+        // --- DRAW FUNCTIONS ---
+
+        function drawGrid(ctx, w, h) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            for(let i=0; i<w; i+=20) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,h); ctx.stroke(); }
+            for(let i=0; i<h; i+=20) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(w,i); ctx.stroke(); }
+            
+            // Axes
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(30, 20); ctx.lineTo(30, h-30); ctx.lineTo(w-10, h-30); ctx.stroke();
+            
+            ctx.fillStyle = '#8b9bb4';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('Grado μ(x)', 5, 15);
+            ctx.fillText('Valor x', w-50, h-10);
+        }
+
+        // 1. Crisp vs Fuzzy Comparison
+        function drawComparison(val) {
+            const w = crispVsFuzzyCanvas.width;
+            const h = crispVsFuzzyCanvas.height;
+            ctxCrisp.clearRect(0, 0, w, h);
+            drawGrid(ctxCrisp, w, h);
+
+            const mapX = (v) => 30 + (v / 100) * (w - 40);
+            const mapY = (v) => (h - 30) - (v / 1) * (h - 50);
+
+            // CRISP (Red) - Step function at 50
+            ctxCrisp.strokeStyle = '#ff0044';
+            ctxCrisp.lineWidth = 3;
+            ctxCrisp.shadowBlur = 10;
+            ctxCrisp.shadowColor = '#ff0044';
+            ctxCrisp.beginPath();
+            ctxCrisp.moveTo(mapX(0), mapY(0));
+            ctxCrisp.lineTo(mapX(49), mapY(0));
+            ctxCrisp.lineTo(mapX(49), mapY(1));
+            ctxCrisp.lineTo(mapX(100), mapY(1));
+            ctxCrisp.stroke();
+
+            ctxCrisp.fillStyle = '#ff0044';
+            ctxCrisp.font = 'bold 14px sans-serif';
+            ctxCrisp.fillText('LÓGICA CLÁSICA (Crisp)', 250, 50);
+
+            // FUZZY (Cyan) - Smooth curve (Sigmoid-ish)
+            ctxCrisp.strokeStyle = '#00f3ff';
+            ctxCrisp.shadowColor = '#00f3ff';
+            ctxCrisp.beginPath();
+            for(let x=0; x<=100; x+=2) {
+                // Sigmoid function centered at 50
+                let y = 1 / (1 + Math.exp(-0.1 * (x - 50)));
+                ctxCrisp.lineTo(mapX(x), mapY(y));
+            }
+            ctxCrisp.stroke();
+
+            ctxCrisp.fillStyle = '#00f3ff';
+            ctxCrisp.fillText('LÓGICA DIFUSA (Fuzzy)', 250, 80);
+
+            // Slider Value Indicator
+            const currentX = mapX(val);
+            const crispY = val > 50 ? 1 : 0;
+            const fuzzyY = 1 / (1 + Math.exp(-0.1 * (val - 50)));
+
+            // Crisp Dot
+            ctxCrisp.fillStyle = '#ff0044';
+            ctxCrisp.beginPath();
+            ctxCrisp.arc(currentX, mapY(crispY), 6, 0, Math.PI*2);
+            ctxCrisp.fill();
+
+            // Fuzzy Dot
+            ctxCrisp.fillStyle = '#00f3ff';
+            ctxCrisp.beginPath();
+            ctxCrisp.arc(currentX, mapY(fuzzyY), 6, 0, Math.PI*2);
+            ctxCrisp.fill();
+
+            // Labels
+            ctxCrisp.fillStyle = '#fff';
+            ctxCrisp.fillText(`Crisp: ${crispY}`, currentX + 10, mapY(crispY));
+            ctxCrisp.fillText(`Fuzzy: ${fuzzyY.toFixed(2)}`, currentX + 10, mapY(fuzzyY));
+        }
+
+        // 2. Membership Functions
+        function drawMembership() {
+            const w = membershipCanvas.width;
+            const h = membershipCanvas.height;
+            ctxMember.clearRect(0, 0, w, h);
+            drawGrid(ctxMember, w, h);
+
+            const mapX = (v) => 30 + (v / 100) * (w - 40);
+            const mapY = (v) => (h - 30) - (v / 1) * (h - 50);
+
+            ctxMember.lineWidth = 4;
+            ctxMember.shadowBlur = 15;
+
+            let color, title, desc, formula;
+
+            if (currentFunc === 'triangular') {
+                color = '#00ff66';
+                title = 'Triangular';
+                desc = 'La forma más simple. Definida por 3 puntos: inicio (a), pico (b), fin (c). Ideal para microcontroladores lentos.';
+                formula = 'μ(x) = max(min((x-a)/(b-a), (c-x)/(c-b)), 0)';
+                
+                ctxMember.strokeStyle = color;
+                ctxMember.shadowColor = color;
+                ctxMember.beginPath();
+                ctxMember.moveTo(mapX(20), mapY(0));
+                ctxMember.lineTo(mapX(50), mapY(1));
+                ctxMember.lineTo(mapX(80), mapY(0));
+                ctxMember.stroke();
+
+                // Fill
+                ctxMember.fillStyle = 'rgba(0, 255, 102, 0.2)';
+                ctxMember.fill();
+
+            } else if (currentFunc === 'trapezoidal') {
+                color = '#00f3ff';
+                title = 'Trapezoidal';
+                desc = 'Permite un rango de "verdad total" (meseta). Definida por 4 puntos. Útil para conceptos como "Templado" (entre 20 y 25 grados es 100% templado).';
+                formula = 'μ(x) = max(min((x-a)/(b-a), 1, (d-x)/(d-c)), 0)';
+
+                ctxMember.strokeStyle = color;
+                ctxMember.shadowColor = color;
+                ctxMember.beginPath();
+                ctxMember.moveTo(mapX(20), mapY(0));
+                ctxMember.lineTo(mapX(40), mapY(1));
+                ctxMember.lineTo(mapX(60), mapY(1));
+                ctxMember.lineTo(mapX(80), mapY(0));
+                ctxMember.stroke();
+
+                ctxMember.fillStyle = 'rgba(0, 243, 255, 0.2)';
+                ctxMember.fill();
+
+            } else if (currentFunc === 'gaussian') {
+                color = '#bc13fe';
+                title = 'Gaussiana';
+                desc = 'Curva suave y continua. Matemáticamente más compleja pero ofrece transiciones muy naturales. Controlada por media (c) y desviación (σ).';
+                formula = 'μ(x) = exp(-(x-c)² / (2σ²))';
+
+                ctxMember.strokeStyle = color;
+                ctxMember.shadowColor = color;
+                ctxMember.beginPath();
+                for(let x=0; x<=100; x++) {
+                    let y = Math.exp(-Math.pow(x - 50, 2) / (2 * Math.pow(15, 2)));
+                    ctxMember.lineTo(mapX(x), mapY(y));
+                }
+                ctxMember.stroke();
+
+                ctxMember.fillStyle = 'rgba(188, 19, 254, 0.2)';
+                ctxMember.fill();
+            }
+
+            document.getElementById('funcTitle').innerText = title;
+            document.getElementById('funcDesc').innerText = desc;
+            document.getElementById('formulaBox').innerText = formula;
+            document.getElementById('funcTitle').style.color = color;
+            document.getElementById('formulaBox').style.borderLeftColor = color;
+        }
+
+        // 3. Juan Height Visualization
+        function drawJuanHeight(heightCm) {
+            const w = juanCanvas.width;
+            const h = juanCanvas.height;
+            ctxJuan.clearRect(0, 0, w, h);
+            
+            // Background
+            ctxJuan.fillStyle = 'rgba(0,0,0,0.5)';
+            ctxJuan.fillRect(0,0,w,h);
+            
+            // Draw membership function for "Tall"
+            const mapX = (cm) => 30 + ((cm - 150) / 60) * (w - 60);
+            const mapY = (grade) => (h - 40) - (grade * (h - 80));
+            
+            // Draw axis
+            ctxJuan.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctxJuan.lineWidth = 1;
+            ctxJuan.beginPath(); ctxJuan.moveTo(30, h-40); ctxJuan.lineTo(w-30, h-40); ctxJuan.stroke();
+            ctxJuan.beginPath(); ctxJuan.moveTo(30, 20); ctxJuan.lineTo(30, h-40); ctxJuan.stroke();
+            
+            // Labels
+            ctxJuan.fillStyle = '#8b9bb4';
+            ctxJuan.font = '11px sans-serif';
+            ctxJuan.fillText('μ(Alto)', 5, 20);
+            ctxJuan.fillText('Altura (cm)', w-80, h-10);
+            
+            // Trapezoidal function for "Tall"
+            // Short: 150-170 (0), Medium: 170-175 (transition), Tall: 175-210 (1)
+            ctxJuan.strokeStyle = '#ff6600';
+            ctxJuan.lineWidth = 3;
+            ctxJuan.shadowBlur = 10;
+            ctxJuan.shadowColor = '#ff6600';
+            ctxJuan.beginPath();
+            ctxJuan.moveTo(mapX(150), mapY(0));
+            ctxJuan.lineTo(mapX(165), mapY(0));
+            ctxJuan.lineTo(mapX(180), mapY(1));
+            ctxJuan.lineTo(mapX(210), mapY(1));
+            ctxJuan.stroke();
+            ctxJuan.shadowBlur = 0;
+            
+            // Fill area
+            ctxJuan.fillStyle = 'rgba(255, 102, 0, 0.1)';
+            ctxJuan.lineTo(mapX(210), mapY(0));
+            ctxJuan.lineTo(mapX(165), mapY(0));
+            ctxJuan.fill();
+            
+            // Calculate membership
+            let membership = 0;
+            if(heightCm <= 165) membership = 0;
+            else if(heightCm >= 180) membership = 1;
+            else membership = (heightCm - 165) / 15;
+            
+            // Draw current position
+            const cx = mapX(heightCm);
+            const cy = mapY(membership);
+            
+            ctxJuan.fillStyle = '#00f3ff';
+            ctxJuan.beginPath();
+            ctxJuan.arc(cx, cy, 8, 0, Math.PI*2);
+            ctxJuan.fill();
+            
+            // Line to axis
+            ctxJuan.strokeStyle = '#00f3ff';
+            ctxJuan.setLineDash([5, 5]);
+            ctxJuan.lineWidth = 1;
+            ctxJuan.beginPath(); ctxJuan.moveTo(cx, cy); ctxJuan.lineTo(cx, h-40); ctxJuan.stroke();
+            ctxJuan.beginPath(); ctxJuan.moveTo(cx, cy); ctxJuan.lineTo(30, cy); ctxJuan.stroke();
+            ctxJuan.setLineDash([]);
+            
+            // Height label on axis
+            ctxJuan.fillStyle = '#00f3ff';
+            ctxJuan.font = 'bold 12px sans-serif';
+            ctxJuan.fillText(heightCm + 'cm', cx - 15, h-20);
+            
+            // Update verdict text
+            let label = "";
+            let color = "";
+            if(membership < 0.2) { label = "No es alto"; color = "#ff0044"; }
+            else if(membership < 0.5) { label = "Ligeramente alto"; color = "#ffd700"; }
+            else if(membership < 0.8) { label = "Bastante alto"; color = "#00f3ff"; }
+            else { label = "Definitivamente alto"; color = "#00ff66"; }
+            
+            juanVerdict.innerHTML = `"${label}"<br><span style="font-size:2rem; color:${color};">μ = ${membership.toFixed(2)}</span>`;
+        }
+
+        // 4. Operators Visualization
+        function updateOperators() {
+            const valA = parseInt(document.getElementById('sliderA').value) / 100;
+            const valB = parseInt(document.getElementById('sliderB').value) / 100;
+            
+            document.getElementById('valA').textContent = valA.toFixed(2);
+            document.getElementById('valB').textContent = valB.toFixed(2);
+            
+            let result = 0;
+            let formula = "";
+            let explanation = "";
+            
+            if(currentOperator === 'and') {
+                result = Math.min(valA, valB);
+                document.getElementById('operatorSymbol').textContent = '∩';
+                document.getElementById('opName').textContent = 'AND (mínimo)';
+                formula = `μ(A AND B) = min(${valA.toFixed(2)}, ${valB.toFixed(2)}) = ${result.toFixed(2)}`;
+                explanation = `El operador AND toma el valor mínimo. Representa la intersección: para que "A y B" sea cierto, ambos deben serlo, por lo que prevalece el más débil.`;
+            } else if(currentOperator === 'or') {
+                result = Math.max(valA, valB);
+                document.getElementById('operatorSymbol').textContent = '∪';
+                document.getElementById('opName').textContent = 'OR (máximo)';
+                formula = `μ(A OR B) = max(${valA.toFixed(2)}, ${valB.toFixed(2)}) = ${result.toFixed(2)}`;
+                explanation = `El operador OR toma el valor máximo. Representa la unión: basta con que uno de los dos sea cierto para que la proposición tenga valor.`;
+            } else if(currentOperator === 'not') {
+                result = 1 - valA; // NOT solo opera en A
+                document.getElementById('operatorSymbol').textContent = '¬';
+                document.getElementById('opName').textContent = 'NOT (complemento)';
+                formula = `μ(NOT A) = 1 - ${valA.toFixed(2)} = ${result.toFixed(2)}`;
+                explanation = `El operador NOT calcula el complemento. Si A es cierto en 0.8, entonces "no A" es cierto en 0.2.`;
+            }
+            
+            document.getElementById('resultBadge').textContent = result.toFixed(2);
+            document.getElementById('opFormula').innerHTML = `${formula}<br><span style="color:var(--text-muted); font-size:0.9rem; display:block; margin-top:0.5rem;">${explanation}</span>`;
+            
+            // Update visual circles
+            const setA = document.getElementById('setA');
+            const setB = document.getElementById('setB');
+            const setResult = document.getElementById('setResult');
+            
+            setA.style.opacity = 0.3 + (valA * 0.7);
+            if(currentOperator !== 'not') {
+                setB.style.opacity = 0.3 + (valB * 0.7);
+                setResult.style.opacity = 0.3 + (result * 0.7);
+            } else {
+                setB.style.opacity = 0.3;
+                setResult.style.opacity = 0.3 + (result * 0.7);
+            }
+        }
+
+        function setOperator(op) {
+            currentOperator = op;
+            document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn' + op.charAt(0).toUpperCase() + op.slice(1)).classList.add('active');
+            updateOperators();
+        }
+
+        // 5. Inference Visualization
+        function drawInference() {
+            const w = inferenceCanvas.width;
+            const h = inferenceCanvas.height;
+            ctxInference.clearRect(0, 0, w, h);
+            
+            // Draw three membership functions
+            const mapX = (x) => 30 + x * (w - 60) / 100;
+            const mapY = (y) => h - 40 - y * (h - 80);
+            
+            // Input: Temperature (High)
+            ctxInference.strokeStyle = '#ff6600';
+            ctxInference.lineWidth = 3;
+            ctxInference.beginPath();
+            ctxInference.moveTo(mapX(30), mapY(0));
+            ctxInference.lineTo(mapX(50), mapY(0));
+            ctxInference.lineTo(mapX(70), mapY(1));
+            ctxInference.lineTo(mapX(90), mapY(1));
+            ctxInference.stroke();
+            ctxInference.fillStyle = '#ff6600';
+            ctxInference.font = '12px sans-serif';
+            ctxInference.fillText('Temp. Alta', mapX(60), mapY(1) - 10);
+            
+            // Current input (70% high)
+            const inputLevel = 0.7;
+            ctxInference.fillStyle = 'rgba(255, 102, 0, 0.3)';
+            ctxInference.fillRect(mapX(0), mapY(inputLevel), w-60, mapY(0) - mapY(inputLevel));
+            
+            // Rule strength line
+            ctxInference.strokeStyle = '#00f3ff';
+            ctxInference.setLineDash([5, 5]);
+            ctxInference.lineWidth = 2;
+            ctxInference.beginPath(); ctxInference.moveTo(mapX(70), mapY(inputLevel)); ctxInference.lineTo(mapX(100), mapY(inputLevel)); ctxInference.stroke();
+            ctxInference.setLineDash([]);
+            
+            // Output: Fan Speed (Fast)
+            ctxInference.strokeStyle = '#00ff66';
+            ctxInference.lineWidth = 3;
+            ctxInference.beginPath();
+            ctxInference.moveTo(mapX(120), mapY(0));
+            ctxInference.lineTo(mapX(140), mapY(0));
+            ctxInference.lineTo(mapX(160), mapY(1));
+            ctxInference.lineTo(mapX(180), mapY(1));
+            ctxInference.stroke();
+            ctxInference.fillStyle = '#00ff66';
+            ctxInference.fillText('Ventilador Rápido', mapX(150), mapY(1) - 10);
+            
+            // Clipped output
+            ctxInference.fillStyle = 'rgba(0, 255, 102, 0.3)';
+            ctxInference.fillRect(mapX(140), mapY(inputLevel), mapX(20), mapY(0) - mapY(inputLevel));
+            
+            // Labels
+            ctxInference.fillStyle = '#8b9bb4';
+            ctxInference.fillText('Entrada', mapX(40), h-10);
+            ctxInference.fillText('Salida', mapX(150), h-10);
+        }
+
+        // 3. Train Simulation (Fuzzy vs PID)
+        let trainTime = 0;
+        function drawTrain() {
+            const w = trainCanvas.width;
+            const h = trainCanvas.height;
+            ctxTrain.clearRect(0, 0, w, h);
+            
+            // Background
+            ctxTrain.fillStyle = 'rgba(0,0,0,0.5)';
+            ctxTrain.fillRect(0,0,w,h);
+
+            // Grid
+            ctxTrain.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctxTrain.lineWidth = 1;
+            for(let i=0; i<w; i+=20) { ctxTrain.beginPath(); ctxTrain.moveTo(i,0); ctxTrain.lineTo(i,h); ctxTrain.stroke(); }
+            for(let i=0; i<h; i+=20) { ctxTrain.beginPath(); ctxTrain.moveTo(0,i); ctxTrain.lineTo(w,i); ctxTrain.stroke(); }
+
+            // Simulate Speed Graph
+            const mapX = (t) => 20 + (t / 60) * (w - 40);
+            const mapY = (v) => (h - 20) - (v / 100) * (h - 40);
+
+            // PID (Jagged)
+            ctxTrain.strokeStyle = '#ff00aa';
+            ctxTrain.lineWidth = 2;
+            ctxTrain.beginPath();
+            for(let t=0; t<trainTime; t++) {
+                let v = 0;
+                if (t < 20) v = t * 4 + Math.sin(t)*5; // Overshoot
+                else if (t < 40) v = 80 + Math.sin(t*2)*8; // Oscillation
+                else v = Math.max(0, 80 - (t-40)*4 + Math.sin(t)*3);
+                ctxTrain.lineTo(mapX(t), mapY(v));
+            }
+            ctxTrain.stroke();
+
+            // Fuzzy (Smooth)
+            ctxTrain.strokeStyle = '#00ff66';
+            ctxTrain.lineWidth = 3;
+            ctxTrain.beginPath();
+            for(let t=0; t<trainTime; t++) {
+                let v = 0;
+                if (t < 20) v = t * 4; // Smooth accel
+                else if (t < 40) v = 80; // Constant
+                else v = Math.max(0, 80 - (t-40)*4); // Smooth decel
+                ctxTrain.lineTo(mapX(t), mapY(v));
+            }
+            ctxTrain.stroke();
+
+            // Train Icon
+            if(trainTime > 0) {
+                const currentT = Math.min(trainTime, 60);
+                const trainX = mapX(currentT);
+                const trainY = mapY(80); // Simplified position
+                
+                ctxTrain.fillStyle = '#fff';
+                ctxTrain.font = '20px sans-serif';
+                ctxTrain.fillText('🚄', trainX - 10, trainY - 10);
+            }
+
+            // Labels
+            ctxTrain.fillStyle = '#fff';
+            ctxTrain.font = '12px sans-serif';
+            ctxTrain.fillText('Velocidad', 10, 20);
+            ctxTrain.fillText('Tiempo', w-50, h-10);
+
+            trainTime += 0.5;
+            if(trainTime > 70) trainTime = 0;
+            
+            requestAnimationFrame(drawTrain);
+        }
+
+        // --- EVENT LISTENERS ---
+
+        tempSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            tempValue.innerText = val + '°C';
+            drawComparison(val);
+        });
+
+        juanSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            juanHeightVal.innerText = (val / 100).toFixed(2) + 'm';
+            drawJuanHeight(val);
+        });
+
+        function setFunc(type) {
+            currentFunc = type;
+            document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            drawMembership();
+        }
+
+        // --- INIT ---
+        window.onload = function() {
+            drawComparison(50);
+            drawMembership();
+            drawTrain();
+            drawJuanHeight(175);
+            updateOperators();
+            drawInference();
+        };
+
+        // ── LIGHTBOX + IMAGEN → PLAYLIST ──
+		let playlist     = [];
+		let currentVideo = 0;
+		let lbPhase      = 'idle';
+
+		function openLBImage(imgSrc, videos) {
+		  playlist = videos;
+		  lbPhase  = 'image';
+
+		  const img = document.getElementById('lb-img');
+		  img.src           = imgSrc;
+		  img.style.display = 'block';
+		  img.onclick       = startPlaylist;
+
+		  document.getElementById('lb-playlist').style.display = 'none';
+		  document.getElementById('lb-hint').style.display     = 'block';
+		  document.getElementById('lightbox').style.cursor     = 'default';
+		  document.getElementById('lightbox').onclick          = null;
+		  document.getElementById('lightbox').classList.add('open');
+		  document.body.style.overflow = 'hidden';
+		}
+
+		function startPlaylist(e) {
+		  if (e) e.stopPropagation();
+		  lbPhase      = 'video';
+		  currentVideo = 0;
+
+		  document.getElementById('lb-img').style.display      = 'none';
+		  document.getElementById('lb-hint').style.display     = 'none';
+		  document.getElementById('lb-playlist').style.display = 'flex';
+		  document.getElementById('lightbox').style.cursor     = 'zoom-out';
+		  document.getElementById('lightbox').onclick          = closeLB;
+
+		  loadVideo(currentVideo);
+		}
+
+		function loadVideo(index) {
+		  const video = document.getElementById('lb-video');
+		  video.querySelector('source').src = playlist[index];
+		  video.load();
+		  video.play();
+		  document.getElementById('lb-counter').textContent =
+			`${index + 1} / ${playlist.length}`;
+		  // actualiza botón pausa
+		  document.querySelector('[onclick="togglePause(event)"]').textContent = '⏸ Pausa';
+		}
+
+		function togglePause(e) {
+		  e.stopPropagation();
+		  const video = document.getElementById('lb-video');
+		  const btn   = document.querySelector('[onclick="togglePause(event)"]');
+		  if (video.paused) {
+			video.play();
+			btn.textContent = '⏸ Pausa';
+		  } else {
+			video.pause();
+			btn.textContent = '▶ Reanudar';
+		  }
+		}
+
+		function nextVideo(e) {
+		  e.stopPropagation();
+		  if (currentVideo < playlist.length - 1) {
+			currentVideo++;
+			loadVideo(currentVideo);
+		  }
+		}
+
+		function prevVideo(e) {
+		  e.stopPropagation();
+		  if (currentVideo > 0) {
+			currentVideo--;
+			loadVideo(currentVideo);
+		  }
+		}
+
+		function closeLB() {
+		  const video = document.getElementById('lb-video');
+		  if (video) { video.pause(); video.currentTime = 0; }
+		  const pl   = document.getElementById('lb-playlist');
+		  const img  = document.getElementById('lb-img');
+		  const hint = document.getElementById('lb-hint');
+		  const lb   = document.getElementById('lightbox');
+		  if (pl)   pl.style.display   = 'none';
+		  if (img)  img.style.display  = 'none';
+		  if (hint) hint.style.display = 'none';
+		  if (lb)   lb.classList.remove('open');
+		  document.body.style.overflow = '';
+		  lbPhase = 'idle';
+		}
+
+		// avance automático
+		document.getElementById('lb-video').addEventListener('ended', () => {
+		  if (currentVideo < playlist.length - 1) {
+			currentVideo++;
+			loadVideo(currentVideo);
+		  } else {
+			closeLB();
+		  }
+		});
+
+		// teclado — captura en document Y en window
+		function handleKey(e) {
+		  if (lbPhase === 'idle') return;     // ← solo actúa si el lightbox está abierto
+		  if (e.key === 'Escape') {
+			e.preventDefault();
+			e.stopPropagation();
+			closeLB();
+			return;
+		  }
+		  if (lbPhase === 'video') {
+			if (e.key === 'ArrowRight') nextVideo(e);
+			if (e.key === 'ArrowLeft')  prevVideo(e);
+			if (e.key === ' ') { e.preventDefault(); togglePause(e); }
+		  }
+		  if (lbPhase === 'image' && e.key === 'Enter') startPlaylist(null);
+		}
+
+		window.addEventListener('keydown',   handleKey, true); // ← true = fase captura
+		document.addEventListener('keydown', handleKey, true); // ← doble cobertura
+
+		document.getElementById('lb-video').addEventListener('click', e => e.stopPropagation());
+		document.getElementById('lb-img').addEventListener('click',   e => e.stopPropagation());
+
+
+
+
+
+    </script>
+    
+
+			<div id="lightbox">
+			  <button id="lb-close" onclick="closeLB()">✕</button>
+			  <span id="lb-hint">🎬 Clic para ver los videos</span>
+
+			  <img id="lb-img" src="" alt="" style="display:none">
+
+			  <div id="lb-playlist" style="display:none; flex-direction:column; align-items:center; width:100%;">
+				
+				<!-- SIN controls — los ponemos nosotros -->
+				<video id="lb-video" style="width:92vw; height:92vh; object-fit:contain; display:block; margin:0 auto;">
+				  <source src="" type="video/mp4">
+				</video>
+
+				<div id="lb-playlist-nav">
+				  <button class="lb-nav-btn" onclick="prevVideo(event)">⬅ Anterior</button>
+				  <button class="lb-nav-btn" onclick="togglePause(event)">⏸ Pausa</button>
+				  <span id="lb-counter" style="color:white;">1 / 5</span>
+				  <button class="lb-nav-btn" onclick="nextVideo(event)">Siguiente ➡</button>
+				  <button class="lb-nav-btn lb-nav-close" onclick="closeLB()">✕ Cerrar</button>
+				</div>
+
+			  </div>
+			</div>
+			</div>
+
+</body>
+
+</html>

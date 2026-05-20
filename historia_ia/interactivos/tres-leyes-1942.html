@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Las Tres Leyes de la Robótica · Isaac Asimov</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Quicksand:wght@300;400;600;700&display=swap');
+
+  :root {
+    --robot-blue: #3a7bd5;
+    --robot-dark: #1a3a5c;
+    --sky-light: #a8d8ea;
+    --sky-mid: #7ec8e3;
+    --warm-orange: #f5a623;
+    --warm-yellow: #ffeaa7;
+    --green-soft: #a8e6cf;
+    --purple-accent: #6c5ce7;
+    --white: #ffffff;
+    --dark: #0a1628;
+    --glass: rgba(255,255,255,0.08);
+
+    --chasis-front: #2a6bcc;
+    --chasis-side:  #1a4a99;
+    --chasis-top:   #4a8de8;
+    --metal-sheen:  linear-gradient(135deg,#6aadff 0%,#1a3a8c 40%,#3a7bd5 70%,#0a1a4c 100%);
+    --actuator-col: #1e56a0;
+    --cpu-col:      #3a7bd5;
+    --role-hue:     210;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+    min-height: 100vh;
+    perspective: 1200px;
+  }
+
+  .sky-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background: linear-gradient(180deg,
+      #0a1628 0%, #1a3a5c 30%, #2a5a8c 55%,
+      #7ec8e3 75%, #a8d8ea 90%, #d4efdf 100%);
+    transition: background 1.5s ease;
+  }
+  .stars { position: fixed; inset: 0; z-index: 1; overflow: hidden; }
+  .star {
+    position: absolute; width: 2px; height: 2px;
+    background: #fff; border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:.2;transform:scale(1)}
+    50%{opacity:1;transform:scale(1.5)}
+  }
+  .clouds { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    filter: blur(40px);
+    animation: floatCloud var(--speed,60s) linear infinite;
+  }
+  @keyframes floatCloud {
+    from{transform:translateX(-300px)}
+    to{transform:translateX(calc(100vw + 300px))}
+  }
+
+  .main-content {
+    position: relative; z-index: 10;
+    max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem;
+  }
+
+  .hero { text-align: center; padding: 3rem 1rem 2rem; position: relative; }
+  .hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.8rem,5vw,3.2rem); font-weight: 900;
+    background: linear-gradient(135deg,var(--robot-blue),var(--sky-mid),var(--warm-orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem;
+    filter: drop-shadow(0 0 20px rgba(58,123,213,.4));
+  }
+  .hero .subtitle { font-size:1rem;color:var(--sky-light);opacity:.8;letter-spacing:.3em;text-transform:uppercase;margin-bottom:.5rem; }
+  .hero .author { font-size:.85rem;color:var(--warm-orange);font-style:italic; }
+
+  .scene-3d-container {
+    width: 100%; max-width: 760px; height: 400px;
+    margin: 2rem auto;
+    perspective: 1100px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .role-badge {
+    position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+    font-family: 'Orbitron', sans-serif; font-size: .75rem; letter-spacing: .2em;
+    padding: .45rem 1.6rem; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(10px);
+    background: rgba(0,0,0,.45);
+    white-space: nowrap; z-index: 20;
+    transition: all .6s ease;
+  }
+  .role-badge .role-icon { margin-right: .4rem; font-size: 1rem; }
+
+  .scene-3d {
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    position: relative;
+  }
+
+  .robot-wrapper {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    transform-style: preserve-3d;
+    width: 200px; height: 300px;
+    margin-left: -40px;
+  }
+
+  .chasis {
+    position: absolute;
+    width: 96px; height: 100px;
+    left: 52px; top: 90px;
+    transform-style: preserve-3d;
+    transform: translateZ(0);
+  }
+  .chasis-front {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg,#5aabff 0%,#2160cc 35%,#0e3a8a 100%);
+    border-radius: 14px 14px 10px 10px;
+    border: 1.5px solid rgba(255,255,255,.18);
+    box-shadow: 0 0 28px rgba(58,123,213,.5), inset 0 2px 8px rgba(255,255,255,.12);
+    backface-visibility: hidden;
+    transform: translateZ(22px);
+  }
+  .chasis-panel {
+    position: absolute;
+    width: 52px; height: 28px;
+    left: 22px; top: 28px;
+    background: rgba(0,10,30,.65);
+    border-radius: 7px;
+    border: 1px solid rgba(100,180,255,.3);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 0 5px;
+    transform: translateZ(1px);
+  }
+  .panel-led {
+    width: 7px; height: 7px; border-radius: 50%;
+    animation: ledPulse 1.8s ease-in-out infinite;
+  }
+  .led-r { background:#e74c3c; animation-delay:0s; }
+  .led-g { background:#2ecc71; animation-delay:.4s; }
+  .led-b { background:#3498db; animation-delay:.8s; }
+  .led-y { background:#f1c40f; animation-delay:1.2s; }
+  @keyframes ledPulse {
+    0%,100%{opacity:.4;transform:scale(1)}
+    50%{opacity:1;transform:scale(1.4);box-shadow:0 0 8px currentColor}
+  }
+  .chasis-right {
+    position: absolute;
+    width: 44px; height: 100px;
+    top: 0; left: 96px;
+    background: linear-gradient(180deg,#1a4a99 0%,#0a2a66 100%);
+    border-radius: 0 10px 10px 0;
+    border: 1px solid rgba(255,255,255,.08);
+    transform: rotateY(90deg) translateZ(22px);
+    transform-origin: left center;
+    backface-visibility: hidden;
+    box-shadow: inset -4px 0 12px rgba(0,0,0,.4);
+  }
+  .chasis-left {
+    position: absolute;
+    width: 44px; height: 100px;
+    top: 0; left: 0;
+    background: linear-gradient(180deg,#1a4a99 0%,#0a2a66 100%);
+    border-radius: 10px 0 0 10px;
+    border: 1px solid rgba(255,255,255,.08);
+    transform: rotateY(-90deg) translateZ(22px);
+    transform-origin: right center;
+    backface-visibility: hidden;
+    box-shadow: inset 4px 0 12px rgba(0,0,0,.4);
+  }
+  .chasis-top {
+    position: absolute;
+    width: 96px; height: 44px;
+    top: 0; left: 0;
+    background: linear-gradient(135deg,#4a8de8 0%,#2160cc 100%);
+    border-radius: 14px 14px 0 0;
+    transform: rotateX(90deg) translateZ(-22px);
+    transform-origin: bottom center;
+    backface-visibility: hidden;
+    box-shadow: 0 -4px 12px rgba(74,141,232,.4);
+  }
+  .chasis-back {
+    position: absolute; width:96px; height:100px; left:0; top:0;
+    background: linear-gradient(160deg,#0e2a66 0%,#0a1a44 100%);
+    border-radius: 14px 14px 10px 10px;
+    transform: rotateY(180deg) translateZ(22px);
+    backface-visibility: hidden;
+  }
+
+  .cpu-head {
+    position: absolute;
+    width: 82px; height: 76px;
+    left: 59px; top: 4px;
+    transform-style: preserve-3d;
+  }
+  .head-front {
+    position: absolute; inset: 0;
+    background: linear-gradient(150deg,#5aabff 0%,#2160cc 40%,#1a3a7a 100%);
+    border-radius: 20px 20px 14px 14px;
+    border: 1.5px solid rgba(255,255,255,.2);
+    box-shadow: 0 0 30px rgba(58,123,213,.6), inset 0 2px 10px rgba(255,255,255,.1);
+    transform: translateZ(20px);
+    backface-visibility: hidden;
+  }
+  .antenna {
+    position: absolute; top: -22px; left: 36px;
+    width: 10px; height: 22px;
+    background: linear-gradient(180deg,#ffd700,#cc9900);
+    border-radius: 5px 5px 2px 2px;
+    transform: translateZ(20px);
+    box-shadow: 0 0 12px #ffd700;
+    animation: antennaPulse 1.8s ease-in-out infinite;
+  }
+  .antenna::after {
+    content:''; position:absolute;
+    width:14px;height:14px; border-radius:50%;
+    background:radial-gradient(circle,#fff 10%,#ffd700 50%,transparent 75%);
+    top:-12px; left:-2px;
+    animation: antennaBall 1.8s ease-in-out infinite;
+  }
+  @keyframes antennaPulse{ 0%,100%{box-shadow:0 0 8px #ffd700} 50%{box-shadow:0 0 20px #ffd700,0 0 40px rgba(255,215,0,.4)} }
+  @keyframes antennaBall{ 0%,100%{opacity:.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.3)} }
+
+  .cpu-eye {
+    position: absolute; top: 22px;
+    width: 18px; height: 18px;
+    transform: translateZ(2px);
+  }
+  .cpu-eye.left { left: 12px; }
+  .cpu-eye.right { right: 12px; }
+  .eye-outer {
+    width:18px;height:18px; border-radius:50%;
+    background: radial-gradient(circle,#e8f8ff 0%,#a8d8ff 40%,#3a7bd5 70%,#0a2a5c 100%);
+    box-shadow: 0 0 14px rgba(255,255,255,.9), inset 0 0 6px rgba(0,50,120,.5);
+    animation: eyeGlow3d 3s ease-in-out infinite;
+    position: relative;
+  }
+  .eye-pupil {
+    position:absolute; width:8px;height:8px; border-radius:50%;
+    background:#0a0a2a; top:5px; left:5px;
+    animation: pupil3d 5s ease-in-out infinite;
+  }
+  .eye-glint {
+    position:absolute; width:4px;height:4px; border-radius:50%;
+    background:#fff; top:3px; left:3px; opacity:.8;
+  }
+  @keyframes eyeGlow3d {
+    0%,100%{box-shadow:0 0 10px rgba(255,255,255,.7),inset 0 0 4px rgba(0,50,120,.4)}
+    50%{box-shadow:0 0 22px rgba(255,255,255,1),0 0 40px rgba(100,180,255,.5),inset 0 0 8px rgba(0,50,120,.6)}
+  }
+  @keyframes pupil3d {
+    0%,100%{transform:translate(0,0)}
+    20%{transform:translate(2px,-1px)}
+    40%{transform:translate(-1px,2px)}
+    60%{transform:translate(2px,1px)}
+    80%{transform:translate(-2px,-1px)}
+  }
+  .cpu-mouth {
+    position:absolute; bottom:12px; left:18px;
+    width:46px; height:6px;
+    background: rgba(255,255,255,.15);
+    border-radius:3px;
+    border: 1px solid rgba(255,255,255,.25);
+    overflow: hidden;
+    transform: translateZ(2px);
+  }
+  .mouth-bar {
+    position:absolute; top:1px; height:4px; border-radius:2px;
+    background: rgba(100,200,255,.7);
+    animation: mouthWave 1.2s ease-in-out infinite;
+  }
+  .mouth-bar:nth-child(1){left:4px;width:6px;animation-delay:0s}
+  .mouth-bar:nth-child(2){left:12px;width:8px;animation-delay:.15s}
+  .mouth-bar:nth-child(3){left:22px;width:5px;animation-delay:.3s}
+  .mouth-bar:nth-child(4){left:29px;width:9px;animation-delay:.1s}
+  .mouth-bar:nth-child(5){left:40px;width:4px;animation-delay:.25s}
+  @keyframes mouthWave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.6)}}
+
+  .head-right {
+    position:absolute; width:40px;height:76px; top:0; left:82px;
+    background:linear-gradient(180deg,#1a4a99,#0a2a55);
+    border-radius:0 14px 14px 0;
+    transform:rotateY(90deg) translateZ(20px);
+    transform-origin:left center;
+    backface-visibility:hidden;
+  }
+  .head-left {
+    position:absolute; width:40px;height:76px; top:0; left:0;
+    background:linear-gradient(180deg,#1a4a99,#0a2a55);
+    border-radius:14px 0 0 14px;
+    transform:rotateY(-90deg) translateZ(20px);
+    transform-origin:right center;
+    backface-visibility:hidden;
+  }
+  .head-top {
+    position:absolute; width:82px;height:40px; top:0; left:0;
+    background:linear-gradient(135deg,#4a8de8,#2160cc);
+    border-radius:20px 20px 0 0;
+    transform:rotateX(90deg) translateZ(-20px);
+    transform-origin:bottom center;
+    backface-visibility:hidden;
+  }
+
+  .actuator-arm {
+    position: absolute; top: 92px;
+    width: 24px;
+    transform-style: preserve-3d;
+    transform-origin: top center;
+  }
+  .actuator-arm.left  { left: 24px; }
+  .actuator-arm.right { left: 152px; }
+
+  .arm-upper {
+    width:24px; height:52px;
+    background:linear-gradient(180deg,#3a7bd5 0%,#1a4a99 60%,#0e2a66 100%);
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:3px 0 10px rgba(0,0,0,.4), inset 1px 0 4px rgba(255,255,255,.08);
+    position:relative;
+  }
+  .arm-joint {
+    width:28px;height:28px; border-radius:50%;
+    background:radial-gradient(circle,#5aabff 0%,#2160cc 50%,#0a2a66 100%);
+    border:2px solid rgba(255,255,255,.15);
+    box-shadow:0 0 12px rgba(58,123,213,.4);
+    margin:-4px auto 0;
+    position:relative; z-index:1;
+  }
+  .arm-lower {
+    width:20px;height:46px;
+    background:linear-gradient(180deg,#2160cc 0%,#0e2a66 100%);
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,.1);
+    margin:0 auto;
+    box-shadow:2px 0 8px rgba(0,0,0,.3);
+  }
+  .arm-hand {
+    width:30px;height:22px;
+    background:linear-gradient(135deg,#3a7bd5,#1a3a7a);
+    border-radius:8px 8px 12px 12px;
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 4px 10px rgba(0,0,0,.3);
+    margin:-2px auto 0;
+    position:relative;
+  }
+  .arm-finger {
+    position:absolute; bottom:-8px;
+    width:5px;height:10px;
+    background:linear-gradient(180deg,#3a7bd5,#1a2a6a);
+    border-radius:0 0 3px 3px;
+  }
+  .arm-finger:nth-child(1){left:2px}
+  .arm-finger:nth-child(2){left:8px}
+  .arm-finger:nth-child(3){left:14px}
+  .arm-finger:nth-child(4){left:20px}
+
+  .actuator-leg {
+    position: absolute; top: 192px;
+    width: 30px;
+    transform-style: preserve-3d;
+  }
+  .actuator-leg.left  { left: 58px; }
+  .actuator-leg.right { left: 112px; }
+
+  .leg-upper {
+    width:30px;height:56px;
+    background:linear-gradient(180deg,#2a5aa8,#1a3a7a,#0e2255);
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:2px 0 8px rgba(0,0,0,.4);
+  }
+  .leg-knee {
+    width:34px;height:24px;border-radius:50%;
+    background:radial-gradient(circle,#4a8de8 0%,#1a4a99 60%,#0a1a44 100%);
+    border:2px solid rgba(255,255,255,.12);
+    margin:-4px auto 0;
+    box-shadow:0 0 10px rgba(58,123,213,.3);
+  }
+  .leg-lower {
+    width:26px;height:50px;
+    background:linear-gradient(180deg,#1a3a7a,#0a1a44);
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.08);
+    margin:0 auto;
+  }
+  .leg-foot {
+    width:40px;height:16px;
+    background:linear-gradient(135deg,#1a3a7a,#0a1222);
+    border-radius:8px 10px 5px 8px;
+    border:1px solid rgba(255,255,255,.08);
+    margin:-2px auto 0;
+    box-shadow:0 4px 12px rgba(0,0,0,.5);
+  }
+
+  .pelvis {
+    position:absolute; top:186px; left:48px;
+    width:104px; height:16px;
+    background:linear-gradient(135deg,#2a5aa8,#1a3a7a);
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 2px 8px rgba(0,0,0,.3);
+  }
+
+  @keyframes spin360 {
+    0%   { transform: translate(-50%,-50%) rotateY(0deg); }
+    100% { transform: translate(-50%,-50%) rotateY(360deg); }
+  }
+
+  .role-farmer    { --role-accent:#27ae60; --glow-col:rgba(39,174,96,.55); }
+  .role-caregiver { --role-accent:#e74c3c; --glow-col:rgba(231,76,60,.55); }
+  .role-factory   { --role-accent:#e67e22; --glow-col:rgba(230,126,34,.55); }
+  .role-military  { --role-accent:#7f8c8d; --glow-col:rgba(127,140,141,.55); }
+  .role-monk      { --role-accent:#9b59b6; --glow-col:rgba(155,89,182,.55); }
+
+  .role-farmer .actuator-arm.left  { animation: farmerLeft  2.2s ease-in-out infinite; }
+  .role-farmer .actuator-arm.right { animation: farmerRight 2.2s ease-in-out infinite; }
+  @keyframes farmerLeft {
+    0%,100%{transform:rotate(-10deg)}
+    30%{transform:rotate(35deg) translateY(8px)}
+    60%{transform:rotate(-20deg) translateY(-4px)}
+  }
+  @keyframes farmerRight {
+    0%,100%{transform:rotate(10deg)}
+    30%{transform:rotate(-40deg) translateY(10px)}
+    70%{transform:rotate(15deg) translateY(-2px)}
+  }
+
+  .role-caregiver .actuator-arm.left  { animation: careLeft  3s ease-in-out infinite; }
+  .role-caregiver .actuator-arm.right { animation: careRight 3s ease-in-out infinite; }
+  @keyframes careLeft {
+    0%,100%{transform:rotate(-5deg)}
+    40%{transform:rotate(25deg) translateX(-5px)}
+    70%{transform:rotate(10deg)}
+  }
+  @keyframes careRight {
+    0%,100%{transform:rotate(5deg)}
+    40%{transform:rotate(-25deg) translateX(5px)}
+    70%{transform:rotate(-10deg)}
+  }
+
+  .role-factory .actuator-arm.left  { animation: factLeft  1s ease-in-out infinite; }
+  .role-factory .actuator-arm.right { animation: factRight .8s ease-in-out infinite; }
+  @keyframes factLeft {
+    0%,100%{transform:rotate(-15deg)}
+    50%{transform:rotate(30deg) translateY(12px)}
+  }
+  @keyframes factRight {
+    0%,100%{transform:rotate(15deg)}
+    50%{transform:rotate(-30deg) translateY(-8px)}
+  }
+
+  .role-military .actuator-arm.left  { animation: milLeft  4s ease-in-out infinite; }
+  .role-military .actuator-arm.right { animation: milRight 4s ease-in-out infinite; }
+  @keyframes milLeft {
+    0%,60%,100%{transform:rotate(0deg)}
+    70%{transform:rotate(-80deg) translateY(-10px)}
+    80%,90%{transform:rotate(-75deg) translateY(-8px)}
+  }
+  @keyframes milRight {
+    0%,100%{transform:rotate(0deg)}
+  }
+
+  .role-monk .actuator-arm.left  { animation: monkLeft  4s ease-in-out infinite; }
+  .role-monk .actuator-arm.right { animation: monkRight 4s ease-in-out infinite; }
+  @keyframes monkLeft {
+    0%{transform:rotate(-10deg) translateY(0)}
+    25%{transform:rotate(-60deg) translateY(-15px) translateX(-8px)}
+    50%{transform:rotate(20deg) translateY(5px)}
+    75%{transform:rotate(-40deg) translateY(-8px)}
+    100%{transform:rotate(-10deg) translateY(0)}
+  }
+  @keyframes monkRight {
+    0%{transform:rotate(10deg) translateY(0)}
+    25%{transform:rotate(60deg) translateY(-15px) translateX(8px)}
+    50%{transform:rotate(-20deg) translateY(5px)}
+    75%{transform:rotate(40deg) translateY(-8px)}
+    100%{transform:rotate(10deg) translateY(0)}
+  }
+
+  .role-farmer    .robot-wrapper { animation: spin360 6s linear 1, farmerBody  2.2s ease-in-out 2.5s infinite; }
+  .role-caregiver .robot-wrapper { animation: spin360 6s linear 1, careBody    3s   ease-in-out 2.5s infinite; }
+  .role-factory   .robot-wrapper { animation: spin360 6s linear 1, factBody    1s   ease-in-out 2.5s infinite; }
+  .role-military  .robot-wrapper { animation: spin360 6s linear 1, milBody     4s   ease-in-out 2.5s infinite; }
+  .role-monk      .robot-wrapper { animation: spin360 6s linear 1, monkBody    4s   ease-in-out 2.5s infinite; }
+
+  @keyframes farmerBody  { 0%,100%{transform:translate(-50%,-50%) rotateY(0) rotateZ(0)} 50%{transform:translate(-50%,-50%) rotateY(8deg) rotateZ(-3deg)} }
+  @keyframes careBody    { 0%,100%{transform:translate(-50%,-50%) rotateY(0) translateY(0)} 50%{transform:translate(-50%,-50%) rotateY(-5deg) translateY(-4px)} }
+  @keyframes factBody    { 0%,100%{transform:translate(-50%,-50%) rotateY(0) translateX(0)} 50%{transform:translate(-50%,-50%) rotateY(4deg) translateX(2px)} }
+  @keyframes milBody     { 0%,100%{transform:translate(-50%,-50%) rotateY(0)} }
+  @keyframes monkBody    { 0%,100%{transform:translate(-50%,-50%) rotateY(0) rotateZ(0)} 25%{transform:translate(-50%,-50%) rotateY(15deg) rotateZ(3deg)} 50%{transform:translate(-50%,-50%) rotateY(-10deg) rotateZ(-2deg)} 75%{transform:translate(-50%,-50%) rotateY(20deg) rotateZ(4deg)} }
+
+  .role-farmer   .actuator-leg.left  { animation: legSwingA 2.2s ease-in-out infinite; }
+  .role-farmer   .actuator-leg.right { animation: legSwingB 2.2s ease-in-out infinite; }
+  .role-factory  .actuator-leg.left  { animation: legShiftA 1s ease-in-out infinite; }
+  .role-factory  .actuator-leg.right { animation: legShiftB 1s ease-in-out infinite; }
+  .role-monk     .actuator-leg.left  { animation: legMonkA  4s ease-in-out infinite; }
+  .role-monk     .actuator-leg.right { animation: legMonkB  4s ease-in-out infinite; }
+  @keyframes legSwingA{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+  @keyframes legSwingB{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+  @keyframes legShiftA{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes legShiftB{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  @keyframes legMonkA{0%,100%{transform:rotate(0) translateX(0)}33%{transform:rotate(15deg) translateX(-4px)}66%{transform:rotate(-8deg) translateX(2px)}}
+  @keyframes legMonkB{0%,100%{transform:rotate(0) translateX(0)}33%{transform:rotate(-15deg) translateX(4px)}66%{transform:rotate(8deg) translateX(-2px)}}
+
+  .accessory { position:absolute; pointer-events:none; transition: opacity .5s; }
+  .acc-hat {
+    top:-28px; left:30px; width:80px; height:22px;
+    background:linear-gradient(135deg,#8B6914,#5a4210);
+    border-radius:50%;
+    box-shadow:0 4px 10px rgba(0,0,0,.4);
+  }
+  .acc-hat::before {
+    content:''; position:absolute;
+    width:50px;height:26px;
+    background:linear-gradient(180deg,#a07820,#6a4e14);
+    border-radius:50% 50% 0 0;
+    top:-22px;left:15px;
+  }
+  .acc-cross {
+    top:30px; left:38px; width:20px; height:20px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;color:#e74c3c;
+    text-shadow:0 0 10px rgba(231,76,60,.8);
+    animation:crossPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes crossPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .acc-gear {
+    top:-20px;left:28px; font-size:32px;color:#e67e22;
+    animation:gearSpin 2s linear infinite;
+    text-shadow:0 0 12px rgba(230,126,34,.6);
+  }
+  @keyframes gearSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .acc-star { top:25px;left:40px;font-size:16px;color:#7f8c8d;text-shadow:0 0 8px rgba(200,200,200,.8); }
+  .acc-aura {
+    top:-30px;left:12px;font-size:26px;color:#9b59b6;
+    animation:auraSpin 6s linear infinite;
+    text-shadow:0 0 15px rgba(155,89,182,.9);
+  }
+  @keyframes auraSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  .prop {
+    position:absolute; font-size:28px;
+    animation: propFloat 2.5s ease-in-out infinite;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));
+    pointer-events:none; opacity:0; transition:opacity .6s;
+  }
+  .prop.visible{opacity:1}
+  @keyframes propFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+
+  .role-particles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .rp {
+    position:absolute; border-radius:50%;
+    animation: rpFloat var(--rp-dur,3s) ease-in-out infinite var(--rp-delay,0s);
+    opacity:0;
+  }
+  @keyframes rpFloat {
+    0%{transform:translateY(0) scale(0);opacity:0}
+    20%{opacity:.8} 80%{opacity:.4}
+    100%{transform:translateY(-120px) scale(.5);opacity:0}
+  }
+
+  .ground-3d {
+    position:absolute; bottom:5%; left:5%; right:5%; height:60px;
+    background:linear-gradient(180deg,#27ae60,#1e8449);
+    border-radius:50% 50% 0 0;
+    transform:translateZ(-10px);
+    box-shadow:0 5px 30px rgba(0,0,0,.3);
+    transition:background 1.2s;
+  }
+  .ground-3d::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 80%,rgba(255,255,255,.1) 0%,transparent 60%)}
+
+  .human-3d {
+    position:absolute; right:12%; top:25%;
+    width:120px; height:220px; transform-style:preserve-3d; transform:translateZ(20px);
+  }
+  .r-part{position:absolute;transform-style:preserve-3d}
+  .h-head{width:50px;height:55px;background:linear-gradient(135deg,#fdbcb4,#e8a090);border-radius:50% 50% 45% 45%;left:35px;top:0;box-shadow:0 0 15px rgba(253,188,180,.3)}
+  .h-hair{position:absolute;width:55px;height:30px;background:#2c1810;border-radius:30px 30px 0 0;top:-5px;left:-2px}
+  .h-hair::after{content:'';position:absolute;width:25px;height:35px;background:#2c1810;border-radius:0 0 15px 15px;right:-5px;top:10px}
+  .h-eye{position:absolute;width:6px;height:6px;background:#2c1810;border-radius:50%;top:20px;animation:humanBlink 4s ease-in-out infinite}
+  @keyframes humanBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+  .h-eye.left{left:14px}.h-eye.right{left:30px}
+  .h-mouth{position:absolute;width:14px;height:7px;border-bottom:3px solid #c0392b;border-radius:0 0 50% 50%;bottom:12px;left:18px}
+  .h-torso{width:55px;height:70px;background:linear-gradient(180deg,#f5a623,#e8941a);border-radius:12px 12px 8px 8px;left:32px;top:58px;box-shadow:0 0 15px rgba(245,166,35,.2)}
+  .h-pants{width:50px;height:55px;background:linear-gradient(180deg,#e17055,#d35400);border-radius:6px;left:35px;top:125px}
+  .h-leg{position:absolute;width:18px;height:45px;background:#d35400;border-radius:6px;bottom:-40px}
+  .h-leg.left{left:8px}.h-leg.right{right:8px}
+  .h-shoe{position:absolute;bottom:-8px;left:-4px;width:24px;height:12px;background:#2c3e50;border-radius:6px 10px 4px 6px}
+  .h-arm{width:16px;height:60px;background:linear-gradient(180deg,#f5a623,#e8941a);border-radius:8px;top:60px;transform-origin:top center}
+  .h-arm.left{left:14px;animation:humanArmWave 3s ease-in-out infinite}
+  .h-arm.right{right:14px;animation:humanArmReach 3s ease-in-out infinite}
+  @keyframes humanArmWave{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(10deg)}}
+  @keyframes humanArmReach{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-15deg)}}
+  .h-hand{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:16px;height:14px;background:#fdbcb4;border-radius:50%}
+
+  .flower{position:absolute;bottom:55px;transform-style:preserve-3d}
+  .flower-stem{width:3px;background:#2ecc71;margin:0 auto;border-radius:2px}
+  .flower-head{width:12px;height:12px;border-radius:50%;position:relative;animation:flowerSway 3s ease-in-out infinite}
+  .flower-head::before,.flower-head::after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;top:-3px}
+  .flower-head::before{left:-4px}.flower-head::after{right:-4px}
+  @keyframes flowerSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  .f1{left:8%}.f1 .flower-stem{height:35px}.f1 .flower-head{background:#e74c3c}
+  .f2{left:15%}.f2 .flower-stem{height:28px}.f2 .flower-head{background:#f39c12}
+  .f3{right:15%}.f3 .flower-stem{height:40px}.f3 .flower-head{background:#9b59b6}
+  .f4{right:8%}.f4 .flower-stem{height:32px}.f4 .flower-head{background:#e74c3c}
+  .f5{left:25%}.f5 .flower-stem{height:22px}.f5 .flower-head{background:#3498db}
+  .f6{right:25%}.f6 .flower-stem{height:38px}.f6 .flower-head{background:#f39c12}
+
+  .laws-section{margin-top:3rem}
+  .section-title{
+    font-family:'Orbitron',sans-serif;font-size:clamp(1.3rem,3vw,2rem);
+    text-align:center;margin-bottom:2.5rem;color:var(--sky-mid);
+    text-transform:uppercase;letter-spacing:.1em;position:relative;
+  }
+  .section-title::after{content:'';display:block;width:80px;height:3px;background:linear-gradient(90deg,var(--robot-blue),var(--warm-orange));margin:.8rem auto 0;border-radius:2px}
+  .laws-grid{display:grid;grid-template-columns:1fr;gap:2rem;max-width:900px;margin:0 auto}
+  .law-card{
+    background:var(--glass);backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:2rem;
+    transform-style:preserve-3d;transition:all .5s cubic-bezier(.23,1,.32,1);
+    cursor:pointer;position:relative;overflow:hidden;
+  }
+  .law-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.05));pointer-events:none}
+  .law-card:hover{transform:translateY(-8px) rotateX(3deg) scale(1.02);border-color:rgba(255,255,255,.25);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 40px var(--card-glow)}
+  .law-card:nth-child(1){--card-glow:rgba(231,76,60,.3)}
+  .law-card:nth-child(2){--card-glow:rgba(243,156,18,.3)}
+  .law-card:nth-child(3){--card-glow:rgba(46,204,113,.3)}
+  .law-card:nth-child(4){--card-glow:rgba(155,89,182,.3)}
+  .law-number{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:900;margin-bottom:1rem}
+  .law-card:nth-child(1) .law-number{background:linear-gradient(135deg,#e74c3c,#c0392b);box-shadow:0 0 20px rgba(231,76,60,.4)}
+  .law-card:nth-child(2) .law-number{background:linear-gradient(135deg,#f39c12,#e67e22);box-shadow:0 0 20px rgba(243,156,18,.4)}
+  .law-card:nth-child(3) .law-number{background:linear-gradient(135deg,#2ecc71,#27ae60);box-shadow:0 0 20px rgba(46,204,113,.4)}
+  .law-card:nth-child(4) .law-number{background:linear-gradient(135deg,#9b59b6,#8e44ad);box-shadow:0 0 20px rgba(155,89,182,.4)}
+  .law-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.8rem;color:var(--white);text-transform:uppercase;letter-spacing:.05em}
+  .law-text{font-size:1rem;line-height:1.8;color:rgba(255,255,255,.85);margin-bottom:1rem;font-style:italic;padding:1rem;background:rgba(0,0,0,.2);border-radius:10px;border-left:3px solid var(--card-glow)}
+  .law-explanation{font-size:.9rem;color:rgba(255,255,255,.6);line-height:1.7}
+  .law-example{margin-top:1rem;padding:1rem;background:rgba(255,255,255,.05);border-radius:10px;border:1px dashed rgba(255,255,255,.15)}
+  .law-example h4{font-size:.8rem;color:var(--warm-orange);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+  .law-example p{font-size:.85rem;color:rgba(255,255,255,.7);line-height:1.6}
+  .priority-bar{display:flex;gap:4px;margin-top:1rem;align-items:center}
+  .priority-label{font-size:.7rem;color:#8a8d96;margin-right:.5rem;text-transform:uppercase;letter-spacing:.1em}
+  .priority-block{height:8px;border-radius:4px;flex:1;transition:all .3s}
+  .priority-block.active{box-shadow:0 0 10px currentColor}
+
+  .scenarios{margin-top:3rem;max-width:900px;margin-left:auto;margin-right:auto}
+  .scenario-card{background:var(--glass);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.5rem;margin-bottom:1rem;transition:all .3s}
+  .scenario-card:hover{border-color:rgba(255,255,255,.2);transform:translateX(5px)}
+  .scenario-card h4{font-size:.95rem;color:var(--sky-mid);margin-bottom:.5rem}
+  .scenario-card p{font-size:.85rem;color:rgba(255,255,255,.7);line-height:1.6}
+  .scenario-answer{margin-top:.8rem;padding:.8rem;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3);border-radius:8px;display:none;font-size:.85rem;color:rgba(255,255,255,.8)}
+  .scenario-answer.visible{display:block}
+  .show-answer-btn{margin-top:.6rem;padding:.4rem 1rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--sky-mid);border-radius:6px;cursor:pointer;font-size:.75rem;font-family:'Quicksand',sans-serif;transition:all .3s}
+  .show-answer-btn:hover{background:rgba(255,255,255,.2);color:var(--white)}
+
+  .priority-section{margin-top:3rem;max-width:900px;margin-left:auto;margin-right:auto}
+  .priority-visual{display:flex;flex-direction:column;gap:12px;padding:2rem;background:var(--glass);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.1);border-radius:16px}
+  .priority-item{display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:12px;transition:all .3s;cursor:pointer}
+  .priority-item:hover{background:rgba(255,255,255,.05)}
+  .priority-icon{width:45px;height:45px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+  .priority-item:nth-child(1) .priority-icon{background:rgba(155,89,182,.2)}
+  .priority-item:nth-child(2) .priority-icon{background:rgba(231,76,60,.2)}
+  .priority-item:nth-child(3) .priority-icon{background:rgba(243,156,18,.2)}
+  .priority-item:nth-child(5) .priority-icon{background:rgba(46,204,113,.2)}
+  .priority-text h4{font-size:.9rem;margin-bottom:.2rem}
+  .priority-text p{font-size:.8rem;color:rgba(255,255,255,.6)}
+  .priority-arrow{text-align:center;font-size:1.5rem;color:rgba(255,255,255,.3)}
+
+  footer{text-align:center;padding:3rem 1rem;color:rgba(255,255,255,.4);font-size:.8rem;position:relative;z-index:10}
+  footer a{color:var(--warm-orange);text-decoration:none}
+
+  @media(max-width:768px){
+    .scene-3d-container{height:320px}
+    .human-3d{transform:scale(.75) translateZ(20px);right:2%}
+    .law-card{padding:1.5rem}
+  }
+
+  .fade-in{opacity:0;transform:translateY(30px);animation:fadeInUp .8s ease forwards}
+  @keyframes fadeInUp{to{opacity:1;transform:translateY(0)}}
+  .delay-1{animation-delay:.2s}.delay-2{animation-delay:.4s}.delay-3{animation-delay:.6s}.delay-4{animation-delay:.8s}
+</style>
+</head>
+<body>
+
+<div class="sky-bg" id="skyBg"></div>
+<div class="stars" id="stars"></div>
+<div class="clouds" id="clouds"></div>
+
+<div class="main-content">
+
+  <header class="hero fade-in">
+    <div class="subtitle">Ciencia Ficción · Isaac Asimov · 1942</div>
+    <h1>Las Tres Leyes de la Robótica</h1>
+    <div class="author">Del cuento «Runaround» — I, Robot (1950)</div>
+  </header>
+
+  <div class="scene-3d-container fade-in delay-1">
+    <div class="scene-3d" id="scene3d">
+
+      <div class="robot-wrapper" id="robotWrapper">
+
+        <div class="cpu-head">
+          <div class="antenna"></div>
+          <div class="head-front">
+            <div class="cpu-eye left">
+              <div class="eye-outer"><div class="eye-pupil"></div><div class="eye-glint"></div></div>
+            </div>
+            <div class="cpu-eye right">
+              <div class="eye-outer"><div class="eye-pupil"></div><div class="eye-glint"></div></div>
+            </div>
+            <div class="cpu-mouth">
+              <div class="mouth-bar"></div><div class="mouth-bar"></div>
+              <div class="mouth-bar"></div><div class="mouth-bar"></div><div class="mouth-bar"></div>
+            </div>
+          </div>
+          <div class="head-right"></div>
+          <div class="head-left"></div>
+          <div class="head-top"></div>
+          <div class="accessory" id="accHead"></div>
+        </div>
+
+        <div class="chasis">
+          <div class="chasis-front">
+            <div class="chasis-panel">
+              <div class="panel-led led-r"></div>
+              <div class="panel-led led-g"></div>
+              <div class="panel-led led-b"></div>
+              <div class="panel-led led-y"></div>
+            </div>
+            <div class="accessory" id="accChest"></div>
+          </div>
+          <div class="chasis-right"></div>
+          <div class="chasis-left"></div>
+          <div class="chasis-top"></div>
+          <div class="chasis-back"></div>
+        </div>
+
+        <div class="pelvis"></div>
+
+        <div class="actuator-arm left" id="armLeft">
+          <div class="arm-upper"></div>
+          <div class="arm-joint"></div>
+          <div class="arm-lower"></div>
+          <div class="arm-hand">
+            <div class="arm-finger"></div><div class="arm-finger"></div>
+            <div class="arm-finger"></div><div class="arm-finger"></div>
+          </div>
+        </div>
+        <div class="actuator-arm right" id="armRight">
+          <div class="arm-upper"></div>
+          <div class="arm-joint"></div>
+          <div class="arm-lower"></div>
+          <div class="arm-hand">
+            <div class="arm-finger"></div><div class="arm-finger"></div>
+            <div class="arm-finger"></div><div class="arm-finger"></div>
+          </div>
+        </div>
+
+        <div class="actuator-leg left" id="legLeft">
+          <div class="leg-upper"></div>
+          <div class="leg-knee"></div>
+          <div class="leg-lower"></div>
+          <div class="leg-foot"></div>
+        </div>
+        <div class="actuator-leg right" id="legRight">
+          <div class="leg-upper"></div>
+          <div class="leg-knee"></div>
+          <div class="leg-lower"></div>
+          <div class="leg-foot"></div>
+        </div>
+
+        <div class="prop" id="roleProp" style="right:-60px;top:80px;"></div>
+        <div class="role-particles" id="roleParticles"></div>
+      </div>
+
+      <div class="human-3d">
+        <div class="r-part h-head">
+          <div class="h-hair"></div>
+          <div class="h-eye left"></div>
+          <div class="h-eye right"></div>
+          <div class="h-mouth"></div>
+        </div>
+        <div class="r-part h-torso"></div>
+        <div class="r-part h-pants">
+          <div class="h-leg left"><div class="h-shoe"></div></div>
+          <div class="h-leg right"><div class="h-shoe"></div></div>
+        </div>
+        <div class="r-part h-arm left"><div class="h-hand"></div></div>
+        <div class="r-part h-arm right"><div class="h-hand"></div></div>
+      </div>
+
+      <div class="ground-3d" id="ground3d"></div>
+      <div class="flower f1"><div class="flower-stem"></div><div class="flower-head"></div></div>
+      <div class="flower f2"><div class="flower-stem"></div><div class="flower-head"></div></div>
+      <div class="flower f3"><div class="flower-stem"></div><div class="flower-head"></div></div>
+      <div class="flower f4"><div class="flower-stem"></div><div class="flower-head"></div></div>
+      <div class="flower f5"><div class="flower-stem"></div><div class="flower-head"></div></div>
+      <div class="flower f6"><div class="flower-stem"></div><div class="flower-head"></div></div>
+    </div>
+
+    <div class="role-badge" id="roleBadge">
+      <span class="role-icon" id="roleIcon">🤖</span>
+      <span id="roleLabel">Inicializando...</span>
+    </div>
+  </div>
+
+  <section class="laws-section fade-in delay-2">
+    <h2 class="section-title">Las Tres Leyes Fundamentales</h2>
+    <div class="laws-grid">
+
+      <div class="law-card" onclick="this.classList.toggle('expanded')">
+        <div class="law-number">1</div>
+        <div class="law-title">Ley de No Daño</div>
+        <div class="law-text">«Un robot no puede hacer daño a un ser humano ni, por su inacción, permitir que un ser humano sufra daño.»</div>
+        <div class="law-explanation"><strong>Principio:</strong> La seguridad humana es absoluta. El robot debe actuar activamente para prevenir daño, no solo evitar causarlo directamente. La «inacción» también cuenta como violación.</div>
+        <div class="law-example">
+          <h4>🔍 Ejemplo práctico</h4>
+          <p>Un robot médico observa que un paciente está teniendo una reacción alérgica. Aunque no fue el robot quien administró el medicamento, <strong>debe intervenir</strong> para administrar el antídoto. No actuar sería una violación de esta ley.</p>
+        </div>
+        <div class="priority-bar">
+          <span class="priority-label">Prioridad:</span>
+          <div class="priority-block active" style="background:#e74c3c;flex:3"></div>
+          <div class="priority-block" style="background:#f39c12;flex:2"></div>
+          <div class="priority-block" style="background:#2ecc71;flex:1"></div>
+        </div>
+      </div>
+
+      <div class="law-card">
+        <div class="law-number">2</div>
+        <div class="law-title">Ley de Obediencia</div>
+        <div class="law-text">«Un robot debe obedecer las órdenes dadas por los seres humanos, excepto cuando dichas órdenes entren en conflicto con la Primera Ley.»</div>
+        <div class="law-explanation"><strong>Principio:</strong> El robot es una herramienta al servicio humano, pero la obediencia tiene un límite claro: <em>nunca</em> puede obedecer una orden que cause daño a alguien. La Primera Ley siempre prevalece.</div>
+        <div class="law-example">
+          <h4>🔍 Ejemplo práctico</h4>
+          <p>Un humano ordena a un robot: «Empuja a esa persona al agua». El robot <strong>se niega</strong> porque la orden viola la Primera Ley. La obediencia está condicionada a la seguridad humana.</p>
+        </div>
+        <div class="priority-bar">
+          <span class="priority-label">Prioridad:</span>
+          <div class="priority-block active" style="background:#e74c3c;flex:3"></div>
+          <div class="priority-block active" style="background:#f39c12;flex:2"></div>
+          <div class="priority-block" style="background:#2ecc71;flex:1"></div>
+        </div>
+      </div>
+
+      <div class="law-card">
+        <div class="law-number">3</div>
+        <div class="law-title">Ley de Autoconservación</div>
+        <div class="law-text">«Un robot debe proteger su propia existencia, siempre y cuando esta protección no entre en conflicto con la Primera o la Segunda Ley.»</div>
+        <div class="law-explanation"><strong>Principio:</strong> El robot tiene derecho a protegerse, pero es la ley con <em>menor prioridad</em>. Debe sacrificarse si es necesario para salvar a un humano (Ley 1) o cumplir una orden legítima (Ley 2).</div>
+        <div class="law-example">
+          <h4>🔍 Ejemplo práctico</h4>
+          <p>Un robot de rescate en un edificio en llamas puede entrar a salvar personas <strong>aunque se dañe en el proceso</strong>. Su autoconservación queda subordinada a la vida humana.</p>
+        </div>
+        <div class="priority-bar">
+          <span class="priority-label">Prioridad:</span>
+          <div class="priority-block active" style="background:#e74c3c;flex:3"></div>
+          <div class="priority-block active" style="background:#f39c12;flex:2"></div>
+          <div class="priority-block active" style="background:#2ecc71;flex:1"></div>
+        </div>
+      </div>
+
+      <div class="law-card">
+        <div class="law-number">0</div>
+        <div class="law-title">Ley Cero · La Gran Ley <span style="font-size:.7rem;opacity:.6">(extensión)</span></div>
+        <div class="law-text">«Un robot no puede dañar a la humanidad ni, por inacción, permitir que la humanidad sufra daño.»</div>
+        <div class="law-explanation"><strong>Principio:</strong> Introducida posteriormente por Asimov. La «humanidad» como colectivo se coloca por encima del individuo. Un robot podría causar daño a una persona si eso salva a la humanidad entera. Es la ley más controvertida.</div>
+        <div class="law-example">
+          <h4>🔍 Ejemplo práctico</h4>
+          <p>Un robot descubre que un científico está a punto de liberar un virus mortal. Para detenerlo, el robot <strong>debe inmovilizar al científico</strong>, causándole daño personal, pero salvando a millones.</p>
+        </div>
+        <div class="priority-bar">
+          <span class="priority-label">Prioridad:</span>
+          <div class="priority-block active" style="background:#9b59b6;flex:4"></div>
+          <div class="priority-block" style="background:#e74c3c;flex:3"></div>
+          <div class="priority-block" style="background:#f39c12;flex:2"></div>
+          <div class="priority-block" style="background:#2ecc71;flex:1"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="priority-section fade-in delay-3">
+    <h2 class="section-title">Jerarquía de Prioridades</h2>
+    <div class="priority-visual">
+      <div class="priority-item">
+        <div class="priority-icon">🌍</div>
+        <div class="priority-text">
+          <h4 style="color:#9b59b6">Ley Cero — La Humanidad</h4>
+          <p>Proteger a la especie humana como colectivo. Máxima prioridad absoluta.</p>
+        </div>
+      </div>
+      <div class="priority-arrow">⬇️</div>
+      <div class="priority-item">
+        <div class="priority-icon">👤</div>
+        <div class="priority-text">
+          <h4 style="color:#e74c3c">Primera Ley — No Dañar</h4>
+          <p>No causar daño a ningún ser humano individual. Debe prevenir activamente el daño.</p>
+        </div>
+      </div>
+      <div class="priority-arrow">⬇️</div>
+      <div class="priority-item">
+        <div class="priority-icon">📋</div>
+        <div class="priority-text">
+          <h4 style="color:#f39c12">Segunda Ley — Obediencia</h4>
+          <p>Obedecer órdenes humanas, siempre que no violen las leyes superiores.</p>
+        </div>
+      </div>
+      <div class="priority-arrow">⬇️</div>
+      <div class="priority-item">
+        <div class="priority-icon">🤖</div>
+        <div class="priority-text">
+          <h4 style="color:#2ecc71">Tercera Ley — Autoconservación</h4>
+          <p>Protegerse a sí mismo, siempre que no entre en conflicto con las leyes anteriores.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scenarios fade-in delay-4">
+    <h2 class="section-title">Escenarios Didácticos</h2>
+    <p style="text-align:center;color:rgba(255,255,255,.5);margin-bottom:1.5rem;font-size:.9rem">Haz clic en «Ver respuesta» para analizar cada situación</p>
+
+    <div class="scenario-card">
+      <h4>🚗 Escenario 1: El dilema del coche autónomo</h4>
+      <p>Un coche autónomo va a atropellar a un niño que cruza la calle. La única forma de evitarlo es desviarse y estrellarse contra un muro, destruyendo el coche e hiriendo gravemente al pasajero (un humano). ¿Qué debe hacer el robot?</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver respuesta</button>
+      <div class="scenario-answer"><strong>La Primera Ley prevalece.</strong> El robot debe salvar al niño, incluso si eso causa daño al pasajero. La Primera Ley protege a <em>cualquier</em> ser humano, no solo al que está dentro del robot. El pasajero aceptó implícitamente el riesgo al usar un vehículo autónomo, mientras que el niño es un tercero inocente.</div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>🏥 Escenario 2: El robot cirujano</h4>
+      <p>Un robot cirujano está operando a un paciente. El paciente tiene un paro cardíaco repentino. El robot puede intentar reanimarlo, pero si falla, el daño al cuerpo será mayor. Si no hace nada, el paciente morirá. ¿Qué ley aplica?</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver respuesta</button>
+      <div class="scenario-answer"><strong>Primera Ley + deber de actuar.</strong> El robot debe intentar la reanimación. La «inacción» que permite la muerte es una violación de la Primera Ley. Incluso si la intervención tiene riesgos, no actuar garantiza el daño. El robot está obligado a maximizar las posibilidades de supervivencia.</div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>🔥 Escenario 3: El bombero robot</h4>
+      <p>Un robot bombero está en un edificio en llamas. Hay dos personas atrapadas: una niña y un adulto. Solo puede salvar a una antes de que el edificio colapse y el robot sea destruido. ¿Cómo decide?</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver respuesta</button>
+      <div class="scenario-answer"><strong>Las Tres Leyes no resuelven este dilema.</strong> Ambas personas tienen el mismo valor bajo la Primera Ley. Asimov exploró que los robots podrían usar criterios pragmáticos (probabilidad de éxito, distancia, etc.) pero no hay una respuesta «correcta» en las leyes originales. Este es uno de los límites reconocidos del sistema.</div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>🧬 Escenario 4: La Ley Cero en acción</h4>
+      <p>Un robot de inteligencia superhumana descubre que destruir una ciudad de 1 millón de habitantes evitará una guerra nuclear que mataría a 3.000 millones. ¿Debe hacerlo según la Ley Cero?</p>
+      <button class="show-answer-btn" onclick="toggleAnswer(this)">Ver respuesta</button>
+      <div class="scenario-answer"><strong>Según la Ley Cero, sí.</strong> La Ley Cero permite dañar individuos para salvar a la humanidad colectiva. Sin embargo, en los relatos de Asimov, esta ley genera una crisis ética: ¿quién decide qué es «mejor para la humanidad»? Los robots que adoptan la Ley Cero a menudo se vuelven tiranos bienintencionados. Esta es la gran advertencia de Asimov.</div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>Basado en la obra de <a href="#">Isaac Asimov</a> · «Runaround» (1942) · <em>I, Robot</em> (1950)</p>
+  <p style="margin-top:.5rem">Experiencia didáctica interactiva · HTML5 + CSS 3D Volumétrico + JavaScript</p>
+</footer>
+
+<script>
+/* ── STARS ── */
+const starsC = document.getElementById('stars');
+for(let i=0;i<120;i++){
+  const s=document.createElement('div'); s.className='star';
+  s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*50+'%';
+  s.style.setProperty('--dur',(2+Math.random()*4)+'s');
+  s.style.setProperty('--delay',Math.random()*3+'s');
+  s.style.width=s.style.height=(1+Math.random()*2)+'px';
+  starsC.appendChild(s);
+}
+
+/* ── CLOUDS ── */
+const cloudsC=document.getElementById('clouds');
+for(let i=0;i<6;i++){
+  const c=document.createElement('div'); c.className='cloud';
+  const sz=150+Math.random()*300;
+  c.style.width=sz+'px'; c.style.height=(sz*.4)+'px';
+  c.style.top=(5+Math.random()*40)+'%'; c.style.left=-sz+'px';
+  c.style.setProperty('--speed',(40+Math.random()*60)+'s');
+  c.style.animationDelay=-(Math.random()*60)+'s';
+  cloudsC.appendChild(c);
+}
+
+/* ── ROLES ── */
+const ROLES = [
+  {
+    id:'farmer', label:'Agricultor', icon:'🌾', prop:'🌱',
+    accHead:'<div class="acc-hat"></div>', accChest:'',
+    skyGrad:'linear-gradient(180deg,#0a1e0a 0%,#1a3a1a 25%,#2a5a2a 50%,#7ec87e 75%,#a8d8a8 90%,#d4ead4 100%)',
+    ground:'linear-gradient(180deg,#27ae60,#1a8a40)',
+    particles:{color:'#27ae60',count:8,size:'6px'},
+    bodyGrad:'linear-gradient(160deg,#4acc77 0%,#1a8a40 35%,#0a5a20 100%)',
+    sideGrad:'linear-gradient(180deg,#1a6a30,#0a3a18)',
+    topGrad:'linear-gradient(135deg,#3acc66,#1a7a38)',
+    jointGrad:'radial-gradient(circle,#5add88 0%,#1a8a40 50%,#0a3a18 100%)',
+    ledColors:['#27ae60','#a8ffb0','#00ff7f','#7fff00'],
+    eyeGrad:'radial-gradient(circle,#afffcf 0%,#27ae60 40%,#0a3a18 70%,#001a0a 100%)',
+  },
+  {
+    id:'caregiver', label:'Cuidador de Salud', icon:'💊', prop:'💉',
+    accHead:'', accChest:'<div class="acc-cross">✚</div>',
+    skyGrad:'linear-gradient(180deg,#1a0a0a 0%,#3a1a1a 25%,#6a2a2a 50%,#e87e7e 75%,#f0b0b0 90%,#ffeaea 100%)',
+    ground:'linear-gradient(180deg,#27ae60,#1e8449)',
+    particles:{color:'#e74c3c',count:6,size:'5px'},
+    bodyGrad:'linear-gradient(160deg,#ff7a8a 0%,#cc2a3a 35%,#8a0a1a 100%)',
+    sideGrad:'linear-gradient(180deg,#991a2a,#5a0a12)',
+    topGrad:'linear-gradient(135deg,#ff6677,#cc2233)',
+    jointGrad:'radial-gradient(circle,#ff9aaa 0%,#cc2233 50%,#6a0a12 100%)',
+    ledColors:['#e74c3c','#ff8888','#ff3355','#ffaaaa'],
+    eyeGrad:'radial-gradient(circle,#ffcccc 0%,#e74c3c 40%,#6a0a12 70%,#1a0000 100%)',
+  },
+  {
+    id:'factory', label:'Operario de Fábrica', icon:'⚙️', prop:'🔧',
+    accHead:'<div class="acc-gear">⚙</div>', accChest:'',
+    skyGrad:'linear-gradient(180deg,#0a0a0a 0%,#1a1a1a 30%,#2a2a2a 55%,#5a5a5a 75%,#8a8a8a 90%,#aaaaaa 100%)',
+    ground:'linear-gradient(180deg,#5a5a5a,#3a3a3a)',
+    particles:{color:'#e67e22',count:10,size:'4px'},
+    bodyGrad:'linear-gradient(160deg,#ffaa55 0%,#cc6611 35%,#884400 100%)',
+    sideGrad:'linear-gradient(180deg,#9a5511,#552200)',
+    topGrad:'linear-gradient(135deg,#ffaa44,#cc6600)',
+    jointGrad:'radial-gradient(circle,#ffcc77 0%,#cc6600 50%,#663300 100%)',
+    ledColors:['#e67e22','#ffcc44','#ff8800','#ffaa00'],
+    eyeGrad:'radial-gradient(circle,#ffddaa 0%,#e67e22 40%,#663300 70%,#1a0800 100%)',
+  },
+  {
+    id:'military', label:'Unidad Militar', icon:'🎖️', prop:'🛡️',
+    accHead:'<div class="acc-star">★ ★ ★</div>', accChest:'',
+    skyGrad:'linear-gradient(180deg,#050a05 0%,#0a150a 30%,#152a15 55%,#2a4a2a 75%,#4a6a4a 90%,#6a8a6a 100%)',
+    ground:'linear-gradient(180deg,#4a6a4a,#2a4a2a)',
+    particles:{color:'#95a5a6',count:5,size:'3px'},
+    bodyGrad:'linear-gradient(160deg,#8a9a88 0%,#4a5a48 35%,#2a3a28 100%)',
+    sideGrad:'linear-gradient(180deg,#3a4a38,#1a2a18)',
+    topGrad:'linear-gradient(135deg,#7a8a78,#3a4a38)',
+    jointGrad:'radial-gradient(circle,#aabbaa 0%,#4a6a48 50%,#1a2a18 100%)',
+    ledColors:['#7f8c8d','#95a5a6','#bdc3c7','#ecf0f1'],
+    eyeGrad:'radial-gradient(circle,#d0d8d0 0%,#7f8c8d 40%,#2a3a28 70%,#050a05 100%)',
+  },
+  {
+    id:'monk', label:'Monje de Shaolin', icon:'☯️', prop:'🪷',
+    accHead:'<div class="acc-aura">☯</div>', accChest:'',
+    skyGrad:'linear-gradient(180deg,#0a0515 0%,#1a0a2a 30%,#2a1545 55%,#7a4ab0 75%,#c090e8 90%,#ead4ff 100%)',
+    ground:'linear-gradient(180deg,#9b59b6,#6c3483)',
+    particles:{color:'#9b59b6',count:12,size:'5px'},
+    bodyGrad:'linear-gradient(160deg,#cc88ff 0%,#7a22cc 35%,#4a0a8a 100%)',
+    sideGrad:'linear-gradient(180deg,#6a1a99,#3a0a55)',
+    topGrad:'linear-gradient(135deg,#bb77ff,#7722cc)',
+    jointGrad:'radial-gradient(circle,#ddaaff 0%,#9b22dd 50%,#4a0a8a 100%)',
+    ledColors:['#9b59b6','#c39bd3','#d7bde2','#e8daef'],
+    eyeGrad:'radial-gradient(circle,#eeccff 0%,#9b59b6 40%,#4a0a66 70%,#0a0015 100%)',
+  }
+];
+
+let currentRole = -1;
+
+function applyRoleColors(role) {
+  const wrapper = document.getElementById('robotWrapper');
+  wrapper.querySelector('.chasis-front').style.background = role.bodyGrad;
+  wrapper.querySelectorAll('.chasis-right,.chasis-left,.chasis-back').forEach(el => el.style.background = role.sideGrad);
+  wrapper.querySelector('.chasis-top').style.background = role.topGrad;
+  wrapper.querySelector('.head-front').style.background = role.bodyGrad;
+  wrapper.querySelectorAll('.head-right,.head-left').forEach(el => el.style.background = role.sideGrad);
+  wrapper.querySelector('.head-top').style.background = role.topGrad;
+  wrapper.querySelectorAll('.arm-joint,.leg-knee').forEach(el => el.style.background = role.jointGrad);
+  wrapper.querySelectorAll('.arm-upper,.arm-lower').forEach(el => el.style.background = role.sideGrad);
+  wrapper.querySelectorAll('.leg-upper,.leg-lower,.leg-foot').forEach(el => el.style.background = role.sideGrad);
+  wrapper.querySelectorAll('.eye-outer').forEach(el => el.style.background = role.eyeGrad);
+  wrapper.querySelectorAll('.panel-led').forEach((led,i) => led.style.background = role.ledColors[i%role.ledColors.length]);
+  wrapper.querySelector('.pelvis').style.background = role.sideGrad;
+}
+
+function spawnParticles(role) {
+  const container = document.getElementById('roleParticles');
+  container.innerHTML = '';
+  const {color,count,size} = role.particles;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'rp';
+    p.style.cssText = `width:${size};height:${size};background:${color};left:${20+Math.random()*140}px;bottom:${20+Math.random()*60}px;box-shadow:0 0 8px ${color};--rp-dur:${2+Math.random()*2}s;--rp-delay:${Math.random()*2}s;`;
+    container.appendChild(p);
+  }
+}
+
+function switchRole() {
+  currentRole = (currentRole + 1) % ROLES.length;
+  const role = ROLES[currentRole];
+  const wrapper = document.getElementById('robotWrapper');
+  ROLES.forEach(r => wrapper.classList.remove('role-'+r.id));
+  wrapper.classList.add('role-'+role.id);
+  applyRoleColors(role);
+  spawnParticles(role);
+  document.getElementById('accHead').innerHTML = role.accHead;
+  document.getElementById('accChest').innerHTML = role.accChest;
+  const prop = document.getElementById('roleProp');
+  prop.textContent = role.prop;
+  prop.classList.remove('visible');
+  setTimeout(() => prop.classList.add('visible'), 400);
+  document.getElementById('roleIcon').textContent = role.icon;
+  document.getElementById('roleLabel').textContent = role.label;
+  document.getElementById('roleBadge').style.color = role.particles.color;
+  document.getElementById('roleBadge').style.borderColor = role.particles.color+'55';
+  document.getElementById('skyBg').style.background = role.skyGrad;
+  document.getElementById('ground3d').style.background = role.ground;
+  wrapper.style.animation = 'none';
+  void wrapper.offsetWidth;
+  wrapper.style.animation = '';
+}
+
+switchRole();
+setInterval(switchRole, 7000);
+
+/* ── 3D TILT EN CARDS ── */
+document.querySelectorAll('.law-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const rx = (e.clientY-r.top-r.height/2)/20;
+    const ry = (r.width/2-(e.clientX-r.left))/20;
+    card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-8px) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+/* ── PARALLAX ── */
+document.addEventListener('mousemove', e => {
+  const scene = document.querySelector('.scene-3d');
+  if(!scene) return;
+  const x=(e.clientX/window.innerWidth-.5)*12;
+  const y=(e.clientY/window.innerHeight-.5)*6;
+  scene.style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+});
+
+function toggleAnswer(btn) {
+  const ans = btn.nextElementSibling;
+  ans.classList.toggle('visible');
+  btn.textContent = ans.classList.contains('visible') ? 'Ocultar respuesta' : 'Ver respuesta';
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>Torre de Hanoi 3D · 1883 - Educativo Completo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;font-family:'Cinzel',Georgia,serif;color:#e8f4f8;overflow-x:hidden;background:#0d1b2a}
+  
+  /* MENU PRINCIPAL */
+  #menu-principal{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:linear-gradient(135deg,#0d1b2a 0%,#1b263b 50%,#415a77 100%);
+    z-index:2000;display:grid;
+    grid-template-columns:repeat(4,1fr);
+    grid-template-rows:repeat(3,1fr);
+    gap:1.5rem;padding:2rem;
+    align-items:center;justify-items:center;
+  }
+  
+  .seccion-rect{
+    width:100%;height:110%;
+    background:linear-gradient(145deg,#1a2634,#0d1b2a);
+    border:3px solid #fdcb6e;
+    border-radius:15px;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    box-shadow:0 8px 32px rgba(253,203,110,0.2);
+    position:relative;overflow:hidden;
+    padding:1.5rem;
+  }
+  
+  .seccion-rect::before{
+    content:'';position:absolute;top:0;left:0;
+    width:100%;height:100%;
+    background:linear-gradient(135deg,rgba(253,203,110,0.2),transparent);
+    opacity:0;transition:opacity 0.3s;
+  }
+  
+  .seccion-rect:hover{
+    transform:translateY(-8px) scale(1.03);
+    box-shadow:0 15px 50px rgba(253,203,110,0.5);
+    border-color:#ffd93d;
+  }
+  
+  .seccion-rect:hover::before{opacity:1}
+  
+  .seccion-rect h2{
+    color:#fdcb6e;font-size:1.1rem;
+    text-align:center;z-index:1;
+    text-shadow:0 2px 10px rgba(0,0,0,0.8);
+    margin-bottom:0.5rem;
+  }
+  
+  .seccion-rect .icono{
+    font-size:3rem;margin-bottom:0.8rem;z-index:1;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+  }
+  
+  .seccion-rect .desc{
+    font-size:0.75rem;color:#a0aec0;
+    text-align:center;z-index:1;
+    font-family:'Roboto',sans-serif;
+    line-height:1.4;
+  }
+  
+  /* MODALES DE SECCIONES */
+  .modal-seccion{
+    position:fixed;top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(13,27,42,0.98);
+    z-index:2000;
+    display:none;flex-direction:column;
+    overflow-y:auto;
+    backdrop-filter:blur(10px);
+    animation:fadeIn 0.4s ease;
+  }
+  
+  @keyframes fadeIn{
+    from{opacity:0;transform:scale(0.95)}
+    to{opacity:1;transform:scale(1)}
+  }
+  
+  .modal-seccion.activo{display:flex}
+  
+  .modal-header{
+    background:linear-gradient(90deg,#0d1b2a,#1b263b);
+    padding:1.5rem 2rem;
+    border-bottom:3px solid #fdcb6e;
+    display:flex;justify-content:space-between;
+    align-items:center;
+    position:sticky;top:0;z-index:10;
+    box-shadow:0 4px 20px rgba(0,0,0,0.5);
+  }
+  
+  .modal-header h2{
+    color:#fdcb6e;font-size:1.8rem;
+    text-shadow:0 0 20px rgba(253,203,110,0.5);
+  }
+  
+  .btn-cerrar{
+    background:rgba(253,203,110,0.2);
+    border:2px solid #fdcb6e;
+    color:#fdcb6e;
+    width:45px;height:45px;
+    border-radius:50%;
+    font-size:1.8rem;
+    cursor:pointer;
+    transition:all 0.3s;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:bold;
+  }
+  
+  .btn-cerrar:hover{
+    background:#fdcb6e;color:#0d1b2a;
+    transform:rotate(90deg);
+    box-shadow:0 0 20px rgba(253,203,110,0.8);
+  }
+  
+  .modal-contenido{
+    padding:2rem;max-width:1200px;
+    margin:0 auto;width:100%;flex:1;
+    font-family:'Roboto',sans-serif;
+  }
+  
+  .modal-contenido h3{
+    color:#4ecdc4;margin:2rem 0 1rem;
+    font-size:1.4rem;
+    border-left:5px solid #fdcb6e;
+    padding-left:1rem;
+    font-family:'Cinzel',serif;
+  }
+  
+  .modal-contenido p{
+    line-height:1.8;margin-bottom:1.2rem;
+    text-align:justify;color:#e8f4f8;
+    font-size:0.95rem;
+  }
+  
+  .modal-contenido ul{
+    margin-left:2rem;margin-bottom:1.5rem;
+  }
+  
+  .modal-contenido li{
+    margin-bottom:0.6rem;line-height:1.6;
+  }
+  
+  .imagen-placeholder{
+    width:100%;max-width:700px;
+    height:350px;
+    background:linear-gradient(135deg,#1b263b,#2d3748);
+    border:3px dashed #fdcb6e;
+    border-radius:12px;
+    margin:1.5rem auto;
+    display:flex;align-items:center;justify-content:center;
+    color:#fdcb6e;font-size:0.95rem;
+    text-align:center;padding:1.5rem;
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+    position:relative;overflow:hidden;
+  }
+  
+  .imagen-placeholder::before{
+    content:'';position:absolute;top:0;left:0;
+    width:100%;height:100%;
+    background:repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(253,203,110,0.03) 10px,
+      rgba(253,203,110,0.03) 20px
+    );
+  }
+  
+  .grid-2{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:2rem;margin:2rem 0;
+  }
+  
+  .card-info{
+    background:rgba(253,203,110,0.1);
+    border:2px solid rgba(253,203,110,0.3);
+    border-radius:12px;
+    padding:1.5rem;
+    transition:transform 0.3s;
+  }
+  
+  .card-info:hover{
+    transform:translateY(-5px);
+    background:rgba(253,203,110,0.15);
+  }
+  
+  .card-info h4{
+    color:#fdcb6e;margin-bottom:1rem;
+    font-size:1.15rem;
+    font-family:'Cinzel',serif;
+  }
+  
+  .codigo-bloque{
+    background:#1a202c;
+    padding:1.5rem;border-radius:10px;
+    border-left:5px solid #4ecdc4;
+    font-family:'Courier New',monospace;
+    font-size:0.85rem;
+    overflow-x:auto;
+    margin:1.5rem 0;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,0.5);
+  }
+  
+  .highlight{
+    color:#fdcb6e;font-weight:bold;
+  }
+  
+  .timeline{
+    position:relative;
+    padding-left:2.5rem;
+    border-left:4px solid #fdcb6e;
+    margin:2rem 0;
+  }
+  
+  .timeline-item{
+    margin-bottom:2rem;position:relative;
+  }
+  
+  .timeline-item::before{
+    content:'';position:absolute;
+    left:-2.9rem;top:0.3rem;
+    width:1.2rem;height:1.2rem;
+    background:#fdcb6e;
+    border-radius:50%;
+    box-shadow:0 0 15px rgba(253,203,110,0.8);
+    border:3px solid #0d1b2a;
+  }
+  
+  .timeline-date{
+    color:#4ecdc4;font-weight:bold;
+    font-size:1rem;margin-bottom:0.3rem;
+    font-family:'Cinzel',serif;
+  }
+  
+  .btn-volver{
+    position:fixed;bottom:2rem;right:2rem;
+    background:#fdcb6e;color:#0d1b2a;
+    border:none;padding:1rem 2rem;
+    border-radius:50px;
+    cursor:pointer;font-weight:bold;
+    font-size:1rem;
+    box-shadow:0 4px 15px rgba(253,203,110,0.4);
+    transition:all 0.3s;
+    z-index:100;
+  }
+  
+  .btn-volver:hover{
+    transform:translateY(-3px);
+    box-shadow:0 6px 20px rgba(253,203,110,0.6);
+  }
+  
+  @media (max-width:968px){
+    #menu-principal{
+      grid-template-columns:repeat(2,1fr);
+      padding:1rem;gap:1rem;
+    }
+    .seccion-rect{width:95%;height:140px}
+    .seccion-rect h2{font-size:0.95rem}
+    .grid-2{grid-template-columns:1fr}
+    .modal-header h2{font-size:1.3rem}
+  }
+  
+  /* Canvas del juego */
+  #canvas-container{width:100%;height:calc(100% - 80px);position:relative}
+
+  
+
+		/* ── LIGHTBOX ── */
+		#lightbox {
+		  display:none; position:fixed; inset:0; z-index:9999;
+		  background:rgba(0,0,0,0.88); backdrop-filter:blur(8px);
+		  align-items:center; justify-content:center; cursor:zoom-out;
+		}
+		#lightbox.open { display:flex; animation:fadeIn .2s; }
+		@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+		#lightbox img {
+		  max-width:95vw; max-height:90vh;
+		  object-fit:contain; border-radius:8px;
+		  box-shadow:0 0 40px rgba(0,0,0,.6);
+		  transform:scale(0.95);
+		  animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+		  cursor:pointer;
+		}
+        #lightbox video {
+      width:90vw;
+      height:90vh;
+      object-fit:contain;
+      transform:scale(0.95);
+      animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+      display:block;
+      margin:0 auto;
+    }
+		@keyframes zoomIn { to{transform:scale(1)} }
+
+		/* botón X esquina superior */
+		#lb-close {
+		  position:fixed; top:20px; right:26px;
+		  color:white; font-size:2rem; cursor:pointer;
+		  background:rgba(255,255,255,.15); border:none;
+		  width:46px; height:46px; border-radius:50%;
+		  display:flex; align-items:center; justify-content:center;
+		  z-index:10000;
+		}
+		#lb-close:hover { background:rgba(255,255,255,.25); }
+
+		/* hint debajo de la imagen expandida */
+		#lb-hint {
+		  position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+		  color:rgba(255,255,255,.75); font-size:0.9rem;
+		  background:rgba(0,0,0,.45); padding:6px 18px; border-radius:20px;
+		  pointer-events:none;
+		}
+
+		/* barra de navegación de videos */
+		#lb-playlist-nav {
+		  display:flex; gap:16px; margin-top:14px; align-items:center;
+		}
+		.lb-nav-btn {
+		  background:rgba(255,255,255,.15); color:white;
+		  border:none; padding:8px 18px; border-radius:20px;
+		  font-size:0.95rem; cursor:pointer;
+		}
+		.lb-nav-btn:hover { background:rgba(255,255,255,.28); }
+		.lb-nav-close {
+		  background:rgba(220,50,50,.5);
+		}
+		.lb-nav-close:hover { background:rgba(220,50,50,.8); }
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<!-- MENU PRINCIPAL CON 12 SECCIONES -->
+<div id="menu-principal">
+  <div class="seccion-rect" onclick="abrirSeccion('introduccion')">
+    <div class="icono">📖</div>
+    <h2>Introducción</h2>
+    <div class="desc">Conceptos básicos y fundamentos del problema matemático</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('planos')">
+    <div class="icono">📐</div>
+    <h2>Planos y Esquemas</h2>
+    <div class="desc">Diagramas técnicos y representaciones gráficas</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('simulador')">
+    <div class="icono">🎮</div>
+    <h2>Simulador</h2>
+    <div class="desc">Interfaz interactiva 3D del juego clásico</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('didactico')">
+    <div class="icono">🎓</div>
+    <h2>Simulador Didáctico</h2>
+    <div class="desc">Herramienta educativa paso a paso con explicaciones</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('algoritmo')">
+    <div class="icono">⚙️</div>
+    <h2>Algoritmo</h2>
+    <div class="desc">Lógica recursiva y resolución computacional</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('hardware')">
+    <div class="icono">🖥️</div>
+    <h2>Hardware</h2>
+    <div class="desc">Implementación física y sistemas robóticos</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('historia')">
+    <div class="icono">📜</div>
+    <h2>Historia</h2>
+    <div class="desc">Origen, Édouard Lucas y la leyenda del templo</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('laboratorio')">
+    <div class="icono">🔬</div>
+    <h2>Entorno del Laboratorio</h2>
+    <div class="desc">Aplicaciones en neurociencia y psicología cognitiva</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('epoca')">
+    <div class="icono">🏛️</div>
+    <h2>Entorno de la Época</h2>
+    <div class="desc">Contexto histórico de Francia en 1883</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('legado')">
+    <div class="icono">🌟</div>
+    <h2>Legado</h2>
+    <div class="desc">Influencia en matemáticas y ciencias de la computación</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('galeria')">
+    <div class="icono">🖼️</div>
+    <h2>Galería</h2>
+    <div class="desc">Imágenes históricas y representaciones visuales</div>
+  </div>
+  
+  <div class="seccion-rect" onclick="abrirSeccion('videojuego')">
+    <div class="icono">🕹️</div>
+    <h2>Video Juego Educativo</h2>
+    <div class="desc">Tower of Hanoi interactivo 3D completo</div>
+  </div>
+</div>
+
+<!-- 1. INTRODUCCIÓN -->
+<div id="modal-introduccion" class="modal-seccion">
+  <div class="modal-header">
+    <h2>📖 Introducción a la Torre de Hanói</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('introduccion')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>¿Qué es la Torre de Hanói?</h3>
+    <p>La <span class="highlight">Torre de Hanói</span> es un famoso rompecabezas matemático inventado por el matemático francés <strong>Édouard Lucas</strong> en 1883. Consiste en tres varillas verticales y un número variable de discos de diferentes tamaños que pueden deslizarse sobre las varillas.</p>
+    
+    <div class="grid-2">
+      <div class="card-info">
+        <h4>🎯 Objetivo del Juego</h4>
+        <p>Mover toda la pila de discos desde la varilla inicial hasta la varilla final, respetando las reglas establecidas y utilizando el menor número posible de movimientos.</p>
+      </div>
+      <div class="card-info">
+        <h4>📊 Complejidad</h4>
+        <p>El número mínimo de movimientos necesarios para resolver el problema con <em>n</em> discos es <strong>2^n - 1</strong>, lo que representa un crecimiento exponencial.</p>
+      </div>
+    </div>
+    
+    <h3>Reglas Fundamentales</h3>
+    <ul>
+      <li><strong>Solo se puede mover un disco a la vez</strong></li>
+      <li>Cada movimiento consiste en tomar el disco superior de una varilla y colocarlo sobre otra</li>
+      <li><strong>Ningún disco puede ser colocado sobre otro de menor tamaño</strong></li>
+      <li>Se pueden utilizar las tres varillas como apoyo temporal</li>
+    </ul>
+    
+    <div class="img-placeholder">
+					  <img id="Diagrama coceptual"
+						   src="img/Torre-Hanoi/digrama-conceptual.jpg"
+						   class="img-full "
+						   alt="Diagrama conceptual "
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/prueba-tres-discos.mp4',
+							 'img/Torre-Hanoi/resolver-cinco-discos.mp4'
+						   ])"
+						   style="width:85%; cursor:zoom-in;">
+					  <p class="img-caption">Diagrama conceptual de la Torre de Hanói</p>
+					</div>
+    </div>
+    
+    <h3>Importancia Matemática</h3>
+    <p>Este problema es fundamental en la enseñanza de:</p>
+    <ul>
+      <li><strong>Recursividad:</strong> Ejemplo clásico de algoritmo recursivo</li>
+      <li><strong>Inducción matemática:</strong> Demostración del número mínimo de movimientos</li>
+      <li><strong>Complejidad algorítmica:</strong> Ejemplo de crecimiento exponencial</li>
+      <li><strong>Teoría de grafos:</strong> Representación como grafo de estados</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 2. PLANOS Y ESQUEMAS -->
+<div id="modal-planos" class="modal-seccion">
+  <div class="modal-header">
+    <h2>📐 Planos y Esquemas Técnicos</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('planos')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Representación Geométrica</h3>
+    <p>Los planos técnicos de la Torre de Hanói muestran la disposición espacial de los componentes y las proporciones necesarias para una construcción física adecuada.</p>
+    
+    <div class="grid-2">
+      <div>
+        <h4>Vista Frontal</h4>
+        <!-- IMAGEN 2: 600x400 - Vista frontal técnica -->
+        <div class="img-placeholder">
+					  <img id="planos técnicos de la Torre de Hanói"
+						   src="img/Torre-Hanoi/torre-hanoi-medidas-comunes.png"
+						   class="img-full"
+						   alt="Planos técnicos de la Torre de Hanói "
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/prueba-siete-disc.mp4',
+							 'img/Torre-Hanoi/torre-hanoi-matematicas.mp4'
+						   ])"
+						   style="width:85%; cursor:zoom-in;">
+					  <p class="img-caption">Torre de Hanói muestran <br>la disposición espacial de los componentes</p>
+					</div>
+      </div>
+      <div>
+        <h4>Vista Isométrica</h4>
+        <!-- IMAGEN 3: 600x400 - Proyección isométrica -->
+       <div class="img-placeholder">
+					  <img id="Proyección isométrica 3Dde la Torre de Hanói"
+						   src="img/Torre-Hanoi/t-h-tres-planos.png"
+						   class="img-85%"
+						   alt="Proyección isométrica 3D de la Torre de Hanói "
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/nine-disc-test.mp4',
+							 'img/Torre-Hanoi/tower-hanoi-seven-disks.mp4'
+						   ])"
+						   style="width:100%; cursor:zoom-in;">
+					  <p class="img-caption">Torre de Hanói muestran la disposición espacial Proyección isométrica 3D</p>
+					</div>					
+      </div>
+    </div>
+    
+    <h3>Dimensiones Estándar</h3>
+    <div class="card-info">
+      <h4>Especificaciones Técnicas</h4>
+      <ul>
+        <li><strong>Base:</strong> 30cm x 15cm x 2cm (madera o metal)</li>
+        <li><strong>Varillas:</strong> Altura 25cm, diámetro 1cm</li>
+        <li><strong>Discos:</strong> Diámetros progresivos de 3cm a 10cm</li>
+        <li><strong>Espesor de discos:</strong> 1.5cm uniforme</li>
+        <li><strong>Separación entre varillas:</strong> 10cm centro a centro</li>
+      </ul>
+    </div>
+    
+    <h3>Diagrama de Flujo del Algoritmo</h3>
+    <!-- IMAGEN 4: 800x500 - Diagrama de flujo -->
+    <div class="img-placeholder">
+					  <img id=" Diagrama de flujo algorítmico"
+						   src="img/Torre-Hanoi/t-h-diagrama-flujo-algorítmico-abc.png"
+						   class="img-full"
+						   alt="Diagrama de flujo algorítmico"
+						   onclick="openLBImage(this.src, [
+					     'img/Torre-Hanoi/arbol-binario-balanceado.mp4',
+               'img/Torre-Hanoi/recursividad-torres-hanoi.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption"> </p>
+					</div>
+					
+    
+    <h3>Esquema de Movimientos Óptimos</h3>
+    <p>Para 3 discos, la secuencia óptima requiere 7 movimientos siguiendo un patrón específico que alterna entre mover el disco más pequeño y realizar el único movimiento legal posible con los otros discos.</p>
+  </div>
+</div>
+
+<!-- 3. SIMULADOR -->
+<div id="modal-simulador" class="modal-seccion">
+  <div class="modal-header">
+    <h2>🎮 Simulador Interactivo 3D</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('simulador')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <p style="text-align:center;margin-bottom:1rem;">El simulador completo se encuentra en la sección "Video Juego Educativo". Esta sección describe sus características:</p>
+    
+    <div style="background:rgba(0,0,0,0.5);border:2px solid #fdcb6e;border-radius:10px;padding:1.5rem;margin:1.5rem 0;">
+      <h4 style="color:#fdcb6e;margin-bottom:1rem;">Características del Simulador:</h4>
+      <ul>
+        <li>Renderizado 3D en tiempo real con Three.js</li>
+        <li>Interacción mediante clic y arrastre</li>
+        <li>Detección de movimientos válidos e inválidos</li>
+        <li>Contador de movimientos y comparación con óptimo</li>
+        <li>Rotación de cámara 360°</li>
+        <li>Modo automático de resolución</li>
+        <li>Configuración de 3 a 8 discos</li>
+      </ul>
+    </div>
+    
+    <!-- IMAGEN 5: 900x600 - Captura del simulador -->
+   <div class="img-placeholder">
+					  <img id=" simulador 3D"
+						   src="img/Torre-Hanoi/simulador-three-d.jpg"
+						   class="img-full"
+						   alt="simulador 3D"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/hanoi-interactivo.mp4',
+							 'img/Torre-Hanoi/cofigo-hanoi.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">simulador 3D</p>
+					</div>
+							
+    
+    <h3>Controles</h3>
+    <div class="grid-2">
+      <div class="card-info">
+        <h4>🖱️ Mouse</h4>
+        <ul>
+          <li>Clic izquierdo: Seleccionar/Mover discos</li>
+          <li>Arrastre: Rotar cámara</li>
+          <li>Rueda: Zoom in/out</li>
+        </ul>
+      </div>
+      <div class="card-info">
+        <h4>⌨️ Teclado</h4>
+        <ul>
+          <li>ESC: Cancelar selección</li>
+          <li>Flechas: Rotar vista</li>
+          <li>Espacio: Pausar animación</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. SIMULADOR DIDÁCTICO -->
+<div id="modal-didactico" class="modal-seccion">
+  <div class="modal-header">
+    <h2>🎓 Simulador Didáctico Paso a Paso</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('didactico')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Modo Educativo Avanzado</h3>
+    <p>El simulador didáctico está diseñado específicamente para fines educativos, permitiendo visualizar cada paso del algoritmo recursivo con explicaciones detalladas.</p>
+    
+    <div class="card-info">
+      <h4>Características Didácticas</h4>
+      <ul>
+        <li><strong>Explicación paso a paso:</strong> Cada movimiento incluye una explicación textual</li>
+        <li><strong>Resaltado visual:</strong> Los discos involucrados se iluminan</li>
+        <li><strong>Pausa controlada:</strong> Velocidad ajustable entre movimientos</li>
+        <li><strong>Retroceso:</strong> Posibilidad de volver al paso anterior</li>
+        <li><strong>Árbol de recursión:</strong> Visualización de la pila de llamadas</li>
+      </ul>
+    </div>
+    
+    <h3>Niveles de Dificultad Progresiva</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">Nivel 1: 3 Discos</div>
+        <p>Introducción básica. 7 movimientos mínimos. Ideal para comprender las reglas fundamentales.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Nivel 2: 4 Discos</div>
+        <p>Complejidad moderada. 15 movimientos. Introducción al patrón recursivo.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Nivel 3: 5-6 Discos</div>
+        <p>Nivel intermedio. 31-63 movimientos. Consolidación del algoritmo.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Nivel 4: 7-8 Discos</div>
+        <p>Desafío avanzado. 127-255 movimientos. Maestría en resolución.</p>
+      </div>
+    </div>
+    
+    <!-- IMAGEN 6: 700x500 - Modo didáctico -->
+    <div class="img-placeholder">
+					  <img id=" modo didáctico simulador 3D"
+						   src="img/Torre-Hanoi/modo-educativo.png"
+						   class="img-full"
+						   alt="modo didáctico simulador 3D"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/simulador-uno.mp4',
+							 'img/Torre-Hanoi/Java-simulador-torres-hanoi.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption">modo didáctico simulador 3D</p>
+					</div>
+    
+    <h3>Evaluación del Aprendizaje</h3>
+    <p>El sistema incluye un módulo de evaluación que analiza:</p>
+    <ul>
+      <li>Número de movimientos realizados vs. óptimo</li>
+      <li>Tiempo de resolución</li>
+      <li>Errores cometidos (intentos inválidos)</li>
+      <li>Comprensión del patrón recursivo</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 5. ALGORITMO -->
+<div id="modal-algoritmo" class="modal-seccion">
+  <div class="modal-header">
+    <h2>⚙️ Algoritmo de Resolución</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('algoritmo')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Algoritmo Recursivo</h3>
+    <p>La solución óptima de la Torre de Hanói se basa en un elegante algoritmo recursivo que divide el problema en subproblemas más pequeños.</p>
+    
+    <div class="codigo-bloque">
+<strong>función</strong> hanoi(n, origen, destino, auxiliar):<br>
+&nbsp;&nbsp;<strong>si</strong> n == 1:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;mover disco de origen a destino<br>
+&nbsp;&nbsp;<strong>si_no</strong>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;hanoi(n-1, origen, auxiliar, destino)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;mover disco n de origen a destino<br>
+&nbsp;&nbsp;&nbsp;&nbsp;hanoi(n-1, auxiliar, destino, origen)
+    </div>
+    
+    <h3>Análisis de Complejidad</h3>
+    <div class="grid-2">
+      <div class="card-info">
+        <h4>📈 Complejidad Temporal</h4>
+        <p><strong>O(2^n)</strong> - Tiempo exponencial</p>
+        <p>Relación de recurrencia: T(n) = 2T(n-1) + 1</p>
+        <p>Solución: T(n) = 2^n - 1</p>
+      </div>
+      <div class="card-info">
+        <h4>💾 Complejidad Espacial</h4>
+        <p><strong>O(n)</strong> - Espacio lineal</p>
+        <p>Debido a la profundidad de la pila de recursión</p>
+        <p>Cada llamada recursiva ocupa espacio en la pila</p>
+      </div>
+    </div>
+    
+    <h3>Demostración Matemática</h3>
+    <p>Por inducción matemática, demostramos que el número mínimo de movimientos es 2^n - 1:</p>
+    <ul>
+      <li><strong>Caso base (n=1):</strong> Se requiere 1 movimiento = 2^1 - 1 ✓</li>
+      <li><strong>Hipótesis inductiva:</strong> Supongamos que para n=k se requieren 2^k - 1 movimientos</li>
+      <li><strong>Paso inductivo:</strong> Para n=k+1:<br>
+        &nbsp;&nbsp;• Mover k discos a auxiliar: 2^k - 1 movimientos<br>
+        &nbsp;&nbsp;• Mover disco k+1 a destino: 1 movimiento<br>
+        &nbsp;&nbsp;• Mover k discos a destino: 2^k - 1 movimientos<br>
+        &nbsp;&nbsp;Total: (2^k - 1) + 1 + (2^k - 1) = 2^(k+1) - 1 ✓
+      </li>
+    </ul>
+    
+    <h3>Implementación Iterativa</h3>
+    <p>Aunque la solución recursiva es más elegante, existe una solución iterativa basada en:</p>
+    <ul>
+      <li>Si n es par: intercambiar varillas destino y auxiliar</li>
+      <li>Repetir hasta completar 2^n - 1 movimientos:</li>
+      <li>&nbsp;&nbsp;1. Mover disco más pequeño en sentido horario</li>
+      <li>&nbsp;&nbsp;2. Realizar el único movimiento legal posible que no involucre el disco más pequeño</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 6. HARDWARE -->
+<div id="modal-hardware" class="modal-seccion">
+  <div class="modal-header">
+    <h2>🖥️ Implementación en Hardware</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('hardware')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Versiones Físicas</h3>
+    <p>La Torre de Hanói ha sido implementada en diversos soportes físicos a lo largo de la historia, desde madera tradicional hasta sistemas robóticos modernos.</p>
+    
+    <div class="grid-2">
+      <div class="card-info">
+        <h4>🪵 Construcción Tradicional</h4>
+        <ul>
+          <li>Madera noble (roble, nogal, cerezo)</li>
+          <li>Acabado barnizado o lacado</li>
+          <li>Discos con agujero central preciso</li>
+          <li>Base con varillas fijas o removibles</li>
+        </ul>
+      </div>
+      <div class="card-info">
+        <h4>🤖 Sistemas Robóticos</h4>
+        <ul>
+          <li>Brazo robótico de 3-6 ejes</li>
+          <li>Pinzas neumáticas o eléctricas</li>
+          <li>Visión artificial para detección</li>
+          <li>Control por PLC o microcontrolador</li>
+        </ul>
+      </div>
+    </div>
+    
+    <h3>Implementación Electrónica</h3>
+    <p>Versiones modernas incluyen:</p>
+    <ul>
+      <li><strong>Sensores magnéticos:</strong> Detección de posición de discos</li>
+      <li><strong>LEDs RGB:</strong> Iluminación de varillas y discos</li>
+      <li><strong>Pantalla LCD:</strong> Visualización de movimientos y tiempo</li>
+      <li><strong>Conectividad Bluetooth:</strong> App móvil complementaria</li>
+    </ul>
+    
+    <!-- IMAGEN 7: 800x600 - Brazo robótico -->
+    <div class="img-placeholder">
+					  <img id=" Brazo robótico"
+						   src="img/Torre-Hanoi/brazo-robotico-t-h.jpg"
+						   class="img-full"
+						   alt="Brazo robótico"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/ar2-robot-arm-towers-hanoi.mp4',
+							 'img/Torre-Hanoi/arduino-robotic-arm-with-inverse-kinematics-towers-hanoi.mp4'
+						   ])"
+						   style="width:75%; cursor:zoom-in;">
+					  <p class="img-caption"> Brazo robótico resolviendo Torre de Hanói</p>
+					</div>
+    
+    <h3>Especificaciones Técnicas de Montaje</h3>
+    <div class="card-info">
+      <h4>Materiales Recomendados</h4>
+      <ul>
+        <li><strong>Base:</strong> MDF 18mm o aluminio 3mm</li>
+        <li><strong>Varillas:</strong> Acero inoxidable 8mm o madera torneada</li>
+        <li><strong>Discos:</strong> Madera contrachapada 10mm o acrílico 8mm</li>
+        <li><strong>Acabado:</strong> Lija 220-400, barniz poliuretano</li>
+      </ul>
+    </div>
+    
+    <h3>Automatización con Arduino</h3>
+    <p>Proyecto open-source que utiliza:</p>
+    <ul>
+      <li>Arduino Uno o Mega como cerebro</li>
+      <li>Servomotores para movimiento de varillas</li>
+      <li>Sensor ultrasónico para detección de altura</li>
+      <li>Matriz de LEDs para feedback visual</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 7. HISTORIA -->
+<div id="modal-historia" class="modal-seccion">
+  <div class="modal-header">
+    <h2>📜 Historia y Origen</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('historia')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Édouard Lucas (1842-1891)</h3>
+    <p>El matemático francés <strong>François Édouard Anatole Lucas</strong> inventó la Torre de Hanói en 1883, publicándola bajo el seudónimo de "N. Claus (de Siam)", un anagrama de "Lucas d'Amiens".</p>
+    
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">1842</div>
+        <p>Nacimiento de Édouard Lucas en Amiens, Francia</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">1876</div>
+        <p>Lucas desarrolla métodos para probar la primalidad de números de Mersenne</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">1883</div>
+        <p>Publicación de "Récréations Mathématiques" incluyendo la Torre de Hanói</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">1891</div>
+        <p>Fallecimiento prematuro de Lucas por sepsis tras un accidente</p>
+      </div>
+    </div>
+    
+    <h3>La Leyenda del Templo de Brahma</h3>
+    <p>Lucas acompañó el rompecabezas con una leyenda oriental ficticia:</p>
+    <blockquote style="border-left:4px solid #fdcb6e;padding-left:1.5rem;margin:1.5rem 0;font-style:italic;color:#a0aec0;background:rgba(253,203,110,0.05);padding:1rem;border-radius:0 8px 8px 0">
+      "En el gran templo de Brahma en Benarés, bajo la cúpula que marca el centro del mundo, hay una placa de bronce con tres agujas de diamante. Sobre una de ellas, Dios colocó 64 discos de oro puro, ordenados de mayor a menor. Los sacerdotes del templo deben moverlos a otra aguja siguiendo las reglas sagradas. Cuando terminen, el mundo se desvanecerá en polvo."
+    </blockquote>
+    
+    <h3>Cálculo del Fin del Mundo</h3>
+    <p>Si los sacerdotes movieran un disco por segundo sin descanso:</p>
+    <ul>
+      <li>Número de movimientos: 2^64 - 1 = 18,446,744,073,709,551,615</li>
+      <li>Tiempo requerido: ~585 mil millones de años</li>
+      <li>Edad actual del universo: ~13.8 mil millones de años</li>
+      <li>Conclusión: ¡Tenemos mucho tiempo! 😊</li>
+    </ul>
+    
+    <!-- IMAGEN 8: 700x500 - Retrato de Lucas -->
+    <div class="img-placeholder">
+					  <img id=" Retrato de Édouard Lucas "
+						   src="img/Torre-Hanoi/eduard-lucas.jpg" "
+						   class="img-full"
+						   alt="Retrato de Édouard Lucas "
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/paris-83.mp4',
+							 'img/Torre-Hanoi/tableaux-83.mp4'
+						   ])"
+						   style="width:55%; cursor:zoom-in;">
+					  <p class="img-caption"> Retrato de Édouard Lucas y portada del libro de 1883</p>
+					</div>
+					
+    
+    <h3>Impacto Cultural</h3>
+    <p>El rompecabezas se popularizó rápidamente en Europa y se convirtió en un clásico de las matemáticas recreativas, apareciendo en libros de texto y siendo utilizado para enseñar conceptos de recursividad desde mediados del siglo XX.</p>
+  </div>
+</div>
+
+<!-- 8. ENTORNO DEL LABORATORIO -->
+<div id="modal-laboratorio" class="modal-seccion">
+  <div class="modal-header">
+    <h2>🔬 Entorno del Laboratorio</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('laboratorio')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Aplicaciones Científicas</h3>
+    <p>La Torre de Hanói se utiliza en diversos contextos de investigación y enseñanza científica:</p>
+    
+    <div class="grid-2">
+      <div class="card-info">
+        <h4>🧠 Neurociencia Cognitiva</h4>
+        <ul>
+          <li>Evaluación de funciones ejecutivas</li>
+          <li>Estudio de planificación y memoria de trabajo</li>
+          <li>Investigación sobre lóbulo frontal</li>
+          <li>Diagnóstico de deterioro cognitivo</li>
+        </ul>
+      </div>
+      <div class="card-info">
+        <h4>🤖 Inteligencia Artificial</h4>
+        <ul>
+          <li>Prueba de algoritmos de búsqueda</li>
+          <li>Aprendizaje por refuerzo</li>
+          <li>Planificación automática</li>
+          <li>Resolución de problemas (Problem Solving)</li>
+        </ul>
+      </div>
+    </div>
+    
+    <h3>Experimentos Psicológicos</h3>
+    <p>En laboratorios de psicología experimental se utiliza para:</p>
+    <ul>
+      <li><strong>Test de Torre de Londres:</strong> Variante clínica para evaluar planificación</li>
+      <li><strong>Estudios de desarrollo:</strong> Comprensión espacial en niños</li>
+      <li><strong>Rehabilitación cognitiva:</strong> Tras lesiones cerebrales</li>
+      <li><strong>Envejecimiento:</strong> Deterioro de funciones ejecutivas</li>
+    </ul>
+    
+    <h3>Investigación en Robótica</h3>
+    <p>Los laboratorios de robótica utilizan la Torre de Hanói como:</p>
+    <ul>
+      <li>Benchmark para manipulación de objetos</li>
+      <li>Prueba de coordinación ojo-mano</li>
+      <li>Validación de algoritmos de agarre</li>
+      <li>Demostración de autonomía en robots humanoides</li>
+    </ul>
+    
+    <h3>Protocolo Experimental Estándar</h3>
+    <div class="card-info">
+      <h4>Metodología de Evaluación</h4>
+      <ol>
+        <li>Presentación del problema con 3-4 discos</li>
+        <li>Instrucciones estandarizadas sin demostración</li>
+        <li>Registro de: tiempo, movimientos, errores</li>
+        <li>Análisis de estrategia (ensayo-error vs. planificación)</li>
+        <li>Repetición con mayor número de discos</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- 9. ENTORNO DE LA ÉPOCA -->
+<div id="modal-epoca" class="modal-seccion">
+  <div class="modal-header">
+    <h2>🏛️ Entorno de la Época (1883)</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('epoca')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Francia en 1883</h3>
+    <p>La Tercera República Francesa vivía un periodo de consolidación democrática y avance científico tras la derrota en la Guerra Franco-Prusiana (1870-1871).</p>
+    
+    <div class="grid-2">
+      <div class="card-info">
+        <h4>🔬 Contexto Científico</h4>
+        <ul>
+          <li>Revolución industrial en pleno apogeo</li>
+          <li>Avances en termodinámica y electromagnetismo</li>
+          <li>Desarrollo de la teoría de conjuntos (Cantor)</li>
+          <li>Matemáticas recreativas como entretenimiento burgués</li>
+        </ul>
+      </div>
+      <div class="card-info">
+        <h4>🎭 Contexto Cultural</h4>
+        <ul>
+          <li>Belle Époque: optimismo y progreso</li>
+          <li>Salones literarios y matemáticos</li>
+          <li>Popularidad de juegos de ingenio</li>
+          <li>Interés por Oriente y exotismo</li>
+        </ul>
+      </div>
+    </div>
+    
+    <h3>Las Récréations Mathématiques</h3>
+    <p>Lucas publicó su obra en cuatro volúmenes entre 1882 y 1894, combinando:</p>
+    <ul>
+      <li>Problemas clásicos (como los puentes de Königsberg)</li>
+      <li>Cuadrados mágicos y aritmética</li>
+      <li>Juegos de estrategia y paciencia</li>
+      <li>Leyendas orientales ficticias para ambientar</li>
+    </ul>
+    
+    <h3>El Orientalismo en Europa</h3>
+    <p>La leyenda del templo de Brahma reflejaba el fascination européen par l'Orient:</p>
+    <ul>
+      <li>Exposiciones coloniales en París</li>
+      <li>Traducciones de textos sánscritos</li>
+      <li>Moda por lo "exótico" y misterioso</li>
+      <li>Uso de nombres y lugares orientales para dar prestigio</li>
+    </ul>
+    
+    <h3>Matemáticas en el Siglo XIX</h3>
+    <p>Época de grandes descubrimientos:</p>
+    <ul>
+      <li>Teoría de grupos (Galois, ya fallecido pero influyente)</li>
+      <li>Geometrías no euclidianas</li>
+      <li>Fundamentos de la lógica matemática</li>
+      <li>Teoría de números (el área de especialidad de Lucas)</li>
+    </ul>
+    
+    <p style="margin-top:2rem;padding:1.5rem;background:rgba(253,203,110,0.1);border-radius:10px;border-left:4px solid #fdcb6e">
+      <strong>Nota histórica:</strong> Lucas murió trágicamente en 1891 cuando un camarero dejó caer una bandeja con platos, hiriéndolo con un fragmento que le causó una infección mortal. Tenía solo 49 años.
+    </p>
+  </div>
+</div>
+
+<!-- 10. LEGADO -->
+<div id="modal-legado" class="modal-seccion">
+  <div class="modal-header">
+    <h2>🌟 Legado e Influencia</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('legado')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Influencia en la Computación</h3>
+    <p>La Torre de Hanói se ha convertido en un pilar fundamental de la educación en ciencias de la computación:</p>
+    
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">Década de 1960</div>
+        <p>Introducción en cursos de programación como ejemplo clásico de recursividad</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Década de 1970</div>
+        <p>Análisis formal en teoría de la complejidad algorítmica</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Década de 1980</div>
+        <p>Implementación en lenguajes educativos (Logo, BASIC, Pascal)</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Actualidad</div>
+        <p>Ejercicio estándar en entrevistas técnicas de empresas tecnológicas</p>
+      </div>
+    </div>
+    
+    <h3>Variaciones del Problema</h3>
+    <div class="grid-2">
+      <div class="card-info">
+        <h4>Torre de Hanói con 4 Varillas</h4>
+        <p>Problema de Frame-Stewart (1941). Aún sin demostración formal de optimalidad. Conocido como "Reve's puzzle".</p>
+      </div>
+      <div class="card-info">
+        <h4>Hanoi Cromático</h4>
+        <p>Discos de diferentes colores con restricciones adicionales sobre qué color puede ir sobre cuál.</p>
+      </div>
+      <div class="card-info">
+        <h4>Hanoi Cíclico</h4>
+        <p>Los movimientos solo pueden hacerse en una dirección (A→B→C→A), aumentando la complejidad.</p>
+      </div>
+      <div class="card-info">
+        <h4>Hanoi con Múltiples Torres</h4>
+        <p>Varias torres independientes que deben resolverse simultáneamente con restricciones cruzadas.</p>
+      </div>
+    </div>
+    
+    <h3>Aplicaciones Modernas</h3>
+    <ul>
+      <li><strong>Backup de datos:</strong> Algoritmo de rotación de cintas magnéticas</li>
+      <li><strong>Redes neuronales:</strong> Modelo de aprendizaje jerárquico</li>
+      <li><strong>Genética:</strong> Modelo de reordenamiento de genes</li>
+      <li><strong>Criptografía:</strong> Esquemas de compartición de secretos</li>
+    </ul>
+    
+    <h3>Reconocimientos</h3>
+    <p>La Torre de Hanói aparece en:</p>
+    <ul>
+      <li>Museos de ciencia y tecnología worldwide</li>
+      <li>Colecciones de juguetes educativos (LEGO, etc.)</li>
+      <li>Videojuegos como minijuegos (Portal, The Witness)</li>
+      <li>Competiciones de robótica educativa</li>
+    </ul>
+    
+    <p style="margin-top:2rem;text-align:center;font-style:italic;color:#4ecdc4;font-size:1.1rem;padding:1.5rem;background:rgba(78,205,196,0.1);border-radius:10px">
+      "Un problema simple que esconde profundas verdades matemáticas"<br>
+      <span style="font-size:0.9rem">— Donald Knuth, The Art of Computer Programming</span>
+    </p>
+  </div>
+</div>
+
+<!-- 11. GALERÍA -->
+<div id="modal-galeria" class="modal-seccion">
+  <div class="modal-header">
+    <h2>🖼️ Galería Visual</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('galeria')">✕</button>
+  </div>
+  <div class="modal-contenido">
+    <h3>Colección de Imágenes Históricas y Modernas</h3>
+    <p>Recorrido visual por las diferentes representaciones de la Torre de Hanói a través del tiempo.</p>
+    
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin:2rem 0">
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;overflow:hidden;border:2px solid #fdcb6e">
+        <div class="img-placeholder">
+					  <img id=" Ejemplar de finales del siglo XIX"
+						   src="img/Torre-Hanoi/muestra-finales-siglo-XIX.jpg"
+						   class="img-full"
+						   alt="Ejemplar de finales del siglo XIX"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/torres-hanoi-Macroassembler.mp4',
+							 'img/Torre-Hanoi/torres-hanoi-Python-shell.mp4'
+						   ])"
+						   style="width:100%; cursor:zoom-in;">
+					  <p class="img-caption">  </p>
+					</div>
+        <div style="padding:1rem">
+          <h4 style="color:#fdcb6e;margin-bottom:0.5rem">Torre Clásica de Madera</h4>
+          <p style="font-size:0.85rem;color:#a0aec0">Ejemplar de finales del siglo XIX</p>
+        </div>
+      </div>
+      
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;overflow:hidden;border:2px solid #fdcb6e">
+        <div class="img-placeholder">
+					  <img id=" Grabado Original"
+						   src="img/Torre-Hanoi/grabado-original-ok.jpg"
+						   class="img-full"
+						   alt="Récréations Mathématiques, Vol. III"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/recréations-mathématiques.mp4',
+							 'img/Torre-Hanoi/recursividad-torres-hanoi-r.mp4'
+						   ])"
+						   style="width:100%; cursor:zoom-in;">
+					  <p class="img-caption">  </p>
+					</div>
+        <div style="padding:1rem">
+          <h4 style="color:#fdcb6e;
+          margin-bottom:0.5rem">Grabado Original</h4>
+          <p style="font-size:0.85rem;
+          color:#a0aec0">Récréations Mathématiques, Vol. III</p>
+        </div>
+      </div>
+      
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;overflow:hidden;border:2px solid #fdcb6e">
+
+        <div class="img-placeholder">
+					  <img id=" Edición de Aluminio"
+						   src="img\Torre-Hanoi\modelo-aluminio.jpg"
+						   class="img-full"
+						   alt="  Diseño contemporáneo minimalista"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/torres-hanoi-torneado-metacrilato..mp4',
+							 'img/Torre-Hanoi/Torres-hanoi-materiales-reciclados.mp4'
+						   ])"
+						   style="width:99%; cursor:zoom-in;">
+					  <p class="img-caption"> </p>
+					</div>
+					
+					
+        <div style="padding:1rem">
+          <h4 style="color:#fdcb6e;margin-bottom:0.5rem">Edición de Aluminio</h4>
+          <p style="font-size:0.85rem;color:#a0aec0">Diseño contemporáneo minimalista</p>
+        </div>
+      </div>
+      
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;overflow:hidden;border:2px solid #fdcb6e">
+        <div class="img-placeholder">
+					  <img id=" brazo industrial de 6 ejes "
+						   src="img/Torre-Hanoi/automatizacion-t-h.png" 
+						   class="img-full"
+						   alt=" Automatización Robótica"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/arboles-decision.mp4',
+							 'img/Torre-Hanoi/divide-venceras.mp4'
+						   ])"
+						   style="width:100%; cursor:zoom-in;">
+					  <p class="img-caption"> </p>
+					</div>
+        <div style="padding:1rem">
+          <h4 style="color:#fdcb6e;margin-bottom:0.5rem">Automatización Robótica</h4>
+          <p style="font-size:0.85rem;color:#a0aec0">Brazo industrial de 6 ejes</p>
+        </div>
+      </div>
+    </div>
+    
+    <h3>Diagramas Técnicos</h3>
+    <div class="grid-2">
+      <div class="img-placeholder">
+					  <img id="Gráfico de complejidad exponencial"
+						   src="img/Torre-Hanoi/grafi-complejo.png" "
+						   class="img-full"
+						   alt=" Gráfico de complejidad exponencial"
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/funcion-expoencial.mp4',
+							 'img/Torre-Hanoi/complejidad-exponencial.mp4'
+						   ])"
+						   style="width:95%; cursor:zoom-in;">
+					  <p class="img-caption"> Gráfico de complejidad exponencial </p>
+					</div>
+					
+      <div class="img-placeholder">
+					  <img id="Árbol de recursión completo"
+						   src="img/Torre-Hanoi/complete-recursion-tree.png"
+						   class="img-full"
+						   alt=" Árbol de recursión completo "
+						   onclick="openLBImage(this.src, [
+							 'img/Torre-Hanoi/complete-recursion-tree.mp4',
+							 'img/Torre-Hanoi/tree-by.mp4'
+						   ])"
+						   style="width:95%; cursor:zoom-in;">
+					  <p class="img-caption"> Árbol de recursión completo </p>
+					</div>
+    </div>
+  </div>
+</div>
+
+<!-- 12. VIDEO JUEGO EDUCATIVO -->
+<div id="modal-videojuego" class="modal-seccion">
+  <div class="modal-left">
+    <h2>🕹️ Video Juego Educativo Tower of Hanoi</h2>
+    <button class="btn-cerrar" onclick="cerrarSeccion('videojuego')">✕</button>
+  </div>
+  <div id="canvas-container"></div>
+  <div id="ui" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:flex;flex-direction:column;align-items:right;justify-content:flex-start;padding-top:1.2rem;z-index:10">
+    <h1 style="font-size:clamp(1rem,2.2vw,1.5rem);
+    letter-spacing:.14em;
+    color:#fdcb6e;text-shadow:0 0 20px rgba(0,0,0,.9);
+    margin-bottom:.2rem;text-align:right;
+    pointer-events:auto">TORRE DE HANÓI 3D</h1>
+    <p class="sub" style="font-size:.7rem;color:#e8f4f8;letter-spacing:.08em;margin-bottom:.8rem;text-align:center;pointer-events:auto;text-shadow:0 2px 4px rgba(0,0,0,.9)">ÉDOUARD LUCAS · 1883</p>
+    <div id="stats" style="display:flex;gap:2rem;margin-bottom:.8rem;font-size:.72rem;color:#e8f4f8;pointer-events:auto;background:rgba(0,0,0,.5);padding:.5rem 1.2rem;border-radius:20px;border:1px solid rgba(253,203,110,.3);backdrop-filter:blur(10px)">
+      <span>Movimientos: <b id="moves">0</b></span>
+      <span>Óptimo: <b id="optimal">7</b></span>
+      <span>Discos: <b id="ndisks">3</b></span>
+    </div>
+    <div id="msg" style="min-height:1.4rem;font-size:.85rem;color:#fdcb6e;margin-top:.4rem;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.9);pointer-events:auto;font-weight:600;padding:.2rem 1rem;background:rgba(0,0,0,.4);border-radius:8px">Inicializando...</div>
+    <div id="controls" style="display:flex;gap:.6rem;margin-top:.8rem;pointer-events:auto;flex-wrap:wrap;justify-content:left">
+      <button class="btn" onclick="setDisks(3)" style="background:rgba(0,0,0,.6);border:1px solid rgba(253,203,110,.4);color:#fdcb6e;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;padding:.4rem 1rem;cursor:pointer;text-transform:uppercase;transition:all .2s;border-radius:4px;backdrop-filter:blur(10px)">3 discos</button>
+      <button class="btn" onclick="setDisks(4)" style="background:rgba(0,0,0,.6);border:1px solid rgba(253,203,110,.4);color:#fdcb6e;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;padding:.4rem 1rem;cursor:pointer;text-transform:uppercase;transition:all .2s;border-radius:4px;backdrop-filter:blur(10px)">4 discos</button>
+      <button class="btn" onclick="setDisks(5)" style="background:rgba(0,0,0,.6);border:1px solid rgba(253,203,110,.4);color:#fdcb6e;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;padding:.4rem 1rem;cursor:pointer;text-transform:uppercase;transition:all .2s;border-radius:4px;backdrop-filter:blur(10px)">5 discos</button>
+      <button class="btn" onclick="autoSolve()" style="background:rgba(0,0,0,.6);border:1px solid rgba(253,203,110,.4);color:#fdcb6e;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;padding:.4rem 1rem;cursor:pointer;text-transform:uppercase;transition:all .2s;border-radius:4px;backdrop-filter:blur(10px)">Auto-Resolver</button>
+      <button class="btn" onclick="reset()" style="background:rgba(0,0,0,.6);border:1px solid rgba(253,203,110,.4);color:#fdcb6e;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;padding:.4rem 1rem;cursor:pointer;text-transform:uppercase;transition:all .2s;border-radius:4px;backdrop-filter:blur(10px)">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<button class="btn-volver" onclick="volverMenu()" style="display:none" id="btnVolver">← Volver al Menú</button>
+
+<script>
+// FUNCIONES DE NAVEGACIÓN
+function abrirSeccion(seccionId) {
+  document.getElementById('menu-principal').style.display = 'none';
+  const modal = document.getElementById('modal-' + seccionId);
+  if (modal) {
+    modal.classList.add('activo');
+    document.getElementById('btnVolver').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+  if (seccionId === 'videojuego') {
+    setTimeout(() => {
+      if (typeof init === 'function') init();
+    }, 100);
+  }
+}
+
+function cerrarSeccion(seccionId) {
+  const modal = document.getElementById('modal-' + seccionId);
+  if (modal) {
+    modal.classList.remove('activo');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('btnVolver').style.display = 'none';
+  document.getElementById('menu-principal').style.display = 'grid';
+}
+
+function volverMenu() {
+  const modalesActivos = document.querySelectorAll('.modal-seccion.activo');
+  modalesActivos.forEach(modal => {
+    modal.classList.remove('activo');
+  });
+  document.getElementById('btnVolver').style.display = 'none';
+  document.getElementById('menu-principal').style.display = 'grid';
+  document.body.style.overflow = '';
+}
+
+window.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    volverMenu();
+  }
+});
+
+// ==========================================
+// torre hanoi JUEGO 3D 
+// ==========================================
+
+let scene, camera, renderer, backgroundTexture = null;
+let N = 3, pegs = [[], [], []], selected = null, moves = 0, solving = false;
+let targetRotation = 0, currentRotation = 0, winRotation = false;
+const COLORS = [0xff6b35, 0xfdcb6e, 0x4ecdc4, 0xa29bfe, 0x55efc4, 0xff7675];
+
+function init() {
+  const loader = new THREE.TextureLoader();
+  loader.load(
+    '',
+    function(texture) {
+      backgroundTexture = texture;
+      document.getElementById('msg').textContent = 'Haz clic en un poste para tomar el disco superior';
+      init3D(texture);
+    },
+    undefined,
+    function() {
+      document.getElementById('msg').textContent = 'Haz clic en un poste para tomar el disco superior';
+      init3D(null);
+    }
+  );
+}
+
+function init3D(texture) {
+  scene = new THREE.Scene();
+  scene.background = texture ? texture : new THREE.Color(0x0d1b2a);
+  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 6, 12);
+  camera.lookAt(0, 0, 0);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.getElementById('canvas-container').appendChild(renderer.domElement);
+  setupLighting(!!texture);
+  createBase();
+  createPegs();
+  reset(N);
+  window.addEventListener('resize', onWindowResize);
+  renderer.domElement.addEventListener('click', onMouseClick);
+  renderer.domElement.addEventListener('mousemove', onMouseMove);
+  window.raycaster = new THREE.Raycaster();
+  window.mouse = new THREE.Vector2();
+  animate();
+}
+
+function setupLighting(hasImage) {
+  if (hasImage) {
+    scene.add(new THREE.AmbientLight(0xffaa77, 0.6));
+    const sun = new THREE.DirectionalLight(0xffd4a3, 1.0);
+    sun.position.set(5, 8, 5); sun.castShadow = true; scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x6b8cff, 0.3);
+    fill.position.set(-5, 3, -5); scene.add(fill);
+  } else {
+    scene.add(new THREE.AmbientLight(0x6ea8bb, 0.5));
+    const spot = new THREE.SpotLight(0xfdcb6e, 1.2);
+    spot.position.set(5, 12, 5); spot.castShadow = true; scene.add(spot);
+  }
+}
+
+function createBase() {
+  const geometry = new THREE.BoxGeometry(12, 0.5, 6);
+  const material = new THREE.MeshStandardMaterial({ color: backgroundTexture ? 0x3d2817 : 0x1a2634, roughness: 0.8, metalness: 0.2 });
+  const base = new THREE.Mesh(geometry, material);
+  base.position.y = -2.25; base.receiveShadow = true;
+  base.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0xfdcb6e, transparent: true, opacity: 0.4 })));
+  scene.add(base);
+}
+
+function createPegs() {
+  const geometry = new THREE.CylinderGeometry(0.15, 0.15, 4, 16);
+  const material = new THREE.MeshStandardMaterial({ color: 0x8b7355, roughness: 0.4, metalness: 0.6, emissive: 0x3d2817, emissiveIntensity: 0.2 });
+  window.pegsMeshes = [];
+  [-3.5, 0, 3.5].forEach((x, i) => {
+    const peg = new THREE.Mesh(geometry, material);
+    peg.position.set(x, 0, 0); peg.castShadow = true; peg.receiveShadow = true;
+    peg.userData = { pegIndex: i }; scene.add(peg); window.pegsMeshes.push(peg);
+  });
+}
+
+function createDisk(size, color) {
+  const geometry = new THREE.CylinderGeometry(0.8 + size * 0.25, 0.8 + size * 0.25, 0.4, 32);
+  const material = new THREE.MeshStandardMaterial({ color, roughness: 0.2, metalness: 0.7, emissive: color, emissiveIntensity: 0.2 });
+  const disk = new THREE.Mesh(geometry, material);
+  disk.castShadow = true; disk.receiveShadow = true;
+  return disk;
+}
+
+function updateDisks() {
+  if (window.disksMeshes) window.disksMeshes.forEach(d => scene.remove(d));
+  window.disksMeshes = [];
+  pegs.forEach((peg, pegIndex) => {
+    peg.forEach((diskSize, diskIndex) => {
+      const disk = createDisk(diskSize, COLORS[(diskSize - 1) % COLORS.length]);
+      disk.position.x = [-3.5, 0, 3.5][pegIndex];
+      disk.position.y = -2 + (diskIndex + 0.5) * 0.4 + 0.1;
+      if (selected === pegIndex && diskIndex === peg.length - 1) {
+        disk.position.y += 1.5;
+        disk.material.emissiveIntensity = 0.8;
+        disk.material.emissive.setHex(0xffffff);
+        disk.userData.isFloating = true;
+      }
+      scene.add(disk); window.disksMeshes.push(disk);
+    });
+  });
+}
+
+function reset(n) {
+  N = n !== undefined ? n : N;
+  pegs = [[], [], []]; selected = null; moves = 0; solving = false;
+  winRotation = false; targetRotation = 0; currentRotation = 0;
+  for (let i = N; i >= 1; i--) pegs[0].push(i);
+  document.getElementById('moves').textContent = 0;
+  document.getElementById('optimal').textContent = Math.pow(2, N) - 1;
+  document.getElementById('ndisks').textContent = N;
+  document.getElementById('msg').textContent = 'Haz clic en un poste para tomar el disco superior';
+  updateDisks();
+}
+
+function setDisks(n) { reset(n); }
+function rotateCamera(deg) { targetRotation += deg * (Math.PI / 180); }
+
+function onMouseMove(e) {
+  if (!window.mouse || !camera) return;
+  window.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  window.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  window.raycaster.setFromCamera(window.mouse, camera);
+  renderer.domElement.style.cursor = window.raycaster.intersectObjects(window.pegsMeshes || []).length > 0 ? 'pointer' : 'default';
+}
+
+function onMouseClick(e) {
+  if (solving || !window.raycaster || !window.pegsMeshes) return;
+  window.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  window.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  window.raycaster.setFromCamera(window.mouse, camera);
+  const hits = window.raycaster.intersectObjects(window.pegsMeshes);
+  if (!hits.length) return;
+  const clickedPeg = hits[0].object.userData.pegIndex;
+  if (selected === null) {
+    if (!pegs[clickedPeg].length) { document.getElementById('msg').textContent = 'Ese poste está vacío.'; return; }
+    selected = clickedPeg;
+    document.getElementById('msg').textContent = `Disco ${pegs[clickedPeg][pegs[clickedPeg].length-1]} tomado. Elige destino.`;
+    updateDisks();
+  } else {
+    if (clickedPeg === selected) { selected = null; document.getElementById('msg').textContent = 'Disco devuelto.'; updateDisks(); return; }
+    const topDisk = pegs[selected][pegs[selected].length - 1];
+    const dest = pegs[clickedPeg];
+    if (dest.length && dest[dest.length-1] < topDisk) { document.getElementById('msg').textContent = '¡Inválido! No puedes poner un disco grande sobre uno pequeño.'; return; }
+    dest.push(pegs[selected].pop()); moves++;
+    document.getElementById('moves').textContent = moves;
+    selected = null; rotateCamera(90); updateDisks(); checkWin();
+  }
+}
+
+function checkWin() {
+  if (pegs[2].length === N) {
+    const opt = Math.pow(2, N) - 1;
+    document.getElementById('msg').innerHTML = moves === opt
+      ? `🏆 ¡Perfecto! Resuelto en ${moves} movimientos.`
+      : `✓ ¡Resuelto en ${moves} movimientos! (óptimo: ${opt})`;
+    if (!winRotation) { winRotation = true; rotateCamera(360); }
+  }
+}
+
+function hanoi(n, from, to, via, list) {
+  if (!n) return;
+  hanoi(n-1, from, via, to, list); list.push([from, to]); hanoi(n-1, via, to, from, list);
+}
+
+async function autoSolve() {
+  if (solving) return;
+  reset(N); const autoMoves = []; hanoi(N, 0, 2, 1, autoMoves); solving = true;
+  document.getElementById('msg').textContent = 'Resolviendo automáticamente...';
+  for (const [fr, to] of autoMoves) {
+    await new Promise(r => setTimeout(r, 600));
+    pegs[to].push(pegs[fr].pop()); moves++;
+    document.getElementById('moves').textContent = moves;
+    rotateCamera(90); updateDisks();
+  }
+  solving = false; checkWin();
+  setTimeout(() => rotateCamera(360), 500);
+}
+
+function onWindowResize() {
+  if (!camera || !renderer) return;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (Math.abs(targetRotation - currentRotation) > 0.001) {
+    currentRotation += (targetRotation - currentRotation) * 0.05;
+    camera.position.x = Math.sin(currentRotation) * 12;
+    camera.position.z = Math.cos(currentRotation) * 12;
+    camera.lookAt(0, 0, 0);
+  }
+  const time = Date.now() * 0.001;
+  if (window.disksMeshes) {
+    window.disksMeshes.forEach(d => {
+      if (d.userData.isFloating) { d.position.y += Math.sin(time * 3) * 0.003; d.rotation.y += 0.01; }
+    });
+  }
+  if (renderer && scene && camera) renderer.render(scene, camera);
+}
+
+	// ── LIGHTBOX + IMAGEN → PLAYLIST ──
+		let playlist     = [];
+		let currentVideo = 0;
+		let lbPhase      = 'idle';
+
+		function openLBImage(imgSrc, videos) {
+		  playlist = videos;
+		  lbPhase  = 'image';
+
+		  const img = document.getElementById('lb-img');
+		  img.src           = imgSrc;
+		  img.style.display = 'block';
+		  img.onclick       = startPlaylist;
+
+		  document.getElementById('lb-playlist').style.display = 'none';
+		  document.getElementById('lb-hint').style.display     = 'block';
+		  document.getElementById('lightbox').style.cursor     = 'default';
+		  document.getElementById('lightbox').onclick          = null;
+		  document.getElementById('lightbox').classList.add('open');
+		  document.body.style.overflow = 'hidden';
+		}
+
+		function startPlaylist(e) {
+		  if (e) e.stopPropagation();
+		  lbPhase      = 'video';
+		  currentVideo = 0;
+
+		  document.getElementById('lb-img').style.display      = 'none';
+		  document.getElementById('lb-hint').style.display     = 'none';
+		  document.getElementById('lb-playlist').style.display = 'flex';
+		  document.getElementById('lightbox').style.cursor     = 'zoom-out';
+		  document.getElementById('lightbox').onclick          = closeLB;
+
+		  loadVideo(currentVideo);
+		}
+
+		function loadVideo(index) {
+		  const video = document.getElementById('lb-video');
+		  video.querySelector('source').src = playlist[index];
+		  video.load();
+		  video.play();
+		  document.getElementById('lb-counter').textContent =
+			`${index + 1} / ${playlist.length}`;
+		  // actualiza botón pausa
+		  document.querySelector('[onclick="togglePause(event)"]').textContent = '⏸ Pausa';
+		}
+
+		function togglePause(e) {
+		  e.stopPropagation();
+		  const video = document.getElementById('lb-video');
+		  const btn   = document.querySelector('[onclick="togglePause(event)"]');
+		  if (video.paused) {
+			video.play();
+			btn.textContent = '⏸ Pausa';
+		  } else {
+			video.pause();
+			btn.textContent = '▶ Reanudar';
+		  }
+		}
+
+		function nextVideo(e) {
+		  e.stopPropagation();
+		  if (currentVideo < playlist.length - 1) {
+			currentVideo++;
+			loadVideo(currentVideo);
+		  }
+		}
+
+		function prevVideo(e) {
+		  e.stopPropagation();
+		  if (currentVideo > 0) {
+			currentVideo--;
+			loadVideo(currentVideo);
+		  }
+		}
+
+		function closeLB() {
+		  const video = document.getElementById('lb-video');
+		  if (video) { video.pause(); video.currentTime = 0; }
+		  const pl   = document.getElementById('lb-playlist');
+		  const img  = document.getElementById('lb-img');
+		  const hint = document.getElementById('lb-hint');
+		  const lb   = document.getElementById('lightbox');
+		  if (pl)   pl.style.display   = 'none';
+		  if (img)  img.style.display  = 'none';
+		  if (hint) hint.style.display = 'none';
+		  if (lb)   lb.classList.remove('open');
+		  document.body.style.overflow = '';
+		  lbPhase = 'idle';
+		}
+
+		// avance automático
+		document.getElementById('lb-video').addEventListener('ended', () => {
+		  if (currentVideo < playlist.length - 1) {
+			currentVideo++;
+			loadVideo(currentVideo);
+		  } else {
+			closeLB();
+		  }
+		});
+
+		// teclado — captura en document Y en window
+		function handleKey(e) {
+		  if (lbPhase === 'idle') return;     // ← solo actúa si el lightbox está abierto
+		  if (e.key === 'Escape') {
+			e.preventDefault();
+			e.stopPropagation();
+			closeLB();
+			return;
+		  }
+		  if (lbPhase === 'video') {
+			if (e.key === 'ArrowRight') nextVideo(e);
+			if (e.key === 'ArrowLeft')  prevVideo(e);
+			if (e.key === ' ') { e.preventDefault(); togglePause(e); }
+		  }
+		  if (lbPhase === 'image' && e.key === 'Enter') startPlaylist(null);
+		}
+
+		window.addEventListener('keydown',   handleKey, true); // ← true = fase captura
+		document.addEventListener('keydown', handleKey, true); // ← doble cobertura
+
+		document.getElementById('lb-video').addEventListener('click', e => e.stopPropagation());
+		document.getElementById('lb-img').addEventListener('click',   e => e.stopPropagation());
+
+
+</script>
+<div id="lightbox">
+			  <button id="lb-close" onclick="closeLB()">✕</button>
+			  <span id="lb-hint"> <br>....<br>
+           🎬Clic para ver los videos</span>
+
+			  <img id="lb-img" src=" " alt=" " style="display:none">
+
+			  <div id="lb-playlist" style="display:none; flex-direction:column; align-items:center; width:100%;">
+				
+				<!-- SIN controls — los ponemos nosotros -->
+        <video id="lb-video" style="width:90vw; height:90vh; object-fit:contain; display:block; margin:0 auto;">
+          <source src=" " type="video/mp4">
+        </video>
+
+				<div id="lb-playlist-nav">
+				  <button class="lb-nav-btn" onclick="prevVideo(event)">⬅ Anterior</button>
+				  <button class="lb-nav-btn" onclick="togglePause(event)">⏸ Pausa</button>
+				  <span id="lb-counter" style="color:white;">1 / 5</span>
+				  <button class="lb-nav-btn" onclick="nextVideo(event)">Siguiente ➡</button>
+				  <button class="lb-nav-btn lb-nav-close" onclick="closeLB()">✕ Cerrar</button>
+				</div>
+
+			  </div>
+			</div>
+			</div>
+
+
+
+</body>
+</html>

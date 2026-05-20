@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shakey — El primer robot razonador (SRI, 1966–1972)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:      #0d0f10;
+  --bg2:     #141618;
+  --bg3:     #1c1f22;
+  --card:    #1a1d20;
+  --border:  #2a2e32;
+  --border2: #363b40;
+  --text:    #e8eaec;
+  --text2:   #8a9099;
+  --text3:   #555c63;
+  --green:   #4caf7d;
+  --green2:  #2d7a54;
+  --amber:   #e8a020;
+  --amber2:  #9a6a10;
+  --blue:    #4a9edd;
+  --blue2:   #2a6a99;
+  --coral:   #e06050;
+  --purple:  #9988dd;
+  --mono:    'IBM Plex Mono', monospace;
+  --sans:    'IBM Plex Sans', sans-serif;
+  --radius:  10px;
+  --radius-sm: 6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* SCANLINE TEXTURE */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* HEADER */
+.hero{
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 4rem 2rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image: linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.3;
+}
+.hero-content{position:relative;z-index:1}
+.hero-label{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.15em;
+  color:var(--green);
+  border:1px solid var(--green2);
+  padding:4px 14px;
+  border-radius:3px;
+  margin-bottom:1.5rem;
+  text-transform:uppercase;
+}
+.hero h1{
+  font-family:var(--mono);
+  font-size: clamp(32px,6vw,64px);
+  font-weight:600;
+  letter-spacing:-0.03em;
+  color:var(--text);
+  margin-bottom:0.5rem;
+}
+.hero h1 span{color:var(--green)}
+.hero-sub{
+  font-size:17px;
+  color:var(--text2);
+  max-width:640px;
+  margin:0 auto 2rem;
+  font-weight:300;
+}
+.hero-stats{
+  display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;
+}
+.hero-stat{text-align:center}
+.hero-stat-val{
+  font-family:var(--mono);
+  font-size:22px;
+  font-weight:600;
+  color:var(--green);
+  display:block;
+}
+.hero-stat-lbl{font-size:12px;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase}
+
+/* NAV */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(13,15,16,0.95);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(10px);
+  display:flex;overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  flex:none;padding:0.9rem 1.4rem;
+  font-family:var(--mono);font-size:12px;
+  color:var(--text3);letter-spacing:0.05em;
+  background:none;border:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer;white-space:nowrap;
+  transition:color .15s,border-color .15s;
+  text-transform:uppercase;
+}
+.nav-btn:hover{color:var(--text2)}
+.nav-btn.active{color:var(--green);border-bottom-color:var(--green)}
+
+/* SECTIONS */
+.section{display:none;padding:3rem 1rem 5rem;max-width:960px;margin:0 auto}
+.section.active{display:block}
+.section-label{
+  font-family:var(--mono);font-size:11px;letter-spacing:0.12em;
+  color:var(--green);text-transform:uppercase;margin-bottom:0.5rem;
+}
+.section-title{
+  font-size:26px;font-weight:500;margin-bottom:0.4rem;letter-spacing:-0.02em;
+}
+.section-desc{font-size:14px;color:var(--text2);margin-bottom:2.5rem;max-width:700px}
+
+/* CARDS */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.5rem;margin-bottom:1rem;
+}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
+.card h3{
+  font-size:14px;font-weight:500;margin-bottom:0.5rem;
+  font-family:var(--mono);color:var(--green);
+}
+.card p{font-size:13px;color:var(--text2);line-height:1.65}
+
+/* TAG */
+.tag{
+  display:inline-block;font-family:var(--mono);font-size:11px;
+  padding:2px 10px;border-radius:3px;margin-right:6px;margin-bottom:4px;
+  letter-spacing:0.04em;
+}
+.tag-green{background:#1a3028;color:#4caf7d;border:1px solid #2d7a54}
+.tag-amber{background:#2a2010;color:#e8a020;border:1px solid #9a6a10}
+.tag-blue{background:#102030;color:#4a9edd;border:1px solid #2a6a99}
+.tag-coral{background:#2a1a18;color:#e06050;border:1px solid #8a3028}
+.tag-purple{background:#1e1830;color:#9988dd;border:1px solid #5548aa}
+
+/* 3D ROBOT ILLUSTRATION */
+.robot-stage{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:2rem;
+  margin-bottom:1.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.robot-stage::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 30%,rgba(76,175,125,0.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:2.5rem}
+.timeline::before{
+  content:'';position:absolute;left:9px;top:8px;bottom:8px;
+  width:1px;background:var(--border2);
+}
+.tl-item{position:relative;margin-bottom:2.5rem}
+.tl-dot{
+  position:absolute;left:-2.5rem;top:4px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--bg3);border:2px solid var(--green);
+  display:flex;align-items:center;justify-content:center;
+}
+.tl-dot-inner{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.tl-year{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:0.08em;margin-bottom:3px;text-transform:uppercase}
+.tl-title{font-size:16px;font-weight:500;margin-bottom:4px}
+.tl-body{font-size:13px;color:var(--text2)}
+
+/* CODE BLOCK */
+.code-block{
+  background:#0a0c0e;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:1.25rem 1.5rem;
+  font-family:var(--mono);
+  font-size:12px;
+  line-height:1.8;
+  overflow-x:auto;
+  margin-bottom:1rem;
+}
+.code-block .kw{color:#4a9edd}
+.code-block .fn{color:#e8a020}
+.code-block .str{color:#4caf7d}
+.code-block .cm{color:#555c63;font-style:italic}
+.code-block .num{color:#9988dd}
+
+/* SPEC TABLE */
+.spec-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1.5rem}
+.spec-table th{
+  text-align:left;padding:.6rem 1rem;
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;
+  border-bottom:1px solid var(--border);
+  background:var(--bg3);
+}
+.spec-table td{
+  padding:.7rem 1rem;border-bottom:1px solid var(--border);
+  color:var(--text2);vertical-align:top;
+}
+.spec-table td:first-child{font-family:var(--mono);font-size:12px;color:var(--green);white-space:nowrap}
+.spec-table tr:last-child td{border-bottom:none}
+
+/* INFO BOX */
+.info-box{
+  background:#0e1f18;
+  border-left:3px solid var(--green);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:1rem 1.25rem;
+  margin:1rem 0;
+  font-size:13px;color:#8ac8a8;
+}
+.warn-box{
+  background:#1f1a0e;
+  border-left:3px solid var(--amber);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:1rem 1.25rem;
+  margin:1rem 0;
+  font-size:13px;color:#c8a868;
+}
+
+/* QUOTE */
+.quote{
+  border-left:3px solid var(--border2);
+  padding:1rem 1.5rem;
+  margin:1.5rem 0;
+  font-size:14px;
+  color:var(--text2);
+  font-style:italic;
+}
+.quote cite{display:block;font-style:normal;font-size:12px;color:var(--text3);margin-top:6px;font-family:var(--mono)}
+
+/* A* SIMULATOR */
+.astar-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+.astar-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.btn{
+  padding:7px 18px;border-radius:var(--radius-sm);
+  border:1px solid var(--border2);
+  background:var(--bg3);color:var(--text);
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  cursor:pointer;letter-spacing:0.03em;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{background:var(--bg);border-color:var(--text3)}
+.btn.primary{background:#1a3028;color:var(--green);border-color:var(--green2)}
+.btn.primary:hover{background:#223832}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+#astar-canvas{display:block;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.astar-legend{display:flex;gap:1.5rem;margin-top:.75rem;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);font-family:var(--mono)}
+.legend-swatch{width:14px;height:14px;border-radius:3px;flex:none}
+
+/* STRIPS DEMO */
+.strips-step{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:1rem 1.25rem;margin-bottom:.75rem;
+  cursor:pointer;transition:border-color .15s;
+}
+.strips-step:hover,.strips-step.active-s{border-color:var(--green)}
+.strips-step-hdr{display:flex;align-items:center;gap:10px}
+.step-badge{
+  flex:none;width:26px;height:26px;border-radius:50%;
+  background:#1a3028;border:1px solid var(--green2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;color:var(--green);
+}
+.step-ttl{font-size:13px;font-weight:500;font-family:var(--mono);color:var(--text)}
+.step-body{font-size:12px;color:var(--text2);margin-top:.5rem;padding-left:36px}
+.strips-detail{
+  background:#0e1208;border:1px solid var(--green2);border-radius:var(--radius-sm);
+  padding:1.25rem;margin-top:1rem;
+  font-size:13px;color:#8ac8a8;
+}
+
+/* COMPONENT BREAKDOWN */
+.component-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-bottom:2rem}
+.comp-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:1.25rem;cursor:pointer;
+  transition:border-color .15s,background .15s;
+  position:relative;overflow:hidden;
+}
+.comp-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--c,var(--green));border-radius:2px 2px 0 0;
+}
+.comp-card:hover{background:var(--card);border-color:var(--border2)}
+.comp-card h4{font-family:var(--mono);font-size:12px;color:var(--c,var(--green));margin-bottom:6px;font-weight:500}
+.comp-card p{font-size:12px;color:var(--text2)}
+.comp-card .comp-year{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:6px}
+.comp-detail{
+  background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);
+  padding:1.5rem;margin-bottom:1rem;
+}
+
+/* ENVIRONMENT (SRI LAB) */
+.lab-illustration{
+  background:#08100e;
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:2rem;margin-bottom:1.5rem;
+  overflow:hidden;
+}
+
+/* LEGACY CARDS */
+.legacy-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+@media(max-width:600px){.legacy-row{grid-template-columns:1fr}}
+
+/* NUEVOS ESTILOS PARA CONTENIDO ENRIQUECIDO */
+.historical-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.hist-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.hist-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--green2);
+}
+
+.hist-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  background: var(--bg2);
+  display: block;
+}
+
+.hist-content {
+  padding: 1.25rem;
+}
+
+.hist-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--green);
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.hist-desc {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.blueprint-container {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin: 2rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.blueprint-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(rgba(76,175,125,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76,175,125,0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+}
+
+.blueprint-img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: white;
+}
+
+.didactic-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin: 2rem 0;
+}
+
+.didactic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.didactic-card {
+  background: var(--bg3);
+  border-left: 3px solid var(--green);
+  padding: 1.5rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.didactic-card h4 {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--green);
+  margin-bottom: 0.75rem;
+}
+
+.didactic-card ul {
+  margin-left: 1.2rem;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.step-list {
+  counter-reset: step;
+  margin: 1.5rem 0;
+}
+
+.step-item {
+  position: relative;
+  padding-left: 3rem;
+  margin-bottom: 1.5rem;
+  padding-top: 0.25rem;
+}
+
+.step-item::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  background: var(--green);
+  color: var(--bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.component-real {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  align-items: start;
+}
+
+.component-real img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg2);
+}
+
+.component-info h4 {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--green);
+  margin-bottom: 0.5rem;
+}
+
+.component-info p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+footer{
+  text-align:center;padding:2.5rem 1rem;
+  font-family:var(--mono);font-size:11px;color:var(--text3);
+  border-top:1px solid var(--border);letter-spacing:0.05em;
+}
+/* ── LIGHTBOX ── */
+#lightbox {
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(0,0,0,0.88); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center; cursor:zoom-out;
+}
+#lightbox.open { display:flex; animation:fadeIn .2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+#lightbox img {
+  max-width:90vw; max-height:88vh;
+  border-radius:16px;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);
+  transform:scale(0.95);
+  animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes zoomIn { to{transform:scale(1)} }
+#lb-close {
+  position:fixed; top:20px; right:26px;
+  color:white; font-size:2rem; cursor:pointer;
+  background:rgba(255,255,255,.15); border:none;
+  width:46px; height:46px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+#lb-close:hover { background:rgba(255,255,255,.25); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-label">Historia de la IA · SRI International · Stanford Research Institute</div>
+    <h1>SHAKEY<span>_</span></h1>
+    <p class="hero-sub">El primer robot capaz de razonar sobre sus propias acciones. Percibía, planificaba y actuaba de forma autónoma — un hito que definió la robótica moderna.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-stat-val">1966</span><div class="hero-stat-lbl">Inicio proyecto</div></div>
+      <div class="hero-stat"><span class="hero-stat-val">SRI</span><div class="hero-stat-lbl">Menlo Park, CA</div></div>
+      <div class="hero-stat"><span class="hero-stat-val">A*</span><div class="hero-stat-lbl">Algoritmo planif.</div></div>
+      <div class="hero-stat"><span class="hero-stat-val">STRIPS</span><div class="hero-stat-lbl">Razonamiento IA</div></div>
+      <div class="hero-stat"><span class="hero-stat-val">DARPA</span><div class="hero-stat-lbl">Financiamiento</div></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('intro')">01 · Introducción</button>
+  <button class="nav-btn" onclick="showTab('entorno')">02 · Entorno SRI</button>
+  <button class="nav-btn" onclick="showTab('anatomia')">03 · Anatomía 3D</button>
+  <button class="nav-btn" onclick="showTab('algoritmos')">04 · Algoritmos</button>
+  <button class="nav-btn" onclick="showTab('astar')">05 · Simulador A*</button>
+  <button class="nav-btn" onclick="showTab('strips')">06 · STRIPS</button>
+  <button class="nav-btn" onclick="showTab('hardware')">07 · Hardware</button>
+  <button class="nav-btn" onclick="showTab('planos')">08 · Planos Técnicos</button>
+  <button class="nav-btn" onclick="showTab('didactica')">09 · Guía Didáctica</button>
+</nav>
+
+<!-- ═══════════════════════ INTRODUCCIÓN ═══════════════════════ -->
+<section class="section active" id="sec-intro">
+  <div class="section-label">// contexto histórico</div>
+  <h2 class="section-title">¿Qué fue Shakey?</h2>
+  <p class="section-desc">Un robot que no solo seguía instrucciones — razonaba sobre cómo lograr sus objetivos usando lógica formal e inteligencia artificial.</p>
+
+  <div class="quote">
+    "Shakey podía recibir una orden como 'empuja el bloque fuera de la habitación' y descubrir por sí mismo los pasos necesarios para hacerlo — sin que nadie se los programara explícitamente."
+    <cite>— Charles Rosen, director del proyecto SRI (1969)</cite>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>// el problema que resolvió</h3>
+      <p>Antes de Shakey, los robots seguían secuencias fijas. Shakey fue el primero en <strong style="color:var(--text)">generar su propio plan de acción</strong> basado en el estado del mundo percibido y un objetivo dado en lenguaje de alto nivel.</p>
+    </div>
+    <div class="card">
+      <h3>// el entorno de pruebas</h3>
+      <p>Operaba en un conjunto de habitaciones en el SRI de Menlo Park, con bloques de colores, rampas y plataformas. El "mundo de bloques" fue el primer entorno de pruebas estándar para IA robótica.</p>
+    </div>
+    <div class="card">
+      <h3>// el ciclo de operación</h3>
+      <p>Percepción via cámara de TV → modelo interno del mundo → planificación con STRIPS → ejecución paso a paso → corrección si hay discrepancia. El primer ciclo percibir-planificar-actuar de la historia.</p>
+    </div>
+    <div class="card">
+      <h3>// por qué se llama Shakey</h3>
+      <p>El nombre viene de sus movimientos temblorosos ("shaky") causados por las vibraciones de sus motores sobre el suelo del laboratorio. Sus sacudidas se volvieron su característica más reconocible.</p>
+    </div>
+  </div>
+
+  <!-- GALERÍA HISTÓRICA -->
+  <h3 style="font-size:18px;font-weight:500;margin:2.5rem 0 1.5rem;font-family:var(--mono);color:var(--text2)">// fotografías históricas del proyecto</h3>
+  <div class="historical-gallery">
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/images.computerhistory.org/21e329fa22631cd186be1bae086e5fd5b1120d45.jpg" alt="Shakey con componentes etiquetados" class="hist-img" class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="width:50%; cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">Shakey con etiquetas de componentes</div>
+        <div class="hist-desc">Foto técnica del SRI (1968) mostrando la antena de radio, cámara de TV Vidicon, telémetro, unidad de control y detectores de choque.</div>
+      </div>
+    </div>
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/cyberneticzoo.com/16e2dc4b875d27e39639ced193f2a0d182feb23f.jpg" alt="Charles Rosen con Shakey" class="hist-img"class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="width:50%; cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">Charles Rosen y Shakey (1967)</div>
+        <div class="hist-desc">El creador del proyecto posa junto al robot en el laboratorio del SRI. Rosen propuso el proyecto en 1964.</div>
+      </div>
+    </div>
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/assets.newatlas.com/94acef937fd6df0b36f2cbd102385029a26a3f80" alt="Shakey en el mundo de bloques" class="hist-img"class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="width:50%; cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">El "mundo de bloques" (1969)</div>
+        <div class="hist-desc">Shakey operando en el entorno de pruebas con bloques rojos y blancos, rampas y puertas entre habitaciones.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:500;margin:2rem 0 1.5rem;font-family:var(--mono);color:var(--text2)">// línea del tiempo</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-year">1964–1965</div>
+      <div class="tl-title">Antecedentes: concepto de "robot razonador"</div>
+      <div class="tl-body">Charles Rosen y Nils Nilsson en SRI proponen construir un sistema integrado de visión, razonamiento y locomoción. ARPA (hoy DARPA) aprueba financiamiento dentro del programa de investigación en IA.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-year">1966</div>
+      <div class="tl-title">Inicio oficial del proyecto Shakey</div>
+      <div class="tl-body">El equipo comienza la construcción. Se diseña el chasis rodante, la plataforma de cámara de TV y el sistema de antenas. La computadora de control es externa (DEC PDP-10 y PDP-15).</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-year">1967–1968</div>
+      <div class="tl-title">Primeras demostraciones de navegación</div>
+      <div class="tl-body">Shakey navega entre habitaciones, evita obstáculos y ejecuta tareas simples. Se desarrolla el sistema de visión por computadora para detectar paredes, puertas y objetos.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-year">1969</div>
+      <div class="tl-title">STRIPS — el lenguaje de planificación</div>
+      <div class="tl-body">Richard Fikes y Nils Nilsson crean STRIPS (Stanford Research Institute Problem Solver), el primer sistema formal de planificación de acciones para robots. Un hito que define la IA simbólica.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-year">1968–1969</div>
+      <div class="tl-title">Algoritmo A* — Hart, Nilsson, Raphael</div>
+      <div class="tl-body">Peter Hart, Nils Nilsson y Bertram Raphael publican A*: un algoritmo óptimo de búsqueda de rutas con heurística admisible. Shakey lo usa para planificar rutas de navegación.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-year">1969</div>
+      <div class="tl-title">Cobertura en Life Magazine</div>
+      <div class="tl-body">La revista Life publica un reportaje con Shakey. El titular: "Un robot resuelve problemas". Es la primera vez que el gran público tiene contacto con la idea de un robot inteligente.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-year">1971–1972</div>
+      <div class="tl-title">Informe final SRI y documentación técnica</div>
+      <div class="tl-body">Se publican los informes técnicos completos. El proyecto concluye formalmente. El Shakey original se exhibe hoy en el Computer History Museum de Mountain View, California.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ ENTORNO SRI ═══════════════════════ -->
+<section class="section" id="sec-entorno">
+  <div class="section-label">// stanford research institute · menlo park, CA</div>
+  <h2 class="section-title">El entorno donde nació Shakey</h2>
+  <p class="section-desc">El laboratorio del SRI en 1966–1972: una mezcla de grandes computadoras, cables telefónicos, cámaras de TV analógicas y habitaciones pintadas de blanco para facilitar la visión por computadora.</p>
+
+  <div class="lab-illustration">
+    <svg width="100%" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+        </marker>
+      </defs>
+
+      <!-- FLOOR -->
+      <rect x="0" y="400" width="900" height="120" fill="#0a1208"/>
+      <!-- Wall back -->
+      <rect x="0" y="0" width="900" height="405" fill="#0c110e"/>
+      <!-- Floor line -->
+      <line x1="0" y1="400" x2="900" y2="400" stroke="#1a2a1a" stroke-width="1"/>
+
+      <!-- ROOM 1 (left) -->
+      <rect x="30" y="60" width="200" height="340" fill="none" stroke="#1a2e1a" stroke-width="1.5" stroke-dasharray="6 3"/>
+      <text x="130" y="50" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4caf7d" opacity="0.8">Sala A</text>
+      <!-- Door left room -->
+      <rect x="128" y="330" width="44" height="70" fill="#0a1208"/>
+      <line x1="128" y1="330" x2="128" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+      <line x1="172" y1="330" x2="172" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+
+      <!-- Blocks room 1 -->
+      <rect x="60" y="350" width="30" height="30" fill="#1a3018" stroke="#4caf7d" stroke-width="1" rx="2"/>
+      <text x="75" y="370" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#4caf7d">B1</text>
+      <rect x="100" y="340" width="30" height="40" fill="#1a2828" stroke="#4a9edd" stroke-width="1" rx="2"/>
+      <text x="115" y="365" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#4a9edd">B2</text>
+      <!-- Ramp room 1 -->
+      <polygon points="160,400 200,400 200,360" fill="#161e14" stroke="#4caf7d" stroke-width="0.5"/>
+      <text x="190" y="390" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#4caf7d" opacity="0.7">ramp</text>
+
+      <!-- ROOM 2 (center) -->
+      <rect x="280" y="60" width="260" height="340" fill="none" stroke="#1a2e1a" stroke-width="1.5" stroke-dasharray="6 3"/>
+      <text x="410" y="50" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4caf7d" opacity="0.8">Sala B — Principal</text>
+      <!-- Door right of room 2 -->
+      <rect x="488" y="330" width="44" height="70" fill="#0a1208"/>
+      <line x1="488" y1="330" x2="488" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+      <line x1="532" y1="330" x2="532" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+      <!-- Door left of room 2 -->
+      <rect x="230" y="330" width="44" height="70" fill="#0a1208"/>
+      <line x1="230" y1="330" x2="230" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+      <line x1="274" y1="330" x2="274" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+
+      <!-- SHAKEY ROBOT in room 2 -->
+      <!-- Wheels -->
+      <ellipse cx="390" cy="398" rx="18" ry="6" fill="#1a2a18" stroke="#4caf7d" stroke-width="1"/>
+      <ellipse cx="430" cy="398" rx="18" ry="6" fill="#1a2a18" stroke="#4caf7d" stroke-width="1"/>
+      <!-- Body base -->
+      <rect x="370" y="310" width="80" height="88" rx="6" fill="#0e1a0e" stroke="#4caf7d" stroke-width="1.5"/>
+      <!-- Sensor ring -->
+      <rect x="364" y="290" width="92" height="22" rx="4" fill="#0e1a0e" stroke="#4caf7d" stroke-width="1.5"/>
+      <!-- Sensor bumps -->
+      <circle cx="380" cy="301" r="4" fill="#1a3018" stroke="#4caf7d" stroke-width="1"/>
+      <circle cx="400" cy="301" r="4" fill="#1a3018" stroke="#4caf7d" stroke-width="1"/>
+      <circle cx="420" cy="301" r="4" fill="#1a3018" stroke="#4caf7d" stroke-width="1"/>
+      <circle cx="440" cy="301" r="4" fill="#1a3018" stroke="#4caf7d" stroke-width="1"/>
+      <!-- Antenna mast -->
+      <line x1="410" y1="288" x2="410" y2="220" stroke="#4caf7d" stroke-width="2"/>
+      <!-- TV Camera -->
+      <rect x="395" y="215" width="30" height="22" rx="3" fill="#0e1a0e" stroke="#e8a020" stroke-width="1.5"/>
+      <circle cx="410" cy="226" r="5" fill="#1a2010" stroke="#e8a020" stroke-width="1"/>
+      <!-- Rangefinder -->
+      <rect x="374" y="225" width="14" height="10" rx="2" fill="#1a1a2a" stroke="#4a9edd" stroke-width="1"/>
+      <!-- Radio antenna -->
+      <line x1="422" y1="215" x2="435" y2="185" stroke="#4caf7d" stroke-width="1.5"/>
+      <circle cx="435" cy="185" r="3" fill="#4caf7d" opacity="0.7"/>
+      <!-- Shakey label -->
+      <text x="410" y="360" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d" font-weight="500">SHAKEY</text>
+      <!-- Signal rings -->
+      <circle cx="410" cy="226" r="30" fill="none" stroke="#4caf7d" stroke-width="0.5" opacity="0.3" stroke-dasharray="4 3"/>
+      <circle cx="410" cy="226" r="50" fill="none" stroke="#4caf7d" stroke-width="0.4" opacity="0.2" stroke-dasharray="4 4"/>
+
+      <!-- Blocks room 2 -->
+      <rect x="310" y="360" width="35" height="35" fill="#1a1a30" stroke="#9988dd" stroke-width="1" rx="2"/>
+      <text x="327" y="382" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#9988dd">B3</text>
+      <rect x="480" y="355" width="40" height="40" fill="#1a1a30" stroke="#e06050" stroke-width="1" rx="2"/>
+      <text x="500" y="380" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#e06050">B4</text>
+
+      <!-- ROOM 3 (right) -->
+      <rect x="590" y="60" width="200" height="340" fill="none" stroke="#1a2e1a" stroke-width="1.5" stroke-dasharray="6 3"/>
+      <text x="690" y="50" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4caf7d" opacity="0.8">Sala C</text>
+      <!-- Door right room -->
+      <rect x="598" y="330" width="44" height="70" fill="#0a1208"/>
+      <line x1="598" y1="330" x2="598" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+      <line x1="642" y1="330" x2="642" y2="400" stroke="#1a2e1a" stroke-width="1.5"/>
+      <!-- Blocks room 3 -->
+      <rect x="630" y="345" width="35" height="50" fill="#1a2810" stroke="#4caf7d" stroke-width="1" rx="2"/>
+      <text x="647" y="375" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#4caf7d">B5</text>
+      <rect x="680" y="365" width="35" height="30" fill="#2a1a18" stroke="#e06050" stroke-width="1" rx="2"/>
+      <text x="697" y="385" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#e06050">B6</text>
+      <!-- Platform (ramp to block) -->
+      <rect x="720" y="355" width="50" height="40" rx="3" fill="#141e12" stroke="#4caf7d" stroke-width="1"/>
+      <text x="745" y="380" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#4caf7d">plat.</text>
+
+      <!-- RADIO LINK to computer room -->
+      <line x1="435" y1="190" x2="800" y2="120" stroke="#4caf7d" stroke-width="0.5" stroke-dasharray="6 3" opacity="0.4"/>
+
+      <!-- COMPUTER ROOM (far right) -->
+      <rect x="810" y="60" width="80" height="160" rx="6" fill="#0e1818" stroke="#4a9edd" stroke-width="1.5"/>
+      <text x="850" y="90" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4a9edd" font-weight="500">DEC</text>
+      <text x="850" y="104" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4a9edd">PDP-10</text>
+      <!-- Rack lights -->
+      <circle cx="828" cy="125" r="4" fill="#4caf7d" opacity="0.8"/>
+      <circle cx="828" cy="140" r="4" fill="#e8a020" opacity="0.7"/>
+      <circle cx="828" cy="155" r="4" fill="#4a9edd" opacity="0.7"/>
+      <circle cx="828" cy="170" r="4" fill="#4caf7d" opacity="0.5"/>
+      <!-- Tape reels -->
+      <circle cx="862" cy="135" r="12" fill="none" stroke="#4a9edd" stroke-width="1" opacity="0.6"/>
+      <circle cx="862" cy="135" r="5" fill="#0e1818" stroke="#4a9edd" stroke-width="1" opacity="0.6"/>
+      <circle cx="862" cy="168" r="12" fill="none" stroke="#4a9edd" stroke-width="1" opacity="0.6"/>
+      <circle cx="862" cy="168" r="5" fill="#0e1818" stroke="#4a9edd" stroke-width="1" opacity="0.6"/>
+
+      <text x="850" y="240" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#4a9edd" opacity="0.6">PDP-15</text>
+      <rect x="820" y="245" width="60" height="60" rx="4" fill="#0e1818" stroke="#4a9edd" stroke-width="1" opacity="0.8"/>
+      <circle cx="850" cy="275" r="12" fill="none" stroke="#4a9edd" stroke-width="1" opacity="0.6"/>
+      <circle cx="850" cy="275" r="5" fill="#0e1818" stroke="#4a9edd" stroke-width="1" opacity="0.6"/>
+
+      <!-- LABELS with leader lines -->
+      <line x1="410" y1="220" x2="460" y2="170" stroke="#e8a020" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.7"/>
+      <text x="462" y="168" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#e8a020">Cámara TV Vidicon</text>
+
+      <line x1="374" y1="230" x2="340" y2="190" stroke="#4a9edd" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.7"/>
+      <text x="342" y="188" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4a9edd" text-anchor="end">Telémetro</text>
+
+      <line x1="435" y1="188" x2="490" y2="155" stroke="#4caf7d" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.7"/>
+      <text x="492" y="153" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d">Antena radio</text>
+
+      <line x1="410" y1="310" x2="460" y2="310" stroke="#4caf7d" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.5"/>
+      <text x="462" y="314" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d" opacity="0.8">Sensores de choque</text>
+
+      <line x1="410" y1="398" x2="460" y2="420" stroke="#4caf7d" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.5"/>
+      <text x="462" y="424" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d" opacity="0.8">Motores DC + ruedas</text>
+
+      <line x1="800" y1="120" x2="800" y2="100" stroke="#4a9edd" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.5"/>
+      <text x="800" y="95" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4a9edd" opacity="0.7">Enlace radio inalámbrico</text>
+
+      <!-- Floor grid suggestion -->
+      <line x1="30" y1="400" x2="790" y2="400" stroke="#1a2a1a" stroke-width="0.5" opacity="0.8"/>
+      <text x="410" y="490" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a4a2a" opacity="0.8">SRI International, Menlo Park, California — Laboratorio de IA, 1966–1972</text>
+    </svg>
+  </div>
+
+  <!-- HERRAMIENTAS Y EQUIPAMIENTO DE LA ÉPOCA -->
+  <h3 style="font-size:18px;font-weight:500;margin:2.5rem 0 1.5rem;font-family:var(--mono);color:var(--text2)">// herramientas y tecnología de 1966</h3>
+  <div class="historical-gallery">
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/www.hewlettpackardhistory.com/ff352a49e6a1b993e951710e26e1abb27f910e70.jpg" alt="DEC PDP-10" class="hist-img"class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="width:80%; cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">DEC PDP-10 (1966)</div>
+        <div class="hist-desc">La computadora principal donde corría STRIPS y el planificador. 36 bits, ~500 KIPS, 256 KB de memoria de núcleos magnéticos. Ocupaba media habitación.</div>
+      </div>
+    </div>
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/www.chipsetc.com/6cc14a734388f3662546fabfea745354104acde5.jpg" alt="Tubo Vidicon" class="hist-img" class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="width:80%; cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">Tubo de cámara Vidicon GE</div>
+        <div class="hist-desc">El "ojo" de Shakey. Tubo al vacío de General Electric que convertía luz en señal eléctrica analógica. Tecnología de televisión de la época adaptada para visión robótica.</div>
+      </div>
+    </div>
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/coimages.sciencemuseumgroup.org.uk/0b6eca584d04b04e9ca64a0e577341260e939eed.jpg" alt="Teletype" class="hist-img" class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="width:80%; cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">Terminal Teletype (1960s)</div>
+        <div class="hist-desc">Interfaz de entrada/salida para programar el PDP-10. Impresora de papel continuo y teclado. Los programadores escribían código LISP en estas máquinas.</div>
+      </div>
+    </div>
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/c8.alamy.com/405b2c6055775f03fce648b05d922a29f255864b.jpg" alt="Osciloscopio" class="hist-img"class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="width:80%; cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">Laboratorio de electrónica (1960s)</div>
+        <div class="hist-desc">Osciloscopios y equipos de medición usados para depurar los circuitos de control de motores y sensores de Shakey. Tecnología analógica pura.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>// las habitaciones de prueba</h3>
+      <p>El entorno real era un conjunto de 3–5 habitaciones con paredes pintadas de colores sólidos (blanco y negro) para maximizar el contraste en las imágenes de cámara de TV. Los bloques tenían bordes bien definidos.</p>
+    </div>
+    <div class="card">
+      <h3>// el "mundo de bloques"</h3>
+      <p>Los objetos en el entorno eran bloques de colores, rampas y plataformas. Su geometría simple era manejable por el sistema de visión de la época. El mundo de bloques se convirtió en el benchmark estándar de IA robótica.</p>
+    </div>
+    <div class="card">
+      <h3>// las computadoras externas</h3>
+      <p>Shakey no procesaba nada a bordo. Una DEC PDP-10 (36-bit, ~500 KIPS) ejecutaba STRIPS y el planificador. Una PDP-15 manejaba el control de bajo nivel. Comunicación por enlace de radio de 1200 baudios.</p>
+    </div>
+    <div class="card">
+      <h3>// iluminación controlada</h3>
+      <p>Las habitaciones tenían iluminación artificial controlada para garantizar condiciones constantes para la cámara. La visión por computadora de 1966 no toleraba cambios de luz — un problema que la visión moderna aún enfrenta.</p>
+    </div>
+  </div>
+
+  <div class="warn-box">
+    <strong>Contexto de la época:</strong> En 1966, los transistores tenían apenas 10 años de uso comercial. Los "discos duros" del PDP-10 pesaban cientos de kilos. Todo el sistema de IA de Shakey cabía en unos 256 KB de RAM. Comparar con un smartphone moderno es instructivo.
+  </div>
+</section>
+
+<!-- ═══════════════════════ ANATOMÍA 3D ═══════════════════════ -->
+<section class="section" id="sec-anatomia">
+  <div class="section-label">// despiece técnico · reconstrucción didáctica</div>
+  <h2 class="section-title">Anatomía de Shakey — vista en detalle</h2>
+  <p class="section-desc">El robot medía aproximadamente 1.8 metros de alto. Sus componentes físicos eran la interfaz entre el mundo digital (la IA) y el mundo físico (la habitación). Haz clic en cada componente.</p>
+
+  <!-- COMPONENTES REALES CON IMÁGENES -->
+  <h3 style="font-size:16px;font-weight:500;margin:2rem 0 1rem;font-family:var(--mono);color:var(--text2)">// componentes físicos reales</h3>
+  
+  <div class="component-real">
+    <img src="https://kimi-web-img.moonshot.cn/img/i.ebayimg.com/a4062007322c2d4c7ebbb48ce7e1ed1a2811efe3.jpg" alt="Vidicon real" class="img-full" alt="..."
+        onclick="openLB(this.src)"
+        style="cursor:zoom-in;">
+    <div class="component-info">
+      <h4>Cámara Vidicon GE 8572V</h4>
+      <p>Tubo al vacío de vidrio que contiene un blanco fotoconductivo. Cuando la luz incide sobre el blanco, cambia su conductividad eléctrica. Un haz de electrones escanea la superficie línea por línea (sistema de exploración entrelazada, 525 líneas, 30 fps). La señal analógica resultante se digitaliza por el PDP-15 para procesamiento de imagen. Resolución efectiva: aproximadamente 256×256 píxeles tras la digitalización.</p>
+    </div>
+  </div>
+
+  <div class="component-real">
+    <img src="https://kimi-web-img.moonshot.cn/img/images.computerhistory.org/21e329fa22631cd186be1bae086e5fd5b1120d45.jpg" alt="Shakey completo"class="img-full" alt="..."
+        onclick="openLB(this.src)"
+        style="cursor:zoom-in;" >
+    <div class="component-info">
+      <h4>Chasis y sistema de locomoción</h4>
+      <p>Plataforma de aluminio y acero de 50×40 cm. Dos ruedas motrices independientes con motores DC de 24V y encoders incrementales ópticos (disco ranurado + fotocélula). Rueda loca trasera caster. Sistema de dirección diferencial: girar en el lugar variando la velocidad relativa de cada rueda. Precisión de odometría: ~1cm por metro recorrido antes de la corrección visual.</p>
+    </div>
+  </div>
+
+  <div class="robot-stage">
+    <svg id="robot-svg" width="100%" viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer">
+      <!-- Background grid -->
+      <defs>
+        <pattern id="pgrid" width="30" height="30" patternUnits="userSpaceOnUse">
+          <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1a2e1a" stroke-width="0.5" opacity="0.4"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="680" height="580" fill="url(#pgrid)" opacity="0.5"/>
+
+      <!-- SHADOW -->
+      <ellipse cx="260" cy="545" rx="90" ry="15" fill="#0a150a" opacity="0.8"/>
+
+      <!-- WHEELS (3D effect) -->
+      <ellipse cx="210" cy="540" rx="35" ry="12" fill="#0e1a0e" stroke="#4caf7d" stroke-width="1.5" id="part-wheels" class="robot-part" onclick="selectPart('wheels')"/>
+      <ellipse cx="310" cy="540" rx="35" ry="12" fill="#0e1a0e" stroke="#4caf7d" stroke-width="1.5" onclick="selectPart('wheels')"/>
+      <!-- Wheel spokes left -->
+      <line x1="210" y1="528" x2="210" y2="552" stroke="#4caf7d" stroke-width="1" opacity="0.5"/>
+      <line x1="198" y1="540" x2="222" y2="540" stroke="#4caf7d" stroke-width="1" opacity="0.5"/>
+      <!-- Wheel spokes right -->
+      <line x1="310" y1="528" x2="310" y2="552" stroke="#4caf7d" stroke-width="1" opacity="0.5"/>
+      <line x1="298" y1="540" x2="322" y2="540" stroke="#4caf7d" stroke-width="1" opacity="0.5"/>
+
+      <!-- BODY MAIN (chassis) -->
+      <rect x="165" y="380" width="190" height="155" rx="8" fill="#0c160c" stroke="#4caf7d" stroke-width="2" id="part-chassis" onclick="selectPart('chassis')"/>
+      <!-- Body side panels -->
+      <rect x="168" y="385" width="6" height="145" rx="2" fill="#1a2e1a" opacity="0.6"/>
+      <rect x="346" y="385" width="6" height="145" rx="2" fill="#1a2e1a" opacity="0.6"/>
+      <!-- Chassis label -->
+      <text x="260" y="470" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d" opacity="0.6">CHASSIS</text>
+      <!-- Connector ports on chassis -->
+      <rect x="190" y="415" width="45" height="28" rx="3" fill="#0a1208" stroke="#2a4a2a" stroke-width="1"/>
+      <text x="212" y="433" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#2a6a2a">MOTOR</text>
+      <rect x="245" y="415" width="45" height="28" rx="3" fill="#0a1208" stroke="#2a4a2a" stroke-width="1"/>
+      <text x="267" y="433" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#2a6a2a">POWER</text>
+      <!-- Status LEDs on chassis -->
+      <circle cx="196" cy="460" r="4" fill="#4caf7d" opacity="0.9" id="led1"/>
+      <circle cx="212" cy="460" r="4" fill="#e8a020" opacity="0.7" id="led2"/>
+      <circle cx="228" cy="460" r="4" fill="#4a9edd" opacity="0.7"/>
+
+      <!-- SENSOR RING / BUMP DETECTOR -->
+      <rect x="155" y="355" width="210" height="28" rx="5" fill="#0e1a0e" stroke="#e06050" stroke-width="1.5" id="part-bumpers" onclick="selectPart('bumpers')"/>
+      <!-- Bumper sensors -->
+      <circle cx="178" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+      <circle cx="200" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+      <circle cx="222" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+      <circle cx="244" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+      <circle cx="266" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+      <circle cx="288" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+      <circle cx="310" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+      <circle cx="332" cy="369" r="5" fill="#1a0a08" stroke="#e06050" stroke-width="1"/>
+
+      <!-- NECK / MAST -->
+      <rect x="243" y="155" width="34" height="200" rx="4" fill="#0c160c" stroke="#4caf7d" stroke-width="1.5" id="part-mast" onclick="selectPart('mast')"/>
+      <!-- Cable conduit on mast -->
+      <line x1="252" y1="165" x2="252" y2="350" stroke="#1a2e1a" stroke-width="2" opacity="0.6"/>
+      <line x1="268" y1="165" x2="268" y2="350" stroke="#1a2e1a" stroke-width="2" opacity="0.6"/>
+      <!-- Mast rings -->
+      <rect x="241" y="220" width="38" height="6" rx="2" fill="#1a3018" stroke="#4caf7d" stroke-width="0.5"/>
+      <rect x="241" y="270" width="38" height="6" rx="2" fill="#1a3018" stroke="#4caf7d" stroke-width="0.5"/>
+      <rect x="241" y="320" width="38" height="6" rx="2" fill="#1a3018" stroke="#4caf7d" stroke-width="0.5"/>
+
+      <!-- CAMERA HEAD PLATFORM -->
+      <rect x="220" y="115" width="80" height="42" rx="6" fill="#0e1a0e" stroke="#e8a020" stroke-width="2" id="part-camera-platform" onclick="selectPart('camera')"/>
+
+      <!-- TV CAMERA (Vidicon) -->
+      <rect x="228" y="120" width="45" height="32" rx="4" fill="#0a1208" stroke="#e8a020" stroke-width="1.5" id="part-camera" onclick="selectPart('camera')"/>
+      <!-- Lens barrel -->
+      <rect x="273" y="127" width="16" height="18" rx="2" fill="#0a0f08" stroke="#e8a020" stroke-width="1"/>
+      <circle cx="281" cy="136" r="6" fill="#080c08" stroke="#e8a020" stroke-width="1"/>
+      <circle cx="281" cy="136" r="3" fill="#0a1208" stroke="#e8a020" stroke-width="0.5"/>
+      <!-- Camera housing label -->
+      <text x="251" y="140" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#e8a020">VIDICON</text>
+      <text x="251" y="150" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7" fill="#9a6a10">GE EN-301</text>
+
+      <!-- RANGEFINDER (laser / sonar) -->
+      <rect x="228" y="92" width="30" height="22" rx="3" fill="#0a0c18" stroke="#4a9edd" stroke-width="1.5" id="part-range" onclick="selectPart('range')"/>
+      <rect x="258" y="97" width="12" height="12" rx="2" fill="#080a12" stroke="#4a9edd" stroke-width="1"/>
+      <circle cx="264" cy="103" r="4" fill="#0a0c18" stroke="#4a9edd" stroke-width="0.5"/>
+      <text x="240" y="107" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="7" fill="#4a9edd">TÉLM.</text>
+
+      <!-- RADIO ANTENNA -->
+      <line x1="286" y1="115" x2="310" y2="50" stroke="#4caf7d" stroke-width="2" id="part-radio" onclick="selectPart('radio')"/>
+      <circle cx="310" cy="50" r="5" fill="#1a3018" stroke="#4caf7d" stroke-width="1.5"/>
+      <!-- Antenna ribs -->
+      <line x1="295" y1="96" x2="315" y2="90" stroke="#4caf7d" stroke-width="0.8" opacity="0.5"/>
+      <line x1="300" y1="80" x2="320" y2="74" stroke="#4caf7d" stroke-width="0.8" opacity="0.4"/>
+      <line x1="305" y1="64" x2="325" y2="58" stroke="#4caf7d" stroke-width="0.8" opacity="0.3"/>
+      <!-- Signal waves -->
+      <path d="M318 50 Q330 40 325 30" fill="none" stroke="#4caf7d" stroke-width="0.8" opacity="0.4" stroke-dasharray="3 2"/>
+      <path d="M318 50 Q340 35 332 20" fill="none" stroke="#4caf7d" stroke-width="0.6" opacity="0.3" stroke-dasharray="3 2"/>
+
+      <!-- LABELS (right side) -->
+      <!-- Camera label -->
+      <line x1="292" y1="136" x2="360" y2="136" stroke="#e8a020" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.7"/>
+      <text x="364" y="132" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#e8a020" font-weight="500">Cámara TV</text>
+      <text x="364" y="146" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#9a6a10">Vidicon / GE EN-301</text>
+
+      <!-- Rangefinder label -->
+      <line x1="272" y1="103" x2="360" y2="103" stroke="#4a9edd" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.7"/>
+      <text x="364" y="99" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4a9edd" font-weight="500">Telémetro</text>
+      <text x="364" y="113" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a6a99">Sensor de distancia</text>
+
+      <!-- Radio label -->
+      <line x1="310" y1="50" x2="360" y2="50" stroke="#4caf7d" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.6"/>
+      <text x="364" y="46" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4caf7d" font-weight="500">Antena radio</text>
+      <text x="364" y="60" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2d7a54">Enlace PDP-10 · 1200 bd</text>
+
+      <!-- Bumpers label -->
+      <line x1="356" y1="369" x2="390" y2="369" stroke="#e06050" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.6"/>
+      <text x="394" y="365" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#e06050" font-weight="500">Sensores choque</text>
+      <text x="394" y="379" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#8a3028">Detección de obstáculos</text>
+
+      <!-- Chassis label -->
+      <line x1="356" y1="460" x2="390" y2="460" stroke="#4caf7d" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.5"/>
+      <text x="394" y="456" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4caf7d" font-weight="500">Chasis principal</text>
+      <text x="394" y="470" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2d7a54">Motores DC + electrónica</text>
+
+      <!-- Wheels label -->
+      <line x1="246" y1="540" x2="390" y2="510" stroke="#4caf7d" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.5"/>
+      <text x="394" y="506" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4caf7d" font-weight="500">Ruedas + odómetros</text>
+      <text x="394" y="520" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2d7a54">Encoders incrementales</text>
+
+      <!-- Height annotation -->
+      <line x1="130" y1="50" x2="130" y2="540" stroke="#2a4a2a" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <line x1="125" y1="50" x2="135" y2="50" stroke="#2a4a2a" stroke-width="1"/>
+      <line x1="125" y1="540" x2="135" y2="540" stroke="#2a4a2a" stroke-width="1"/>
+      <text x="122" y="300" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a4a2a" transform="rotate(-90,122,300)">~ 1.8 m de altura total</text>
+
+      <!-- Interactive highlight indicator -->
+      <rect id="highlight-rect" x="0" y="0" width="0" height="0" rx="8" fill="none" stroke="#4caf7d" stroke-width="2" stroke-dasharray="5 3" opacity="0"/>
+    </svg>
+  </div>
+
+  <!-- Component detail panel -->
+  <div class="comp-detail" id="comp-detail-panel">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">// selecciona un componente en el diagrama</div>
+    <p style="font-size:13px;color:var(--text2)">Haz clic sobre cualquier parte del robot para ver sus especificaciones técnicas detalladas y su rol en el sistema de IA.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════ ALGORITMOS ═══════════════════════ -->
+<section class="section" id="sec-algoritmos">
+  <div class="section-label">// inteligencia artificial · 1966–1972</div>
+  <h2 class="section-title">Los algoritmos que hacían pensar a Shakey</h2>
+  <p class="section-desc">Dos algoritmos definieron a Shakey. A* resolvía el problema del espacio (cómo llegar de A a B). STRIPS resolvía el problema del tiempo (qué hacer y en qué orden).</p>
+
+  <div class="card-grid">
+    <div class="card" style="border-color:var(--green2)">
+      <h3>// A* — búsqueda de rutas óptimas</h3>
+      <p>Creado en 1968 por Peter Hart, Nils Nilsson y Bertram Raphael en el SRI. Combina el costo real del camino recorrido (g) con una estimación heurística del costo restante (h). Garantiza encontrar el camino más corto si h es admisible (nunca sobreestima).</p>
+      <div style="margin-top:.75rem"><span class="tag tag-green">f(n) = g(n) + h(n)</span><span class="tag tag-blue">óptimo</span><span class="tag tag-amber">completo</span></div>
+    </div>
+    <div class="card" style="border-color:var(--blue2)">
+      <h3>// STRIPS — planificación de acciones</h3>
+      <p>Stanford Research Institute Problem Solver (Fikes & Nilsson, 1971). Representa el mundo como un conjunto de predicados lógicos. Define acciones con precondiciones, lista de adición y lista de supresión. Planifica secuencias de acciones para alcanzar un objetivo.</p>
+      <div style="margin-top:.75rem"><span class="tag tag-blue">lógica de primer orden</span><span class="tag tag-purple">planificación simbólica</span></div>
+    </div>
+  </div>
+
+  <!-- SVG: Ciclo de razonamiento de Shakey -->
+  <svg width="100%" viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:1.5rem">
+    <defs>
+      <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      </marker>
+    </defs>
+    <!-- Outer container -->
+    <rect x="20" y="20" width="640" height="300" rx="10" fill="none" stroke="#1a2e1a" stroke-width="1" stroke-dasharray="5 3"/>
+    <text x="40" y="15" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2d7a54">// ciclo percibir – planificar – actuar</text>
+
+    <!-- Node 1: Sensors -->
+    <rect x="40" y="60" width="120" height="56" rx="6" fill="#0c160c" stroke="#4caf7d" stroke-width="1.5"/>
+    <text x="100" y="84" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="#4caf7d" font-weight="500">SENSORES</text>
+    <text x="100" y="100" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2d7a54">cámara · sonar</text>
+
+    <!-- Node 2: World Model -->
+    <rect x="220" y="60" width="130" height="56" rx="6" fill="#0c120c" stroke="#4a9edd" stroke-width="1.5"/>
+    <text x="285" y="84" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="#4a9edd" font-weight="500">MODELO</text>
+    <text x="285" y="100" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a6a99">estado del mundo</text>
+
+    <!-- Node 3: STRIPS Planner -->
+    <rect x="420" y="60" width="130" height="56" rx="6" fill="#0c0c18" stroke="#9988dd" stroke-width="1.5"/>
+    <text x="485" y="84" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="#9988dd" font-weight="500">STRIPS</text>
+    <text x="485" y="100" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#5548aa">planificador</text>
+
+    <!-- Node 4: A* Navigation -->
+    <rect x="420" y="200" width="130" height="56" rx="6" fill="#100c08" stroke="#e8a020" stroke-width="1.5"/>
+    <text x="485" y="224" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="#e8a020" font-weight="500">A*</text>
+    <text x="485" y="240" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#9a6a10">rutas óptimas</text>
+
+    <!-- Node 5: Executor -->
+    <rect x="220" y="200" width="130" height="56" rx="6" fill="#100808" stroke="#e06050" stroke-width="1.5"/>
+    <text x="285" y="224" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="#e06050" font-weight="500">EJECUTOR</text>
+    <text x="285" y="240" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#8a3028">motores · acciones</text>
+
+    <!-- Node 6: Goal -->
+    <rect x="40" y="200" width="120" height="56" rx="6" fill="#0a180a" stroke="#4caf7d" stroke-width="1.5" stroke-dasharray="4 2"/>
+    <text x="100" y="224" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="#4caf7d" font-weight="500">OBJETIVO</text>
+    <text x="100" y="240" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2d7a54">tarea dada</text>
+
+    <!-- Arrows -->
+    <line x1="160" y1="88" x2="218" y2="88" stroke="#4caf7d" stroke-width="1.5" marker-end="url(#aa)"/>
+    <line x1="350" y1="88" x2="418" y2="88" stroke="#4a9edd" stroke-width="1.5" marker-end="url(#aa)"/>
+    <line x1="485" y1="116" x2="485" y2="198" stroke="#9988dd" stroke-width="1.5" marker-end="url(#aa)"/>
+    <line x1="418" y1="228" x2="352" y2="228" stroke="#e8a020" stroke-width="1.5" marker-end="url(#aa)"/>
+    <line x1="218" y1="228" x2="162" y2="228" stroke="#e06050" stroke-width="1.5" marker-end="url(#aa)"/>
+    <!-- Feedback loop -->
+    <path d="M100 256 Q100 290 285 290 Q340 290 350 256" fill="none" stroke="#4caf7d" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#aa)" opacity="0.6"/>
+    <text x="220" y="308" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2d7a54" opacity="0.7">↻ retroalimentación</text>
+
+    <!-- Arrow labels -->
+    <text x="189" y="82" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#2d7a54">percepción</text>
+    <text x="384" y="82" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#2a6a99">actualiza</text>
+    <text x="500" y="157" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5548aa">plan→ruta</text>
+    <text x="385" y="220" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#9a6a10">ruta</text>
+    <text x="190" y="220" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#8a3028">ejecuta</text>
+  </svg>
+
+  <div class="code-block">
+<span class="cm">; Representación STRIPS simplificada — Shakey en SRI, 1971</span>
+
+<span class="kw">Estado inicial:</span>
+  <span class="str">ON(caja1, suelo)</span>  <span class="cm">; caja1 está en el suelo</span>
+  <span class="str">IN(shakey, sala_A)</span> <span class="cm">; Shakey está en sala A</span>
+  <span class="str">IN(caja1, sala_A)</span>  <span class="cm">; caja1 está en sala A</span>
+  <span class="str">CLEAR(caja1)</span>       <span class="cm">; no hay nada encima de caja1</span>
+
+<span class="kw">Objetivo:</span>
+  <span class="str">IN(caja1, sala_B)</span>  <span class="cm">; caja1 debe estar en sala B</span>
+
+<span class="kw">Acciones disponibles:</span>
+  <span class="fn">PUSH</span>(obj, sala_destino):
+    <span class="kw">PRECOND:</span>  <span class="str">IN(shakey, sala_obj)</span>, <span class="str">IN(obj, sala_obj)</span>, <span class="str">CLEAR(obj)</span>
+    <span class="kw">DELETE:</span>   <span class="str">IN(obj, sala_obj)</span>
+    <span class="kw">ADD:</span>      <span class="str">IN(obj, sala_destino)</span>
+
+  <span class="fn">GOTO</span>(sala):
+    <span class="kw">PRECOND:</span>  <span class="str">ADJACENT(sala_actual, sala)</span>
+    <span class="kw">DELETE:</span>   <span class="str">IN(shakey, sala_actual)</span>
+    <span class="kw">ADD:</span>      <span class="str">IN(shakey, sala)</span>
+
+<span class="kw">Plan generado:</span>
+  <span class="num">1.</span> <span class="fn">GOTO</span>(sala_A)     <span class="cm">; ir donde está la caja</span>
+  <span class="num">2.</span> <span class="fn">PUSH</span>(caja1, sala_B) <span class="cm">; empujar a sala B</span>
+  <span class="cm">; ✓ IN(caja1, sala_B) satisfecho</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════ SIMULADOR A* ═══════════════════════ -->
+<section class="section" id="sec-astar">
+  <div class="section-label">// simulador interactivo · algoritmo A*</div>
+  <h2 class="section-title">Simulador del algoritmo A*</h2>
+  <p class="section-desc">El mismo algoritmo que usaba Shakey para planificar rutas. Dibuja obstáculos haciendo clic. La heurística usada es la distancia Manhattan (admisible para grillas con movimiento ortogonal).</p>
+
+  <div class="astar-wrap">
+    <div class="astar-controls">
+      <button class="btn primary" id="btn-find" onclick="runAstar()">Ejecutar A*</button>
+      <button class="btn" onclick="clearPath()">Limpiar ruta</button>
+      <button class="btn" onclick="clearAll()">Reiniciar</button>
+      <button class="btn" onclick="setMode('wall')">Modo: pared</button>
+      <button class="btn" onclick="setMode('start')">Mover inicio</button>
+      <button class="btn" onclick="setMode('end')">Mover meta</button>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--text3);padding:0 8px" id="mode-label">modo: pared</span>
+    </div>
+    <canvas id="astar-canvas" width="660" height="400"></canvas>
+    <div class="astar-legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:#4caf7d"></div>Inicio</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#e8a020"></div>Meta</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#0c2a1a"></div>Explorado (lista cerrada)</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#0a1a2a"></div>Frontera (lista abierta)</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#9988dd"></div>Ruta óptima</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#2a3030"></div>Obstáculo</div>
+    </div>
+    <div style="margin-top:.75rem;padding:.75rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--mono);font-size:12px;color:var(--text2)" id="astar-status">
+      // listo · haz clic en la grilla para colocar obstáculos, luego presiona A*
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Heurística h(n):</strong> Shakey usaba distancia Euclídea como estimación. En grillas, la distancia Manhattan h(n) = |x_goal - x_n| + |y_goal - y_n| también es admisible y más eficiente. Esta demo usa Manhattan.
+  </div>
+</section>
+
+<!-- ═══════════════════════ STRIPS ═══════════════════════ -->
+<section class="section" id="sec-strips">
+  <div class="section-label">// stanford research institute problem solver · fikes & nilsson · 1971</div>
+  <h2 class="section-title">STRIPS — planificación con lógica formal</h2>
+  <p class="section-desc">STRIPS fue el primer sistema completo de planificación de acciones para robots autónomos. Sigue siendo la base de los planificadores modernos (PDDL, FastDownward, etc.). Haz clic en cada paso.</p>
+
+  <div style="margin-bottom:2rem">
+    <div class="strips-step" onclick="showStrips(this,'s1')">
+      <div class="strips-step-hdr"><div class="step-badge">1</div><div class="step-ttl">Estado del mundo: base de conocimiento</div></div>
+    </div>
+    <div class="strips-step" onclick="showStrips(this,'s2')">
+      <div class="strips-step-hdr"><div class="step-badge">2</div><div class="step-ttl">Definir objetivo (Goal State)</div></div>
+    </div>
+    <div class="strips-step" onclick="showStrips(this,'s3')">
+      <div class="strips-step-hdr"><div class="step-badge">3</div><div class="step-ttl">Seleccionar acción (operador STRIPS)</div></div>
+    </div>
+    <div class="strips-step" onclick="showStrips(this,'s4')">
+      <div class="strips-step-hdr"><div class="step-badge">4</div><div class="step-ttl">Verificar precondiciones</div></div>
+    </div>
+    <div class="strips-step" onclick="showStrips(this,'s5')">
+      <div class="strips-step-hdr"><div class="step-badge">5</div><div class="step-ttl">Aplicar efectos (ADD / DELETE)</div></div>
+    </div>
+    <div class="strips-step" onclick="showStrips(this,'s6')">
+      <div class="strips-step-hdr"><div class="step-badge">6</div><div class="step-ttl">Verificar si se alcanzó el objetivo</div></div>
+    </div>
+    <div class="strips-detail" id="strips-panel">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--green2);margin-bottom:6px">// selecciona un paso para ver detalles</div>
+      Selecciona un paso del algoritmo para ver su explicación y el ejemplo con Shakey.
+    </div>
+  </div>
+
+  <!-- STRIPS vs PDDL -->
+  <h3 style="font-size:16px;font-weight:500;margin-bottom:1rem;font-family:var(--mono);color:var(--text2)">// legado: de STRIPS a los planificadores modernos</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h3>STRIPS (1971)</h3>
+      <p>El original. Predicados lógicos, acciones con ADD/DELETE. Limitado a predicados ground (sin variables). Resolvió el "frame problem" con la hipótesis del mundo cerrado.</p>
+      <span class="tag tag-green">SRI 1971</span>
+    </div>
+    <div class="card">
+      <h3>PDDL (1998)</h3>
+      <p>Planning Domain Definition Language. Extensión expresiva de STRIPS para la competencia IPC. Soporta variables, tipos, funciones numéricas, tiempo y métricas. Estándar industrial actual.</p>
+      <span class="tag tag-blue">AIPS 1998</span>
+    </div>
+    <div class="card">
+      <h3>FastDownward (2004)</h3>
+      <p>Planificador moderno que compila PDDL a redes causales y usa búsqueda heurística. Gana repetidamente las competencias IPC. Base de sistemas industriales de planificación.</p>
+      <span class="tag tag-purple">IPC 2004</span>
+    </div>
+    <div class="card">
+      <h3>MCTS / RL (2016+)</h3>
+      <p>Monte Carlo Tree Search y Reinforcement Learning han superado a STRIPS en muchos dominios pero aún coexisten. AlphaGo usa MCTS. Los robots modernos combinan ambos enfoques.</p>
+      <span class="tag tag-amber">DeepMind 2016</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ HARDWARE ═══════════════════════ -->
+<section class="section" id="sec-hardware">
+  <div class="section-label">// especificaciones técnicas · herramientas de la época</div>
+  <h2 class="section-title">Hardware y herramientas — 1966</h2>
+  <p class="section-desc">Shakey era la intersección de la mejor tecnología disponible en 1966: computadoras de segunda generación, cámaras de tubo al vacío y motores de corriente continua.</p>
+
+  <div class="component-grid">
+    <div class="comp-card" style="--c:#e8a020" onclick="showComp('camera')">
+      <h4>Cámara TV Vidicon</h4>
+      <p>GE EN-301. Tubo de vidicoón. Resolución ~256×256 px efectivos.</p>
+      <div class="comp-year">GE · 1964</div>
+    </div>
+    <div class="comp-card" style="--c:#4a9edd" onclick="showComp('pdp10')">
+      <h4>DEC PDP-10</h4>
+      <p>Computadora central. 36-bit. ~500 KIPS. 256 KB RAM. Ejecutaba STRIPS.</p>
+      <div class="comp-year">DEC · 1966</div>
+    </div>
+    <div class="comp-card" style="--c:#4caf7d" onclick="showComp('pdp15')">
+      <h4>DEC PDP-15</h4>
+      <p>Control de bajo nivel. 18-bit. Manejo de motores y sensores en tiempo real.</p>
+      <div class="comp-year">DEC · 1969</div>
+    </div>
+    <div class="comp-card" style="--c:#9988dd" onclick="showComp('radio')">
+      <h4>Radio modem</h4>
+      <p>Enlace inalámbrico robot–computadora. 1200 baudios. Baja latencia crítica.</p>
+      <div class="comp-year">SRI custom · 1966</div>
+    </div>
+    <div class="comp-card" style="--c:#e06050" onclick="showComp('motors')">
+      <h4>Motores DC</h4>
+      <p>Motores de corriente continua con encoders incrementales. Control PID.</p>
+      <div class="comp-year">SRI custom · 1966</div>
+    </div>
+    <div class="comp-card" style="--c:#4caf7d" onclick="showComp('sonar')">
+      <h4>Sensores de choque</h4>
+      <p>Tactile bump sensors. Detección de paredes y obstáculos por contacto.</p>
+      <div class="comp-year">SRI custom · 1967</div>
+    </div>
+  </div>
+
+  <div class="comp-detail" id="comp-hw-panel">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:8px">// selecciona un componente</div>
+    <p style="font-size:13px;color:var(--text2)">Haz clic en cualquier componente para ver sus especificaciones completas y su importancia histórica.</p>
+  </div>
+
+  <h3 style="font-size:16px;font-weight:500;margin:2rem 0 1rem;font-family:var(--mono);color:var(--text2)">// tabla de especificaciones completa</h3>
+  <div style="overflow-x:auto">
+    <table class="spec-table">
+      <thead>
+        <tr><th>Componente</th><th>Especificación</th><th>Función en Shakey</th><th>Equivalente moderno</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>PDP-10</td><td>36-bit, 256KB RAM, ~500 KIPS</td><td>STRIPS, planificación, visión</td><td>Raspberry Pi 5 (miles de veces más potente)</td></tr>
+        <tr><td>PDP-15</td><td>18-bit, control tiempo real</td><td>Control motores, I/O sensores</td><td>Microcontrolador STM32</td></tr>
+        <tr><td>Cámara Vidicon</td><td>~256×256 px, 30 fps, analógica</td><td>Percepción visual del entorno</td><td>Cámara RGB-D (Intel RealSense)</td></tr>
+        <tr><td>Radio modem</td><td>1200 baudios, UHF</td><td>Comunicación robot–computadora</td><td>WiFi 6 (gigabits/s)</td></tr>
+        <tr><td>Motores DC</td><td>12V DC, encoders incrementales</td><td>Locomoción omnidireccional</td><td>Servomotores Dynamixel</td></tr>
+        <tr><td>Sensores choque</td><td>Contacto mecánico, 8 sensores</td><td>Detección obstáculos por contacto</td><td>LIDAR (Velodyne VLP-16)</td></tr>
+        <tr><td>Telémetro</td><td>Distancia por ángulo/óptico</td><td>Medir distancias a objetos</td><td>ToF sensor (VL53L1X)</td></tr>
+        <tr><td>Almacenamiento</td><td>Cintas magnéticas, discos RK05</td><td>Almacenar programas y mapas</td><td>SSD NVMe (TB)</td></tr>
+        <tr><td>Lenguaje programación</td><td>LISP en PDP-10</td><td>STRIPS, A*, modelo del mundo</td><td>Python / ROS2</td></tr>
+        <tr><td>OS</td><td>TENEX (DEC)</td><td>Sistema operativo tiempo compartido</td><td>Linux / FreeRTOS</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PLANO DE ARQUITECTURA SOFTWARE -->
+  <h3 style="font-size:16px;font-weight:500;margin:2rem 0 1rem;font-family:var(--mono);color:var(--text2)">// arquitectura del software (SRI, 1971)</h3>
+  <svg width="100%" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:1.5rem">
+    <defs>
+      <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      </marker>
+    </defs>
+    <!-- PDP-10 container -->
+    <rect x="30" y="30" width="420" height="360" rx="8" fill="none" stroke="#2a4a2a" stroke-width="1" stroke-dasharray="6 3"/>
+    <text x="50" y="25" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2d7a54">DEC PDP-10 · LISP</text>
+
+    <!-- Vision system -->
+    <rect x="50" y="50" width="160" height="50" rx="5" fill="#0c1a0c" stroke="#4caf7d" stroke-width="1.5"/>
+    <text x="130" y="71" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4caf7d" font-weight="500">SISTEMA VISIÓN</text>
+    <text x="130" y="86" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2d7a54">detección bordes · objetos</text>
+
+    <!-- World model -->
+    <rect x="230" y="50" width="190" height="50" rx="5" fill="#0c0c18" stroke="#9988dd" stroke-width="1.5"/>
+    <text x="325" y="71" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#9988dd" font-weight="500">MODELO DEL MUNDO</text>
+    <text x="325" y="86" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#5548aa">base de hechos LISP</text>
+
+    <!-- STRIPS -->
+    <rect x="50" y="150" width="160" height="50" rx="5" fill="#0c0c18" stroke="#4a9edd" stroke-width="1.5"/>
+    <text x="130" y="171" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4a9edd" font-weight="500">STRIPS</text>
+    <text x="130" y="186" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a6a99">planificador acciones</text>
+
+    <!-- A* -->
+    <rect x="230" y="150" width="190" height="50" rx="5" fill="#10100c" stroke="#e8a020" stroke-width="1.5"/>
+    <text x="325" y="171" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#e8a020" font-weight="500">A* NAVIGATOR</text>
+    <text x="325" y="186" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#9a6a10">planificación rutas</text>
+
+    <!-- Monitor -->
+    <rect x="130" y="260" width="180" height="50" rx="5" fill="#100c0c" stroke="#e06050" stroke-width="1.5"/>
+    <text x="220" y="281" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#e06050" font-weight="500">MONITOR EJECUCIÓN</text>
+    <text x="220" y="296" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#8a3028">supervisor de acciones</text>
+
+    <!-- PDP-15 box -->
+    <rect x="490" y="30" width="170" height="360" rx="8" fill="none" stroke="#2a3a4a" stroke-width="1" stroke-dasharray="6 3"/>
+    <text x="510" y="25" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a6a99">DEC PDP-15 · ASM</text>
+
+    <!-- Motor controller -->
+    <rect x="510" y="50" width="130" height="50" rx="5" fill="#0c0e18" stroke="#4a9edd" stroke-width="1.5"/>
+    <text x="575" y="71" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4a9edd" font-weight="500">CTRL. MOTORES</text>
+    <text x="575" y="86" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a6a99">PWM · encoder</text>
+
+    <!-- Sensor interface -->
+    <rect x="510" y="150" width="130" height="50" rx="5" fill="#0c0e18" stroke="#4a9edd" stroke-width="1.5"/>
+    <text x="575" y="171" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4a9edd" font-weight="500">I/F SENSORES</text>
+    <text x="575" y="186" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a6a99">ADC · bumpers</text>
+
+    <!-- Video processor -->
+    <rect x="510" y="250" width="130" height="50" rx="5" fill="#0c0e18" stroke="#4a9edd" stroke-width="1.5"/>
+    <text x="575" y="271" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4a9edd" font-weight="500">PROC. VIDEO</text>
+    <text x="575" y="286" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a6a99">digitalización</text>
+
+    <!-- Arrows PDP-10 internal -->
+    <line x1="130" y1="100" x2="130" y2="148" stroke="#4caf7d" stroke-width="1" marker-end="url(#ab)" opacity="0.7"/>
+    <line x1="325" y1="100" x2="325" y2="148" stroke="#9988dd" stroke-width="1" marker-end="url(#ab)" opacity="0.7"/>
+    <line x1="210" y1="175" x2="228" y2="175" stroke="#4a9edd" stroke-width="1" marker-end="url(#ab)" opacity="0.6"/>
+    <line x1="220" y1="200" x2="220" y2="258" stroke="#e06050" stroke-width="1" marker-end="url(#ab)" opacity="0.7"/>
+    <line x1="210" y1="75" x2="228" y2="75" stroke="#4caf7d" stroke-width="1" marker-end="url(#ab)" opacity="0.6"/>
+    <line x1="130" y1="75" x2="325" y2="75" stroke="#2d7a54" stroke-width="0.5" stroke-dasharray="3 2" opacity="0.4"/>
+
+    <!-- Radio link -->
+    <line x1="450" y1="175" x2="508" y2="175" stroke="#e8a020" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#ab)" opacity="0.7"/>
+    <text x="479" y="168" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#9a6a10">radio</text>
+
+    <line x1="450" y1="75" x2="508" y2="75" stroke="#9988dd" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#ab)" opacity="0.5"/>
+    <line x1="450" y1="285" x2="508" y2="285" stroke="#4a9edd" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#ab)" opacity="0.5"/>
+
+    <!-- Robot physical -->
+    <rect x="510" y="340" width="130" height="40" rx="5" fill="#0a1208" stroke="#4caf7d" stroke-width="1"/>
+    <text x="575" y="364" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d">SHAKEY (físico)</text>
+    <line x1="575" y1="300" x2="575" y2="338" stroke="#4caf7d" stroke-width="1.5" marker-end="url(#ab)" opacity="0.7"/>
+  </svg>
+</section>
+
+<!-- ═══════════════════════ PLANOS TÉCNICOS ═══════════════════════ -->
+<section class="section" id="sec-planos">
+  <div class="section-label">// documentación técnica · sri international</div>
+  <h2 class="section-title">Planos Técnicos y Despieces</h2>
+  <p class="section-desc">Documentación de ingeniería original del proyecto Shakey. Estos planos fueron utilizados para construir y mantener el robot entre 1966 y 1972.</p>
+
+  <div class="blueprint-container">
+    <h3 style="font-family:var(--mono);font-size:14px;color:var(--green);margin-bottom:1.5rem">// Fig. 2: Automaton Vehicle — Dibujo técnico SRI (1968)</h3>
+    <img src="https://kimi-web-img.moonshot.cn/img/images.computerhistory.org/3064f52c2e6e16645c2690f64c3e2f2a406b048d.jpg" alt="Plano técnico Shakey" class="blueprint-img" class="img-full" alt="..."
+        onclick="openLB(this.src)"
+        style="cursor:zoom-in;">
+    <div style="margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;font-family:var(--mono);font-size:11px;color:var(--text2)">
+      <div>• <strong>Dimensiones:</strong> 56"L × 35"W × 57"H</div>
+      <div>• <strong>Peso total:</strong> ~200 kg (incluyendo baterías)</div>
+      <div>• <strong>Base:</strong> Chasis de aluminio con acero estructural</div>
+      <div>• <strong>Alimentación:</strong> Baterías de plomo-ácido 24V</div>
+      <div>• <strong>Actuadores:</strong> Motores paso a paso + DC</div>
+      <div>• <strong>Sensores:</strong> Vidicon + Telémetro + Bumpers neumáticos</div>
+    </div>
+  </div>
+
+  <div class="historical-gallery" style="margin-top:2rem">
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/figures.semanticscholar.org/b69a033a917ddaa225b46c6e0e5f5eacc3435795.png" alt="Logros de Shakey" class="hist-img" class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">Arquitectura de subsistemas</div>
+        <div class="hist-desc">Diagrama de los logros técnicos de Shakey: visión por computadora, planificación STRIPS, búsqueda heurística A*, ejecución robusta y descomposición adaptativa de celdas.</div>
+      </div>
+    </div>
+    <div class="hist-card">
+      <img src="https://kimi-web-img.moonshot.cn/img/assets.newatlas.com/32ac2575e5480631aa9067f6b81b6096cec9e1f0" alt="Vista lateral técnica" class="hist-img" class="img-full" alt="..."
+          onclick="openLB(this.src)"
+          style="cursor:zoom-in;">
+      <div class="hist-content">
+        <div class="hist-title">Vista lateral detallada</div>
+        <div class="hist-desc">Reconstrucción técnica mostrando la disposición vertical: antena de radio en la cima, cámara Vidicon, electrónica de control en los cajones, y sistema de locomoción en la base.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="didactic-section">
+    <h3 style="font-family:var(--mono);font-size:14px;color:var(--green);margin-bottom:1rem">// Cómo leer los planos técnicos</h3>
+    <div class="step-list">
+      <div class="step-item">
+        <strong>Identificación de subsistemas:</strong> Observa cómo el robot se divide en tres niveles: percepción (cámara/antena), procesamiento (cajones electrónicos), y actuación (ruedas/motores).
+      </div>
+      <div class="step-item">
+        <strong>Rutas de cableado:</strong> Las líneas discontinuas indican cables y conduits. Nota cómo todos los cables suben por el mástil central hacia la cámara y antena.
+      </div>
+      <div class="step-item">
+        <strong>Sistema de coordenadas:</strong> Las dimensiones están en pulgadas (") y pies. 1 pulgada = 2.54 cm. El robot medía aproximadamente 1.45m de alto sin la antena.
+      </div>
+      <div class="step-item">
+        <strong>Componentes neumáticos:</strong> El sistema de bumpers usaba amortiguación neumática para detectar colisiones suavemente sin dañar los sensores de contacto.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ GUÍA DIDÁCTICA ═══════════════════════ -->
+<section class="section" id="sec-didactica">
+  <div class="section-label">// educación · historia de la tecnología</div>
+  <h2 class="section-title">Guía Didáctica: Cómo usar este recurso</h2>
+  <p class="section-desc">Material pedagógico para profesores y estudiantes de ingeniería, informática e historia de la ciencia.</p>
+
+  <div class="didactic-grid">
+    <div class="didactic-card">
+      <h4>🎯 Objetivos de Aprendizaje</h4>
+      <ul>
+        <li>Comprender el paradigma percibir-planificar-actuar en robótica</li>
+        <li>Analizar la complejidad algorítmica de A* vs búsqueda exhaustiva</li>
+        <li>Evaluar el impacto histórico de STRIPS en la IA moderna</li>
+        <li>Comparar capacidades computacionales 1966 vs actualidad</li>
+        <li>Diseñar planificadores simples usando lógica de predicados</li>
+      </ul>
+    </div>
+    
+    <div class="didactic-card">
+      <h4>⏱️ Secuencia Temporal (90 min)</h4>
+      <ul>
+        <li><strong>0-15 min:</strong> Contexto histórico (SRI, 1966, DARPA)</li>
+        <li><strong>15-30 min:</strong> Exploración de la anatomía 3D interactiva</li>
+        <li><strong>30-50 min:</strong> Simulador A* - experimentación guiada</li>
+        <li><strong>50-70 min:</strong> STRIPS - construcción de planes paso a paso</li>
+        <li><strong>70-90 min:</strong> Debate: ¿Por qué tardaba horas en planificar?</li>
+      </ul>
+    </div>
+    
+    <div class="didactic-card">
+      <h4>🔬 Actividades Prácticas</h4>
+      <ul>
+        <li><strong>Actividad 1:</strong> Ejecutar A* en el simulador y contar nodos expandidos con diferentes heurísticas</li>
+        <li><strong>Actividad 2:</strong> Escribir un plan STRIPS para "preparar café" usando precondiciones y efectos</li>
+        <li><strong>Actividad 3:</strong> Calcular cuántos años de procesamiento PDP-10 equivalen a un smartphone moderno</li>
+        <li><strong>Actividad 4:</strong> Diseñar un "mundo de bloques" físico con LEGO y programar rutas</li>
+      </ul>
+    </div>
+    
+    <div class="didactic-card">
+      <h4>📊 Evaluación Sugerida</h4>
+      <ul>
+        <li><strong>Análisis (40%):</strong> Explicar por qué A* es mejor que Dijkstra en mapas grandes</li>
+        <li><strong>Proyecto (30%):</strong> Implementar un planificador STRIPS simple en Python</li>
+        <li><strong>Ensayo (20%):</strong> Legado de Shakey en vehículos autónomos actuales</li>
+        <li><strong>Participación (10%):</strong> Uso del simulador y preguntas de análisis</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:2rem;background:var(--bg2)">
+    <h3>💡 Preguntas para el Debate</h3>
+    <p style="margin-top:0.5rem">
+      1. <strong>Limitaciones técnicas:</strong> Shakey tardaba horas en planificar tareas que hoy un robot hace en milisegundos. ¿Qué limitaba más: el hardware (PDP-10), los algoritmos, o los sensores?<br><br>
+      2. <strong>IA Simbólica vs Conexionista:</strong> STRIPS usa lógica formal explícita. Los sistemas modernos usan machine learning. ¿Qué paradigma es más adecuado para robótica segura?<br><br>
+      3. <strong>Ética:</strong> En 1966, DARPA financió Shakey para investigación militar. ¿Debe la IA robótica tener regulación ética desde sus orígenes?
+    </p>
+  </div>
+
+  <div class="info-box" style="margin-top:2rem">
+    <strong>Para profesores:</strong> Este recurso está diseñado para cursos de Introducción a la IA, Historia de la Computación, y Robótica. Se recomienda proyectar el simulador A* en clase y resolver un laberinto colectivamente, discutiendo en voz alta por qué el algoritmo elige expandir ciertos nodos antes que otros.
+  </div>
+</section>
+
+<!-- ═══════════════════════ LEGADO (ORIGINAL) ═══════════════════════ -->
+<section class="section" id="sec-legado">
+  <div class="section-label">// impacto histórico · 1972–presente</div>
+  <h2 class="section-title">El legado de Shakey en la IA moderna</h2>
+  <p class="section-desc">Cada vez que tu GPS calcula una ruta, que un robot de almacén navega por sí solo, o que una IA planifica una secuencia de acciones — hay una deuda directa con Shakey y el equipo del SRI.</p>
+
+  <div class="legacy-row">
+    <div class="card" style="border-top:2px solid var(--green)">
+      <h3>// algoritmo A*</h3>
+      <p>Hart, Nilsson & Raphael (1968). El algoritmo de búsqueda de caminos más citado de la historia de la informática. Usado en GPS, videojuegos, robótica, redes de telecomunicaciones.</p>
+      <div style="margin-top:.75rem"><span class="tag tag-green">GPS / Google Maps</span><span class="tag tag-green">Videojuegos (Pathfinding)</span><span class="tag tag-green">Robótica móvil</span></div>
+    </div>
+    <div class="card" style="border-top:2px solid var(--blue2)">
+      <h3>// STRIPS y planificación</h3>
+      <p>Base de todos los planificadores modernos. PDDL (1998) lo extendió y hoy es el estándar de la International Planning Competition. Industria de logística y fabricación lo usa ampliamente.</p>
+      <div style="margin-top:.75rem"><span class="tag tag-blue">PDDL / FastDownward</span><span class="tag tag-blue">Logística Amazon</span><span class="tag tag-blue">Planificación NASA</span></div>
+    </div>
+    <div class="card" style="border-top:2px solid var(--amber2)">
+      <h3>// vehículos autónomos</h3>
+      <p>El ciclo percibir-planificar-actuar de Shakey es exactamente la arquitectura de los coches autónomos modernos. SLAM (Simultaneous Localization and Mapping) es su evolución directa.</p>
+      <div style="margin-top:.75rem"><span class="tag tag-amber">Tesla Autopilot</span><span class="tag tag-amber">Waymo</span><span class="tag tag-amber">ROS2 Nav2</span></div>
+    </div>
+    <div class="card" style="border-top:2px solid #5548aa">
+      <h3>// robótica moderna</h3>
+      <p>Boston Dynamics, ROS2, los brazos robóticos industriales — todos heredan el paradigma de representación del mundo + planificación simbólica que Shakey demostró. Los robots de almacén de Amazon usan descendientes directos de STRIPS.</p>
+      <div style="margin-top:.75rem"><span class="tag tag-purple">Boston Dynamics</span><span class="tag tag-purple">ROS2</span><span class="tag tag-purple">Amazon Robotics</span></div>
+    </div>
+  </div>
+
+  <!-- Árbol de impacto -->
+  <h3 style="font-size:16px;font-weight:500;margin:2rem 0 1rem;font-family:var(--mono);color:var(--text2)">// árbol genealógico de influencias</h3>
+  <svg width="100%" viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:1.5rem">
+    <defs>
+      <marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      </marker>
+    </defs>
+
+    <!-- SHAKEY root -->
+    <rect x="255" y="20" width="170" height="44" rx="6" fill="#0c160c" stroke="#4caf7d" stroke-width="2"/>
+    <text x="340" y="38" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="13" fill="#4caf7d" font-weight="600">SHAKEY</text>
+    <text x="340" y="54" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2d7a54">SRI · 1966–1972</text>
+
+    <!-- Level 2 -->
+    <rect x="50" y="120" width="130" height="40" rx="5" fill="#0c0c18" stroke="#9988dd" stroke-width="1.5"/>
+    <text x="115" y="135" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#9988dd">STRIPS</text>
+    <text x="115" y="150" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#5548aa">planificación simbólica</text>
+
+    <rect x="205" y="120" width="130" height="40" rx="5" fill="#10100c" stroke="#e8a020" stroke-width="1.5"/>
+    <text x="270" y="135" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#e8a020">A*</text>
+    <text x="270" y="150" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#9a6a10">búsqueda heurística</text>
+
+    <rect x="360" y="120" width="130" height="40" rx="5" fill="#0c0e18" stroke="#4a9edd" stroke-width="1.5"/>
+    <text x="425" y="135" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#4a9edd">Visión por PC</text>
+    <text x="425" y="150" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#2a6a99">percepción artificial</text>
+
+    <rect x="510" y="120" width="130" height="40" rx="5" fill="#100a08" stroke="#e06050" stroke-width="1.5"/>
+    <text x="575" y="135" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="11" fill="#e06050">Arqu. P–P–A</text>
+    <text x="575" y="150" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#8a3028">percibir-planif-actuar</text>
+
+    <!-- Level 3 -->
+    <rect x="30" y="240" width="120" height="36" rx="4" fill="#0a0a10" stroke="#5548aa" stroke-width="1"/>
+    <text x="90" y="261" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#9988dd">PDDL / 1998</text>
+
+    <rect x="165" y="240" width="120" height="36" rx="4" fill="#100e08" stroke="#9a6a10" stroke-width="1"/>
+    <text x="225" y="261" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#e8a020">Dijkstra++</text>
+
+    <rect x="300" y="240" width="120" height="36" rx="4" fill="#0a1008" stroke="#2d7a54" stroke-width="1"/>
+    <text x="360" y="253" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d">GPS / Google</text>
+    <text x="360" y="268" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#2d7a54">Maps · routing</text>
+
+    <rect x="435" y="240" width="120" height="36" rx="4" fill="#080c10" stroke="#2a6a99" stroke-width="1"/>
+    <text x="495" y="253" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4a9edd">ROS / SLAM</text>
+    <text x="495" y="268" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="8" fill="#2a6a99">robótica moderna</text>
+
+    <!-- Level 4 -->
+    <rect x="80" y="330" width="140" height="36" rx="4" fill="#0a0808" stroke="#8a3028" stroke-width="1"/>
+    <text x="150" y="351" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#e06050">Amazon Robotics</text>
+
+    <rect x="260" y="330" width="140" height="36" rx="4" fill="#0a0a10" stroke="#5548aa" stroke-width="1"/>
+    <text x="330" y="351" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#9988dd">Vehículos autónomos</text>
+
+    <rect x="440" y="330" width="140" height="36" rx="4" fill="#0a1008" stroke="#2d7a54" stroke-width="1"/>
+    <text x="510" y="351" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#4caf7d">Boston Dynamics</text>
+
+    <!-- Connecting lines -->
+    <line x1="340" y1="64" x2="115" y2="118" stroke="#4caf7d" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="340" y1="64" x2="270" y2="118" stroke="#4caf7d" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="340" y1="64" x2="425" y2="118" stroke="#4caf7d" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="340" y1="64" x2="575" y2="118" stroke="#4caf7d" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+
+    <line x1="115" y1="160" x2="90" y2="238" stroke="#9988dd" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="270" y1="160" x2="225" y2="238" stroke="#e8a020" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="270" y1="160" x2="360" y2="238" stroke="#e8a020" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="425" y1="160" x2="495" y2="238" stroke="#4a9edd" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+
+    <line x1="90" y1="276" x2="150" y2="328" stroke="#5548aa" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="360" y1="276" x2="330" y2="328" stroke="#2d7a54" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+    <line x1="495" y1="276" x2="510" y2="328" stroke="#2a6a99" stroke-width="1" marker-end="url(#ac)" opacity="0.5"/>
+  </svg>
+
+  <div class="info-box">
+    <strong>Reconocimiento histórico:</strong> En 2017 la IEEE Computer Society nombró a Shakey uno de los 10 hitos más importantes de la historia de la informática. El robot original se conserva en el Computer History Museum de Mountain View, CA, junto a los planos originales del SRI.
+  </div>
+</section>
+
+<footer>
+  SHAKEY · Stanford Research Institute · Menlo Park, California · 1966–1972<br>
+  Proyecto financiado por DARPA (Advanced Research Projects Agency) · Charles Rosen, Nils Nilsson, Richard Fikes, Peter Hart, Bertram Raphael y equipo SRI<br><br>
+  <span style="opacity:0.6">Recurso educativo enriquecido con imágenes históricas del Computer History Museum y SRI International</span>
+</footer>
+
+<script>
+function showTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Robot part descriptions
+const partData = {
+  camera:{name:'Cámara de TV Vidicon — GE EN-301',color:'#e8a020',text:'El ojo de Shakey. Tubo de vidic\u00f3n de la empresa GE. Resolución efectiva ~256×256 píxeles. Conectada al PDP-15 para digitalización de frames. El sistema de visión tomaba hasta 10 minutos en procesar una sola imagen para detectar bordes y objetos. El contraste alto del entorno (paredes blancas, bloques de colores sólidos) era indispensable. Era la misma tecnología que las cámaras de TV de la época, adaptada para control robótico.'},
+  bumpers:{name:'Sensores de choque táctiles',color:'#e06050',text:'8 sensores de contacto mecánico distribuidos en el anillo sensor alrededor del cuerpo. Al activarse, interrumpían el movimiento del motor y reportaban colisión al PDP-15. No eran ultrasónicos ni lidar — simplemente interruptores mecánicos. Muy primitivos pero confiables. La información de choque se usaba para confirmar la presencia de paredes que el sistema de visión ya debería haber detectado.'},
+  mast:{name:'Mástil vertical — soporte cámara y antena',color:'#4caf7d',text:'Estructura vertical de aluminio de ~1.2 m de altura que sostenía la plataforma de la cámara de TV y la antena de radio. En su interior corría el cableado hacia la cámara, el telémetro y los sistemas eléctricos superiores. El mástil estaba fijo al chasis — Shakey no podía girar la cabeza. Para mirar en otra dirección tenía que girar todo el robot.'},
+  chassis:{name:'Chasis principal — motores y electrónica',color:'#4caf7d',text:'Plataforma de acero y aluminio de ~50 cm × 40 cm. Alojaba los dos motores DC principales con encoders incrementales para odometría, los circuitos de potencia, las baterías de plomo-ácido (operación ~1–2 horas) y las interfaces electrónicas hacia el PDP-15. Los LEDs de estado indicaban modo de operación, conexión de radio y errores del sistema.'},
+  wheels:{name:'Sistema de locomoción — ruedas y odómetros',color:'#4caf7d',text:'Dos ruedas motrices independientes + una rueda loca trasera (sistema diferencial). Los encoders incrementales en cada rueda medían rotaciones y permitían calcular posición por odometría (integración de desplazamientos). Error acumulativo era un problema real — Shakey podía desviarse varios centímetros después de recorridos largos, lo que requería corrección periódica usando puntos de referencia visuales.'},
+  range:{name:'Telémetro — sensor de distancia',color:'#4a9edd',text:'Sensor de rango que medía la distancia a objetos por métodos ópticos o de ángulo. Menos preciso que el sonar ultrasónico moderno, pero funcionaba para confirmar distancias a paredes y objetos que la cámara detectaba visualmente. Dados los tiempos de procesamiento de la época, el sistema de sensores debía funcionar de forma fiable aunque lenta.'},
+  radio:{name:'Antena de radio — enlace con PDP-10',color:'#4caf7d',text:'Enlace de radio UHF de 1200 baudios que conectaba el robot con la computadora central PDP-10 donde corría STRIPS y el planificador. Velocidad: 1200 bits/segundo (¡hoy un smartphone transmite 10 millones de veces más rápido!). Todo el "cerebro" de Shakey estaba en la computadora externa — el robot era esencialmente un terminal móvil con sensores y actuadores.'}
+};
+
+function selectPart(id){
+  const p = partData[id];
+  if(!p) return;
+  document.getElementById('comp-detail-panel').innerHTML = 
+    `<div style="font-family:var(--mono);font-size:11px;color:${p.color};margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">// ${p.name}</div><p style="font-size:13px;color:var(--text2);line-height:1.7">${p.text}</p>`;
+}
+
+// STRIPS detail content
+const stripsData = {
+  s1:{title:'Estado del mundo: base de conocimiento',text:'STRIPS representa el estado del mundo como un conjunto de predicados lógicos en primer orden. Ejemplo: ON(bloque1, suelo), IN(shakey, sala_A), IN(caja1, sala_A), CLEAR(caja1). Esta base de hechos es la "imagen mental" que Shakey tiene del mundo en cada momento. Se actualiza después de cada acción ejecutada (usando las listas ADD y DELETE). Si la percepción detecta una discrepancia, el modelo se corrige.'},
+  s2:{title:'Definir objetivo (Goal State)',text:'El objetivo es también un conjunto de predicados que deben ser verdaderos al terminar. Ejemplo: IN(caja1, sala_B). El planificador trabaja hacia atrás desde el objetivo (regresión de metas) o hacia adelante desde el estado inicial (progresión) para encontrar una secuencia de acciones que lo satisfaga. STRIPS fue el primero en formalizar esto matemáticamente.'},
+  s3:{title:'Seleccionar acción (operador STRIPS)',text:'Los operadores STRIPS son acciones parametrizadas: GOTO(sala), PUSH(objeto, sala_destino), CLIMB(rampa). Cada operador tiene tres partes: PRECOND (qué debe ser verdadero para ejecutar la acción), ADD (qué predicados se hacen verdaderos al ejecutarla), y DELETE (qué predicados dejan de ser verdaderos). Esta triple estructura es la gran innovación de Fikes y Nilsson.'},
+  s4:{title:'Verificar precondiciones',text:'Antes de aplicar una acción, STRIPS verifica que todos los predicados en PRECOND sean verdaderos en el estado actual. Si PUSH(bloque1, sala_B) requiere IN(shakey, sala_A) e IN(bloque1, sala_A), y Shakey está en sala_C, la acción no es aplicable. En ese caso el planificador genera subobjetivos: primero conseguir que IN(shakey, sala_A) sea verdadero. Esto es la esencia de la planificación jerárquica.'},
+  s5:{title:'Aplicar efectos (ADD / DELETE)',text:'Si las precondiciones se cumplen, la acción se aplica: se eliminan de la base de hechos todos los predicados en DELETE, y se agregan todos los predicados en ADD. Ejemplo: GOTO(sala_B) elimina IN(shakey, sala_A) y agrega IN(shakey, sala_B). Este mecanismo de actualización explícita resolvió el "frame problem": ¿qué cambia y qué queda igual después de una acción? Solo cambia lo que está en ADD/DELETE.'},
+  s6:{title:'Verificar si se alcanzó el objetivo',text:'Después de cada acción aplicada, el sistema verifica si el estado actual contiene todos los predicados del objetivo. Si sí: el plan está completo y se ejecuta. Si no: se continúa planificando. Si no hay acciones aplicables y el objetivo no se alcanzó: el planificador retrocede (backtracking) y prueba otras opciones. En casos complejos, STRIPS podía tardar horas en encontrar un plan en el hardware de la época.'}
+};
+
+function showStrips(el, key){
+  document.querySelectorAll('.strips-step').forEach(s=>s.classList.remove('active-s'));
+  el.classList.add('active-s');
+  const d = stripsData[key];
+  document.getElementById('strips-panel').innerHTML = 
+    `<div style="font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:8px">[STRIPS] ${d.title}</div><p style="font-size:13px;line-height:1.7">${d.text}</p>`;
+}
+
+// Hardware detail content
+const hwData = {
+  camera:{name:'Cámara TV Vidicon — GE EN-301 (1964)',color:'#e8a020',text:'Tubo de vidic\u00f3n analógico. El mismo tipo de tubo que se usaba en las cámaras de televisión de la época. La señal analógica se digitalizaba en el PDP-15. El procesamiento de visión detectaba bordes usando convolución discreta y luego identificaba objetos por sus siluetas. Una sola imagen tomaba entre 1 y 10 minutos en procesarse completamente.'},
+  pdp10:{name:'DEC PDP-10 — Computadora central (1966)',color:'#4a9edd',text:'Digital Equipment Corporation PDP-10. Arquitectura de 36 bits, velocidad ~500 KIPS (miles de instrucciones por segundo). Memoria: hasta 256KB de núcleos magnéticos. Sistema operativo TENEX. Lenguaje: LISP (List Processing), el lenguaje de IA favorito de la época. Toda la inteligencia de Shakey — STRIPS, A*, el modelo del mundo — corría en esta máquina que llenaba media habitación y consumía varios kilowatts.'},
+  pdp15:{name:'DEC PDP-15 — Control de tiempo real (1969)',color:'#4caf7d',text:'PDP-15 de 18 bits para control de bajo nivel. Manejaba en tiempo real: señales de motor PWM, lectura de encoders incrementales, digitalización de la cámara de TV, lectura de sensores de choque. Se comunicaba con el PDP-10 vía bus paralelo y recibía comandos de alto nivel que traducía a señales físicas para los motores.'},
+  radio:{name:'Radio modem — enlace inalámbrico (1966)',color:'#9988dd',text:'Modem de radio de diseño personalizado del SRI. Operaba en banda UHF a 1200 baudios — la velocidad máxima práctica para radio de la época. Con este enlace, el PDP-10 enviaba comandos de movimiento al PDP-15 y recibía lecturas de sensores e imágenes de cámara. En momentos de alta carga computacional, Shakey podía quedarse "quieto" esperando instrucciones.'},
+  motors:{name:'Motores DC con encoders — locomoción (1966)',color:'#e06050',text:'Dos motores DC de 24V con encoders incrementales ópticos para odometría. Control PID implementado en el PDP-15. La tracción diferencial permitía girar en el lugar. Los encoders medían ángulo de rotación con resolución de ~100 pulsos/revolución — suficiente para estimar posición con precisión de ~1cm por metro recorrido, degradándose con errores acumulados en trayectorias largas.'},
+  sonar:{name:'Sensores de choque táctiles (1967)',color:'#e06050',text:'8 sensores de contacto mecánico (microswitches) distribuidos radialmente alrededor del cuerpo. Al detectar contacto, enviaban señal de interrupción al PDP-15 que detenía los motores. No había sonar ultrasónico ni LIDAR en 1967 — eso vendría décadas después. Los bumpers eran simples pero confiables. Su posición angular permitía estimar la dirección del obstáculo detectado.'}
+};
+
+function showComp(id){
+  const d = hwData[id];
+  if(!d) return;
+  document.getElementById('comp-hw-panel').innerHTML = 
+    `<div style="font-family:var(--mono);font-size:11px;color:${d.color};margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">${d.name}</div><p style="font-size:13px;color:var(--text2);line-height:1.7">${d.text}</p>`;
+}
+
+// ═══════════════════════ A* SIMULATOR ════════════════════════════
+const COLS=22, ROWS=13, CS=30;
+let grid=[], startR=6, startC=2, endR=6, endC=19;
+let mouseMode='wall', animRunning=false;
+const c2 = document.getElementById('astar-canvas');
+const x2 = c2.getContext('2d');
+c2.width = COLS*CS; c2.height = ROWS*CS;
+
+function initGrid(){
+  grid=[];
+  for(let r=0;r<ROWS;r++){grid.push([]);for(let c=0;c<COLS;c++)grid[r].push({wall:false,g:Infinity,h:0,f:Infinity,parent:null,state:'none'});}
+  // Default walls
+  [[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10],[3,7],[4,7],[8,7],[9,7],[10,7]].forEach(([r,c])=>{if(r<ROWS&&c<COLS)grid[r][c].wall=true;});
+}
+
+function drawGrid(){
+  x2.clearRect(0,0,c2.width,c2.height);
+  x2.fillStyle='#0d0f10';x2.fillRect(0,0,c2.width,c2.height);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const g=grid[r][c];
+    const x=c*CS,y=r*CS;
+    if(g.wall) x2.fillStyle='#2a3030';
+    else if(r===startR&&c===startC) x2.fillStyle='#1a4028';
+    else if(r===endR&&c===endC) x2.fillStyle='#2a2010';
+    else if(g.state==='path') x2.fillStyle='#1a1528';
+    else if(g.state==='closed') x2.fillStyle='#0c2018';
+    else if(g.state==='open') x2.fillStyle='#0a1824';
+    else x2.fillStyle='#141618';
+    x2.fillRect(x+1,y+1,CS-2,CS-2);
+    // Grid lines
+    x2.strokeStyle='#1a1e22';x2.lineWidth=0.5;
+    x2.strokeRect(x+0.5,y+0.5,CS-1,CS-1);
+    // Labels
+    if(r===startR&&c===startC){
+      x2.fillStyle='#4caf7d';x2.font='bold 11px IBM Plex Mono,monospace';
+      x2.textAlign='center';x2.textBaseline='middle';
+      x2.fillText('S',x+CS/2,y+CS/2);
+    } else if(r===endR&&c===endC){
+      x2.fillStyle='#e8a020';x2.font='bold 11px IBM Plex Mono,monospace';
+      x2.textAlign='center';x2.textBaseline='middle';
+      x2.fillText('G',x+CS/2,y+CS/2);
+    } else if(g.state==='path'){
+      x2.fillStyle='#9988dd';x2.font='bold 9px IBM Plex Mono,monospace';
+      x2.textAlign='center';x2.textBaseline='middle';
+      x2.fillText('*',x+CS/2,y+CS/2);
+    }
+  }
+}
+
+function setMode(m){
+  mouseMode=m;
+  document.getElementById('mode-label').textContent='modo: '+m;
+}
+
+let mouseDown=false;
+c2.addEventListener('mousedown',e=>{mouseDown=true;handleClick(e)});
+c2.addEventListener('mouseup',()=>mouseDown=false);
+c2.addEventListener('mousemove',e=>{if(mouseDown)handleClick(e)});
+c2.addEventListener('touchstart',e=>{e.preventDefault();handleClick(e.touches[0])},{passive:false});
+
+function handleClick(e){
+  if(animRunning)return;
+  const rect=c2.getBoundingClientRect();
+  const sx=c2.width/rect.width,sy=c2.height/rect.height;
+  const c=Math.floor((e.clientX-rect.left)*sx/CS);
+  const r=Math.floor((e.clientY-rect.top)*sy/CS);
+  if(r<0||r>=ROWS||c<0||c>=COLS)return;
+  if(mouseMode==='wall'){
+    if(!(r===startR&&c===startC)&&!(r===endR&&c===endC)) grid[r][c].wall=!grid[r][c].wall;
+  } else if(mouseMode==='start'){startR=r;startC=c;clearPath();}
+  else if(mouseMode==='end'){endR=r;endC=c;clearPath();}
+  drawGrid();
+}
+
+function clearPath(){
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){grid[r][c].state='none';grid[r][c].g=Infinity;grid[r][c].f=Infinity;grid[r][c].parent=null;}
+  drawGrid();
+  document.getElementById('astar-status').textContent='// ruta limpiada';
+}
+
+function clearAll(){initGrid();drawGrid();document.getElementById('astar-status').textContent='// reiniciado · coloca obstáculos y ejecuta A*';}
+
+function heuristic(r,c){return Math.abs(r-endR)+Math.abs(c-endC);}
+
+function runAstar(){
+  if(animRunning)return;
+  clearPath();
+  animRunning=true;
+  document.getElementById('btn-find').disabled=true;
+  const open=[];
+  grid[startR][startC].g=0;
+  grid[startR][startC].h=heuristic(startR,startC);
+  grid[startR][startC].f=grid[startR][startC].h;
+  open.push([startR,startC]);
+  let steps=0,maxSteps=2000;
+
+  function step(){
+    if(open.length===0||steps>maxSteps){
+      animRunning=false;
+      document.getElementById('btn-find').disabled=false;
+      document.getElementById('astar-status').textContent='// no se encontró ruta';
+      return;
+    }
+    open.sort((a,b)=>grid[a[0]][a[1]].f-grid[b[0]][b[1]].f);
+    const[cr,cc]=open.shift();
+    if(grid[cr][cc].state==='closed'){step();return;}
+    grid[cr][cc].state='closed';
+    steps++;
+    if(cr===endR&&cc===endC){
+      let nr=cr,nc=cc;const path=[];
+      while(nr!==startR||nc!==startC){path.push([nr,nc]);[nr,nc]=grid[nr][nc].parent;}
+      path.forEach(([r,c])=>grid[r][c].state='path');
+      grid[startR][startC].state='start';
+      drawGrid();
+      animRunning=false;
+      document.getElementById('btn-find').disabled=false;
+      document.getElementById('astar-status').textContent=`// ruta encontrada · longitud: ${path.length} celdas · nodos explorados: ${steps} · f = g + h`;
+      return;
+    }
+    const dirs=[[-1,0],[1,0],[0,-1],[0,1]];
+    for(const[dr,dc] of dirs){
+      const nr=cr+dr,nc=cc+dc;
+      if(nr<0||nr>=ROWS||nc<0||nc>=COLS)continue;
+      if(grid[nr][nc].wall||grid[nr][nc].state==='closed')continue;
+      const ng=grid[cr][cc].g+1;
+      if(ng<grid[nr][nc].g){
+        grid[nr][nc].g=ng;grid[nr][nc].h=heuristic(nr,nc);
+        grid[nr][nc].f=ng+grid[nr][nc].h;
+        grid[nr][nc].parent=[cr,cc];
+        grid[nr][nc].state='open';
+        open.push([nr,nc]);
+      }
+    }
+    drawGrid();
+    setTimeout(step,30);
+  }
+  document.getElementById('astar-status').textContent='// ejecutando A* · explorando nodos...';
+  step();
+}
+
+// LED blink animation
+setInterval(()=>{
+  const l=document.getElementById('led1');
+  if(l){l.setAttribute('opacity',Math.random()>0.5?'0.9':'0.3');}
+},800);
+
+initGrid();drawGrid();
+// ── LIGHTBOX ──
+function openLB(src) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLB() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLB();
+});
+</script>
+<div id="lightbox" onclick="closeLB()">
+  <button id="lb-close" onclick="closeLB()">✕</button>
+  <img id="lb-img" src="" alt="">
+</div>
+</body>
+</html>

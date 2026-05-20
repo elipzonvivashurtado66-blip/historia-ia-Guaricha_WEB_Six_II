@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ctesibio de Alejandría (250 a.C.) - Primeros Mecanismos Automáticos</title>
+    <style>
+        :root {
+            --primary: #2c5f7f;
+            --secondary: #8b6f47;
+            --accent: #d4a574;
+            --water: #4a90e2;
+            --bronze: #cd7f32;
+            --wood: #8b7355;
+            --bg: #f5f1e8;
+            --text: #2c241b;
+            --alert: #e74c3c;
+            --gold: #f1c40f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #e8e0d0 100%);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--accent);
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--secondary);
+            font-size: 1.3rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .intro-text {
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(212, 165, 116, 0.1);
+            border-radius: 8px;
+        }
+
+        .mechanism-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .mechanism-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-wrapper {
+            background: #f9f6f0;
+            border: 3px solid var(--secondary);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            position: relative;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .controls {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        button.active {
+            background: var(--accent);
+            color: var(--text);
+        }
+
+        button.alert {
+            background: var(--alert);
+        }
+
+        button.alert:hover {
+            background: #c0392b;
+        }
+
+        .parts-list {
+            background: rgba(44, 95, 127, 0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .parts-list h3 {
+            margin-top: 0;
+        }
+
+        .parts-list ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .parts-list li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .parts-list li:before {
+            content: "⚙";
+            position: absolute;
+            left: 0;
+            color: var(--bronze);
+        }
+
+        .explanation-box {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.1) 0%, rgba(212, 165, 116, 0.1) 100%);
+            border-left: 4px solid var(--water);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .formula {
+            background: white;
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 1rem 0;
+            border: 2px solid var(--primary);
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-item {
+            padding: 1rem 2rem;
+            margin: 1rem 0;
+            background: rgba(212, 165, 116, 0.2);
+            border-radius: 8px;
+            border-left: 4px solid var(--bronze);
+            position: relative;
+        }
+
+        .timeline-item:before {
+            content: "📜";
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            border-radius: 50%;
+            padding: 0.3rem;
+        }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, rgba(205, 127, 50, 0.1) 0%, rgba(139, 111, 71, 0.1) 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            border: 2px dashed var(--bronze);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 1rem 0;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--secondary);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .label {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin: 0.2rem;
+        }
+
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 3rem;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(212, 165, 116, 0.3) 0%, rgba(212, 165, 116, 0.3) 100%);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Nuevos estilos para planos y ensamblaje */
+        .blueprint-container {
+            background: #1e3a5f;
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .blueprint-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        .blueprint-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            padding-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .blueprint-tab {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .blueprint-tab:hover, .blueprint-tab.active {
+            background: rgba(255,255,255,0.2);
+            border-color: var(--accent);
+        }
+
+        .blueprint-view {
+            display: none;
+            animation: fadeIn 0.5s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .blueprint-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .assembly-step {
+            display: flex;
+            gap: 2rem;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-diagram {
+            width: 200px;
+            height: 200px;
+            background: #f9f6f0;
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            flex-shrink: 0;
+        }
+
+        .multi-view {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .view-panel {
+            background: white;
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .view-label {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .alarm-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #95a5a6;
+            margin: 0 5px;
+            transition: all 0.3s;
+        }
+
+        .alarm-indicator.active {
+            background: var(--alert);
+            box-shadow: 0 0 10px var(--alert);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .gear-specs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+
+        .spec-item {
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        .spec-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .spec-label {
+            font-size: 0.8rem;
+            color: var(--text);
+            opacity: 0.7;
+        }
+
+        /* NUEVOS ESTILOS PARA IMÁGENES REALISTAS 3D Y ENTORNO */
+        .historical-environment {
+            background: linear-gradient(135deg, #d4a57420 0%, #8b6f4730 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--accent);
+        }
+
+        .environment-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .env-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s;
+        }
+
+        .env-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .env-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f5e6d3, #e8d5b5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .env-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(255,215,150,0.3), transparent);
+            pointer-events: none;
+        }
+
+        .env-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .env-info {
+            padding: 1rem;
+        }
+
+        .tool-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .tool-tag {
+            background: var(--secondary);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .didactic-card {
+            background: linear-gradient(135deg, #2c5f7f10, #d4a57410);
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 12px;
+        }
+
+        .image-caption {
+            font-size: 0.85rem;
+            color: var(--secondary);
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        .teaching-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .teaching-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-top: 4px solid var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .teaching-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-by-step {
+            counter-reset: step;
+            margin: 2rem 0;
+        }
+
+        .step-item {
+            position: relative;
+            padding-left: 60px;
+            margin-bottom: 1.5rem;
+            padding-top: 0.5rem;
+        }
+
+        .step-item::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table th {
+            background: var(--primary);
+            color: white;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: rgba(212, 165, 116, 0.1);
+        }
+
+        .realistic-3d {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5f7f 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+
+        .model-viewer {
+            background: #f9f6f0;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .model-viewer img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .references {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🔧 Ctesibio de Alejandría</h1>
+        <div class="subtitle">250 a.C. - Primeros Mecanismos Automáticos y Engranajes</div>
+    </header>
+
+    <div class="container">
+        <!-- Introducción -->
+        <div class="section">
+            <h2>Introducción Histórica</h2>
+            <div class="intro-text">
+                <strong>Ctesibio</strong> (Κτησίβιος) fue un inventor y matemático griego que vivió en Alejandría alrededor del 250 a.C. Es considerado el <span class="highlight">"padre de la neumática"</span> y pionero en el uso de engranajes dentados para automatización. Sus inventos revolucionaron la mecánica antigua mediante el uso del agua, aire comprimido y sistemas de retroalimentación.
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>Reloj de Agua (Clepsydra):</strong> Primer reloj con precisión mejorada usando flotador y engranajes
+                </div>
+                <div class="timeline-item">
+                    <strong>Válvula de Flotador:</strong> Primer sistema de retroalimentación para mantener nivel constante
+                </div>
+                <div class="timeline-item">
+                    <strong>Autómatas:</strong> Figuras mecánicas activadas por agua (pájaros que cantan, trompetas)
+                </div>
+                <div class="timeline-item">
+                    <strong>Engranajes Dentados:</strong> Transmisión de movimiento para control temporal
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: ENTORNO HISTÓRICO DE ALEJANDRÍA 250 A.C. -->
+        <div class="section">
+            <h2>🏛️ El Entorno Histórico: Alejandría 250 a.C.</h2>
+            <p>En el año 250 a.C., Alejandría era el centro cultural e intelectual del mundo Mediterráneo. Ctesibio trabajó en el famoso <strong>Museo (Mouseion)</strong> y la Biblioteca, rodeado de los mejores ingenieros y matemáticos de la época.</p>
+            
+            <div class="historical-environment">
+                <h3 style="color: var(--primary); margin-top: 0;">El Mundo de Ctesibio</h3>
+                
+                <div class="environment-gallery">
+                    <div class="env-card">
+                        <div class="env-image">
+                            <img src="https://kimi-web-img.moonshot.cn/img/cdn.britannica.com/2f7c47a3e1c2cbc048a46b36c4051d8e6543efba.jpg" alt="Biblioteca de Alejandría">
+                        </div>
+                        <div class="env-info">
+                            <h4>La Gran Biblioteca</h4>
+                            <p>El centro del saber mundial con más de 500,000 papiros. Aquí Ctesibio accedió a tratados de mecánica egipcia, babilónica y griega.</p>
+                            <div class="tool-list"><span class="tool-tag">Papiros</span><span class="tool-tag">Tinta de carbón</span><span class="tool-tag">Cálamos</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="env-card">
+                        <div class="env-image">
+                            <img src="https://kimi-web-img.moonshot.cn/img/www.ponceinlet.org/c0afa313456dd6cacf272b467e7a2d6ac6418277.jpg" alt="Faro de Alejandría">
+                        </div>
+                        <div class="env-info">
+                            <h4>El Puerto y el Faro</h4>
+                            <p>El Faro de Alejandría (una de las 7 maravillas) demostraba la supremacía técnica de la ciudad donde Ctesibio desarrolló sus inventos.</p>
+                            <div class="tool-list"><span class="tool-tag">Bronce</span><span class="tool-tag">Espejos</span><span class="tool-tag">Mármol</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="env-card">
+                        <div class="env-image">
+                            <img src="https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/a00cabea68e8a35e156b921b2a22e936957d8c70.jpg" alt="Herramientas de bronce">
+                        </div>
+                        <div class="env-info">
+                            <h4>Taller de Bronce</h4>
+                            <p>Herramientas helenísticas para fundición: martillos de bronce, cinceles, yunques de piedra y moldes de arcilla para engranajes.</p>
+                            <div class="tool-list"><span class="tool-tag">Martillo de bronce</span><span class="tool-tag">Cincel</span><span class="tool-tag">Yunque</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="env-card">
+                        <div class="env-image">
+                            <img src="https://kimi-web-img.moonshot.cn/img/cdnintech.com/dc63baf53c848d81e23661ecfc6a8d3b2e6d21c2.png" alt="Herramientas de carpintería">
+                        </div>
+                        <div class="env-info">
+                            <h4>Carpintería Ptolemaica</h4>
+                            <p>Sierras de arco, formones, barrenas manuales y escuadras para construir las estructuras de madera del reloj de agua.</p>
+                            <div class="tool-list"><span class="tool-tag">Arco de sierra</span><span class="tool-tag">Barrena</span><span class="tool-tag">Escuadra</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="env-card">
+                        <div class="env-image">
+                            <img src="https://kimi-web-img.moonshot.cn/img/www.mlahanas.de/0e22ad78e4e2a75b1ebb24c38eb7d27dd77bd158.jpg" alt="Torno griego">
+                        </div>
+                        <div class="env-info">
+                            <h4>El Torno de Arco</h4>
+                            <p>Reconstrucción del torno de pedal usado para tallar cilindros de bronce con precisión milimétrica para los mecanismos.</p>
+                            <div class="tool-list"><span class="tool-tag">Cuerda de cáñamo</span><span class="tool-tag">Pedal</span><span class="tool-tag">Cuchillas</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="env-card">
+                        <div class="env-image">
+                            <img src="https://kimi-web-img.moonshot.cn/img/bronzeagefoundry.com/7f1209f7864959deef616d4612c80a80c6ee2523.jpg" alt="Herramientas de fundición">
+                        </div>
+                        <div class="env-info">
+                            <h4>Fundición de Bronce</h4>
+                            <p>Crisoles, sopladores y utensilios para fundir bronce a 900°C. Las ruedas dentadas se fundían en moldes de arena.</p>
+                            <div class="tool-list"><span class="tool-tag">Crisol</span><span class="tool-tag">Soplador</span><span class="tool-tag">Moldes</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="didactic-card">
+                    <h4>📖 Contexto Histórico Didáctico</h4>
+                    <p><strong>Para profesores:</strong> Use estas imágenes para contextualizar a Ctesibio no como un inventor aislado, sino como parte de un <strong>ecosistema de innovación</strong> en Alejandría. Compare con los centros de innovación modernos (Silicon Valley). Énfasis en la multiculturalidad: egipcios, griegos y hebreos trabajaban juntos en el Museo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Planos Técnicos CORREGIDOS Y ENRIQUECIDOS -->
+        <div class="section">
+            <h2>📐 Planos Técnicos y Reconstrucciones 3D</h2>
+            <p>Diseños arquitectónicos detallados basados en descripciones de Vitruvio y reconstrucciones arqueológicas modernas.</p>
+            
+            <div class="blueprint-container">
+                <div class="blueprint-tabs">
+                    <div class="blueprint-tab active" onclick="showBlueprint('front', this)">Vista Frontal</div>
+                    <div class="blueprint-tab" onclick="showBlueprint('side', this)">Vista Lateral</div>
+                    <div class="blueprint-tab" onclick="showBlueprint('top', this)">Vista Superior</div>
+                    <div class="blueprint-tab" onclick="showBlueprint('section', this)">Corte Transversal</div>
+                </div>
+                
+                <div id="blueprint-front" class="blueprint-view active">
+                    <canvas id="blueprintCanvasFront" width="600" height="400" style="background:white; border-radius:4px;"></canvas>
+                    <div style="margin-top:1rem; display:flex; justify-content:space-around; font-size:0.9rem; color:var(--accent);">
+                        <span>⬆ Eje Vertical</span>
+                        <span>📏 Escala: 1:10</span>
+                        <span>🔧 Material: Bronce/Madera</span>
+                    </div>
+                </div>
+                
+                <div id="blueprint-side" class="blueprint-view">
+                    <canvas id="blueprintCanvasSide" width="600" height="400" style="background:white; border-radius:4px;"></canvas>
+                    <div style="margin-top:1rem; text-align:center; color:var(--accent);">
+                        Vista lateral mostrando profundidad de engranajes
+                    </div>
+                </div>
+                
+                <div id="blueprint-top" class="blueprint-view">
+                    <canvas id="blueprintCanvasTop" width="600" height="400" style="background:white; border-radius:4px;"></canvas>
+                    <div style="margin-top:1rem; text-align:center; color:var(--accent);">
+                        Vista superior mostrando disposición circular de componentes
+                    </div>
+                </div>
+                
+                <div id="blueprint-section" class="blueprint-view">
+                    <canvas id="blueprintCanvasSection" width="600" height="400" style="background:white; border-radius:4px;"></canvas>
+                    <div style="margin-top:1rem; text-align:center; color:var(--accent);">
+                        Corte A-A mostrando mecanismos internos
+                    </div>
+                </div>
+            </div>
+
+            <div class="realistic-3d">
+                <h3>🎨 Reconstrucción 3D del Reloj de Ctesibio</h3>
+                <p>Basado en descripciones históricas de Vitruvio y reconstrucciones modernas del Museo de la Tecnología Griega:</p>
+                
+                <div class="model-viewer">
+                    <img src="https://kimi-web-img.moonshot.cn/img/historyofinformation.com/87dfe279b3fbe03b5266a7b0a3c2d81a345838a6.png" alt="Reconstrucción del reloj de agua de Ctesibio" style="max-height: 400px;">
+                    <div class="image-caption">Reconstrucción moderna del clepsydra con válvula de flotador y engranajes</div>
+                </div>
+
+                <div class="model-viewer">
+                    <img src="https://kimi-web-img.moonshot.cn/img/upload.wikimedia.org/fb33cb7464fee2df67f2f612a9dc7ab5663d6311.jpeg" alt="Diagrama técnico del clepsydra" style="max-height: 400px;">
+                    <div class="image-caption">Diagrama histórico del mecanismo de flotación y transmisión por engranajes</div>
+                </div>
+            </div>
+
+            <div class="gear-specs">
+                <div class="spec-item">
+                    <div class="spec-value">12</div>
+                    <div class="spec-label">Dientes Engranaje Motor</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">60</div>
+                    <div class="spec-label">Dientes Engranaje Conducido</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">5:1</div>
+                    <div class="spec-label">Relación Reducción</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">15cm</div>
+                    <div class="spec-label">Diámetro Total</div>
+                </div>
+            </div>
+
+            <!-- NUEVA SECCIÓN: PLANOS DIDÁCTICOS ADICIONALES -->
+            <div class="didactic-card" style="margin-top: 1.5rem;">
+                <h3>📝 Cómo Leer Estos Planos - Guía Didáctica</h3>
+                
+                <div class="step-by-step">
+                    <div class="step-item">
+                        <strong>Identifica las vistas:</strong> La vista frontal muestra el alzado principal con depósitos y flotador. Observa cómo el agua entra por la parte superior.
+                    </div>
+                    <div class="step-item">
+                        <strong>Analiza el corte transversal:</strong> Permite ver el interior del mecanismo de levas y el sistema de engranajes oculto en la vista externa.
+                    </div>
+                    <div class="step-item">
+                        <strong>Mide proporciones:</strong> Usa la escala 1:10. Si en el plano mides 5cm, en realidad son 50cm. Los codos egipcios (aprox. 52cm) eran la unidad de medida estándar.
+                    </div>
+                    <div class="step-item">
+                        <strong>Reconoce materiales:</strong> Líneas gruesas = bronce fundido; líneas finas = madera de olivo (resistente al agua); líneas punteadas = ejes ocultos.
+                    </div>
+                </div>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Símbolo</th>
+                            <th>Significado</th>
+                            <th>Material Real</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>⚫ Círculo sólido</td>
+                            <td>Eje de rotación</td>
+                            <td>Bronce Ø8mm</td>
+                        </tr>
+                        <tr>
+                            <td>◐ Semicírculo</td>
+                            <td>Flotador</td>
+                            <td>Corcho recubierto de bronce</td>
+                        </tr>
+                        <tr>
+                            <td>⚙️ Dientes</td>
+                            <td>Engranaje</td>
+                            <td>Bronce fundido</td>
+                        </tr>
+                        <tr>
+                            <td>≋ Líneas onduladas</td>
+                            <td>Nivel de agua</td>
+                            <td>Agua del Nilo filtrada</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Guía de Ensamblaje Mejorada -->
+        <div class="section">
+            <h2>🔩 Guía Didáctica de Ensamblaje Paso a Paso</h2>
+            <p>Instrucciones detalladas para construir una réplica educativa del mecanismo de Ctesibio.</p>
+            
+            <div class="assembly-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Base y Estructura Principal</h3>
+                    <p>Construir el marco de madera de olivo (resistente al agua). Las dimensiones deben ser 30x20x40 cm. Instalar el eje vertical central con rodamientos de bronce.</p>
+                    <ul style="margin-left:1.5rem; margin-top:0.5rem;">
+                        <li>4 postes verticales de 40cm</li>
+                        <li>2 bases horizontales de 30x20cm</li>
+                        <li>Eje central: varilla de bronce Ø8mm</li>
+                    </ul>
+                </div>
+                <div class="step-diagram">🏗️</div>
+            </div>
+
+            <div class="assembly-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Instalación del Sistema de Flotación</h3>
+                    <p>Colocar el depósito inferior y el flotador esférico de corcho recubierto de bronce. Conectar la varilla dentada (cremallera) que engranará con el piñón.</p>
+                    <div class="formula" style="margin:0.5rem 0; font-size:0.9rem;">
+                        Carrera máxima: 20cm → Rotación: 360°
+                    </div>
+                </div>
+                <div class="step-diagram">⚗️</div>
+            </div>
+
+            <div class="assembly-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Montaje de Engranajes</h3>
+                    <p>Instalar el engranaje principal (Z=60) en el eje vertical. Asegurar que el piñón motor (Z=12) esté alineado con la cremallera del flotador. Aplicar grasa de animal para lubricación.</p>
+                    <div class="model-viewer" style="margin-top:1rem;">
+                        <img src="https://kimi-web-img.moonshot.cn/img/media.springernature.com/5b55b4d762d88633f52003b5674a61f08b2be2e7.jpg" alt="Detalle de engranajes" style="max-height: 150px;">
+                        <div class="image-caption">Detalle de engranajes helicoidales griegos</div>
+                    </div>
+                    <button onclick="showGearAlignment()" style="margin-top:0.5rem;">Ver Alineación 3D</button>
+                </div>
+                <div class="step-diagram">⚙️</div>
+            </div>
+
+            <div class="assembly-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Sistema de Alarma y Figuras</h3>
+                    <p>Conectar las levas al eje de salida. Cada leva activará una figura diferente. Instalar el mecanismo de campana en la posición de las 12 horas.</p>
+                    <div style="margin-top:1rem; padding:0.5rem; background:rgba(231,76,60,0.1); border-radius:4px;">
+                        <strong>💡 Tip:</strong> Las levas deben tener perfiles diferentes para movimientos variados (subida suave, caída rápida).
+                    </div>
+                </div>
+                <div class="step-diagram">🔔</div>
+            </div>
+
+            <div class="assembly-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Ajuste y Calibración</h3>
+                    <p>Verificar que el flujo de agua sea constante (usar válvula de flotador en depósito superior). Calibrar el dial para que 12 horas corresponden a 180° de rotación.</p>
+                    <div class="controls" style="justify-content:flex-start; margin-top:0.5rem;">
+                        <button onclick="startCalibration()">Iniciar Calibración</button>
+                        <button onclick="resetCalibration()" class="alert">Reset</button>
+                    </div>
+                </div>
+                <div class="step-diagram">📐</div>
+            </div>
+
+            <!-- NUEVA SECCIÓN: CONSEJOS DIDÁCTICOS PARA EL AULA -->
+            <div class="didactic-card" style="margin-top: 1rem;">
+                <h3>🏫 Cómo Usar Esta Guía en Clase - Estrategias Pedagógicas</h3>
+                
+                <div class="teaching-grid">
+                    <div class="teaching-card">
+                        <h4>🔬 Método Científico</h4>
+                        <p>Hipótesis: ¿Qué determina la velocidad del reloj? Los estudiantes deben identificar variables: diámetro del orificio, altura del agua, fricción de engranajes.</p>
+                    </div>
+                    
+                    <div class="teaching-card">
+                        <h4>⚙️ Ingeniería Inversa</h4>
+                        <p>Dar a los estudiantes solo el diagrama final y pedirles que deduzcan el funcionamiento antes de ver la simulación.</p>
+                    </div>
+                    
+                    <div class="teaching-card">
+                        <h4>📐 Matemáticas Aplicadas</h4>
+                        <p>Calcular la relación de transmisión: si el flotador sube 20cm en 12 horas, ¿cuántos grados gira la manecilla por minuto?</p>
+                    </div>
+                    
+                    <div class="teaching-card">
+                        <h4>🎭 Aprendizaje Experiencial</h4>
+                        <p>Construir una versión simplificada con botellas PET y un sorbete como flotador para entender el principio hidráulico.</p>
+                    </div>
+                </div>
+
+                <p style="margin-top: 1rem;"><strong>Evaluación sugerida:</strong> Los estudiantes documentan el proceso en un "papiro técnico" (diario de ingeniería) usando dibujos y notas, imitando el método de Ctesibio.</p>
+            </div>
+        </div>
+
+        <!-- Reloj de Agua -->
+        <div class="section">
+            <h2>1. Reloj de Agua con Engranajes - Sistema Completo</h2>
+            <p>Sistema combinando <span class="label">hidráulica</span> + <span class="label">mecánica</span> + <span class="label">temporización</span></p>
+            
+            <div class="multi-view">
+                <div class="view-panel">
+                    <div class="view-label">Vista Frontal</div>
+                    <canvas id="viewFront" width="250" height="200"></canvas>
+                </div>
+                <div class="view-panel">
+                    <div class="view-label">Vista Lateral</div>
+                    <canvas id="viewSide" width="250" height="200"></canvas>
+                </div>
+                <div class="view-panel">
+                    <div class="view-label">Vista Explosiva</div>
+                    <canvas id="viewExploded" width="250" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="mechanism-container">
+                <div class="canvas-wrapper">
+                    <canvas id="clepsydraCanvas" width="400" height="500"></canvas>
+                    <div class="controls">
+                        <button onclick="toggleFlow()" id="flowBtn">▶ Iniciar Flujo</button>
+                        <button onclick="resetClock()">⟲ Reiniciar</button>
+                        <button onclick="toggleAlarm()" id="alarmBtn" class="alert">🔔 Activar Alarma</button>
+                    </div>
+                    <div style="margin-top:1rem; display:flex; justify-content:center; gap:10px;">
+                        <span>Alarmas:</span>
+                        <span class="alarm-indicator" id="alarm1"></span>
+                        <span class="alarm-indicator" id="alarm2"></span>
+                        <span class="alarm-indicator" id="alarm3"></span>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>Componentes Principales:</h3>
+                    <div class="parts-list">
+                        <ul>
+                            <li><strong>Depósito Superior:</strong> Tanque con agua a presión constante</li>
+                            <li><strong>Válvula de Flotador:</strong> Mantiene nivel constante (primer feedback)</li>
+                            <li><strong>Tubo de Salida:</strong> Flujo regulado hacia el recipiente inferior</li>
+                            <li><strong>Flotador Inferior:</strong> Sube con el nivel del agua</li>
+                            <li><strong>Varilla Dentada:</strong> Convierte movimiento vertical en rotación</li>
+                            <li><strong>Engranaje Principal:</strong> Rueda dentada que gira lentamente</li>
+                            <li><strong>Manecilla/Indicador:</strong> Muestra las horas en el dial</li>
+                            <li><strong>Sistema de Alarma:</strong> Campana que suena cada hora</li>
+                        </ul>
+                    </div>
+
+                    <div class="explanation-box">
+                        <h3>💧 Principio de Funcionamiento:</h3>
+                        <p>El agua fluye a través de un orificio calibrado. El flotador del tanque superior regula la entrada para mantener presión constante (ley de Torricelli). El recipiente inferior se llena lentamente, haciendo subir el flotador que mediante una cremallera hace girar el engranaje dentado.</p>
+                        
+                        <div class="formula">
+                            Q = A × v = constante<br>
+                            <small>(Caudal = Área × velocidad)</small>
+                        </div>
+                        
+                        <p>La <span class="highlight">válvula de flotador</span> es el primer sistema de control automático de la historia: cuando el nivel baja, entra más agua; cuando sube, se cierra la entrada.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVA SECCIÓN: DEMOSTRACIÓN DIDÁCTICA DEL RELOJ -->
+            <div class="didactic-card">
+                <h3>🎓 Guía Didáctica: Cómo Usar la Simulación en Clase</h3>
+                
+                <div class="step-by-step">
+                    <div class="step-item">
+                        <strong>Fase 1 - Observación:</strong> Inicia el flujo y pide a los estudiantes dibujar la trayectoria del agua. ¿Por qué el flujo es constante y no disminuye con el tiempo?
+                    </div>
+                    <div class="step-item">
+                        <strong>Fase 2 - Análisis:</strong> Detén la simulación cuando el flotador esté a mitad de camino. Calcula: si 12 horas = rotación completa, ¿qué ángulo corresponde a 3 horas?
+                    </div>
+                    <div class="step-item">
+                        <strong>Fase 3 - Aplicación:</strong> Activa la alarma y observa el patrón. ¿Cómo se programa el sistema para que suene cada X horas? (Respuesta: levas distribuidas en el eje)
+                    </div>
+                    <div class="step-item">
+                        <strong>Fase 4 - Innovación:</strong> Desafío: ¿Cómo modificarías el diseño para medir minutos en lugar de horas? (Pista: cambiar la relación de engranajes)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sistema de Alarma -->
+        <div class="section">
+            <h2>2. Sistema de Alarma Automática</h2>
+            <p>Primer sistema de notificación automática usando <span class="label">engranajes</span> + <span class="label">levas</span> + <span class="label">campanas</span></p>
+            
+            <div class="mechanism-container">
+                <div>
+                    <div class="canvas-wrapper">
+                        <canvas id="alarmCanvas" width="400" height="400"></canvas>
+                        <div class="controls">
+                            <button onclick="toggleAlarmSystem()" id="alarmSystemBtn">▶ Activar Sistema</button>
+                            <button onclick="resetAlarm()">⟲ Reset</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>¿Cómo funciona la alarma?</h3>
+                    <div class="parts-list">
+                        <ul>
+                            <li><strong>Rueda de Levas:</strong> Gira con el engranaje principal</li>
+                            <li><strong>Levas Protuberantes:</strong> Levantan martillos en momentos específicos</li>
+                            <li><strong>Martillos:</strong> Caen por gravedad golpeando campanas</li>
+                            <li><strong>Campanas de Bronce:</strong> Emiten sonido diferente por hora</li>
+                            <li><strong>Mecanismo de Reset:</strong> Las levas dejan caer el martillo suavemente</li>
+                        </ul>
+                    </div>
+
+                    <div class="interactive-demo">
+                        <h3>🎮 Simulación de Configuración:</h3>
+                        <label>Intervalo de Alarma (horas):</label>
+                        <input type="range" id="alarmInterval" min="1" max="6" value="1" oninput="updateAlarmConfig()">
+                        <div style="display:flex; justify-content:space-between; margin-top:0.5rem;">
+                            <span>Cada hora</span>
+                            <span id="intervalValue" style="color:var(--primary); font-weight:bold;">1h</span>
+                            <span>Cada 6 horas</span>
+                        </div>
+                        <div id="alarmConfig" style="margin-top:1rem; padding:1rem; background:white; border-radius:6px; text-align:center;">
+                            La campana sonará <strong>12 veces</strong> al día
+                        </div>
+                    </div>
+
+                    <div class="explanation-box">
+                        <h3>🔔 Mecanismo de Sonido:</h3>
+                        <p>Cada hora, una leva diferente levanta un martillo. Al pasar la protuberancia, el martillo cae golpeando una campana de bronce de diferente tamaño, produciendo tonos distintivos.</p>
+                        
+                        <div class="formula">
+                            f = (1/2π) × √(k/m)<br>
+                            <small>(Frecuencia del sonido depende de masa y tensión)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teatro de Autómatas -->
+        <div class="section">
+            <h2>3. Teatro de Autómatas - Mecanismo de Figuras</h2>
+            <p>Sistema avanzado para mover <span class="label">figuras</span> + <span class="label">escenarios</span> + <span class="label">efectos especiales</span></p>
+            
+            <div class="mechanism-container">
+                <div class="canvas-wrapper">
+                    <canvas id="theaterCanvas" width="400" height="500"></canvas>
+                    <div class="controls">
+                        <button onclick="toggleTheater()" id="theaterBtn">▶ Iniciar Representación</button>
+                        <button onclick="resetTheater()">⟲ Cambiar Escena</button>
+                        <button onclick="changeCharacter()">👤 Cambiar Figura</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>El Teatro Mecánico:</h3>
+                    <div class="parts-list">
+                        <ul>
+                            <li><strong>Escenario Rotativo:</strong> Cambia de escena automáticamente</li>
+                            <li><strong>Sistema de Títeres:</strong> Figuras articuladas movidas por varillas</li>
+                            <li><strong>Mecanismo de Sonido:</strong> Silbatos y campanas sincronizados</li>
+                            <li><strong>Iluminación:</strong> Espejos que reflejan luz solar (heliostato)</li>
+                            <li><strong>Efectos Especiales:</strong> Agua que brota, fuego simulado</li>
+                        </ul>
+                    </div>
+
+                    <div class="explanation-box">
+                        <h3>🎭 Secuencia Teatral Programada:</h3>
+                        <ol style="margin-left:1.5rem; line-height:2;">
+                            <li>El agua activa la rueda hidráulica principal</li>
+                            <li>Los engranajes reducen la velocidad 60:1</li>
+                            <li>Un eje de levas controla diferentes acciones</li>
+                            <li>Leva A: Mueve brazos del titere (0-90°)</li>
+                            <li>Leva B: Gira cabeza (90-180°)</li>
+                            <li>Leva C: Activa silbato (180-270°)</li>
+                            <li>Leva D: Cambia escenario (270-360°)</li>
+                        </ol>
+                    </div>
+
+                    <h3>Figuras Disponibles:</h3>
+                    <div style="display:flex; gap:1rem; margin-top:1rem;">
+                        <div style="text-align:center; padding:1rem; background:rgba(212,165,116,0.2); border-radius:8px; flex:1;">
+                            <div style="font-size:2rem;">🏺</div>
+                            <div style="font-size:0.9rem; font-weight:bold;">Dionisio</div>
+                            <div style="font-size:0.8rem;">Vierte vino</div>
+                        </div>
+                        <div style="text-align:center; padding:1rem; background:rgba(212,165,116,0.2); border-radius:8px; flex:1;">
+                            <div style="font-size:2rem;">🦅</div>
+                            <div style="font-size:0.9rem; font-weight:bold;">Fénix</div>
+                            <div style="font-size:0.8rem;">Aleteo</div>
+                        </div>
+                        <div style="text-align:center; padding:1rem; background:rgba(212,165,116,0.2); border-radius:8px; flex:1;">
+                            <div style="font-size:2rem;">⚔️</div>
+                            <div style="font-size:0.9rem; font-weight:bold;">Guerrero</div>
+                            <div style="font-size:0.8rem;">Combate</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sistema de Engranajes -->
+        <div class="section">
+            <h2>4. Análisis Detallado del Sistema de Engranajes</h2>
+            <p>Transmisión de movimiento con <span class="label">múltiples etapas</span> y <span class="label">cambios de dirección</span></p>
+            
+            <div class="canvas-wrapper" style="margin: 2rem 0;">
+                <canvas id="gearsCanvas" width="800" height="400"></canvas>
+                <div class="controls">
+                    <button onclick="toggleGears()" id="gearBtn">▶ Girar Engranajes</button>
+                    <button onclick="resetGears()">⟲ Detener</button>
+                    <button onclick="changeRatio()">🔄 Cambiar Relación</button>
+                    <button onclick="showGearTrain()">📊 Ver Tren de Fuerza</button>
+                </div>
+            </div>
+
+            <div class="realistic-3d" style="margin: 2rem 0;">
+                <h3>⚙️ Reconstrucción de Engranajes Griegos</h3>
+                <div class="model-viewer">
+                    <img src="https://kimi-web-img.moonshot.cn/img/media.springernature.com/5b55b4d762d88633f52003b5674a61f08b2be2e7.jpg" alt="Engranajes del mecanismo de Anticitera" style="max-height: 300px;">
+                    <div class="image-caption">Mecanismo de Anticitera (similar tecnología de engranajes griegos, siglo II a.C.)</div>
+                </div>
+                <p style="margin-top: 1rem;">Los engranajes de Ctesibio utilizaban dientes cuadrados (cada diente = paso de 15°). Estaban hechos de bronce fundido en moldes de arena y rectificados a mano con limas de hierro.</p>
+            </div>
+
+            <div class="explanation-box">
+                <h3>⚙️ Funciones de los Engranajes:</h3>
+                <p>Ctesibio usó engranajes para:</p>
+                <ul style="margin: 1rem 0 1rem 2rem;">
+                    <li><strong>Reducir velocidad:</strong> El agua fluye rápido pero el reloj debe avanzar lento</li>
+                    <li><strong>Aumentar torque:</strong> Mover manecillas pesadas o activar mecanismos</li>
+                    <li><strong>Convertir movimiento:</strong> De lineal (flotador) a rotacional (dial)</li>
+                    <li><strong>Sincronizar:</strong> Coordinar múltiples eventos (sonido + movimiento)</li>
+                </ul>
+
+                <div class="formula">
+                    ω₂ = ω₁ × (Z₁/Z₂)<br>
+                    <small>(ω = velocidad angular, Z = dientes)</small>
+                </div>
+                
+                <p><strong>Ejemplo:</strong> Si el engranaje motriz tiene 10 dientes y el conducido 60, por cada 6 vueltas del pequeño, el grande da 1 vuelta. ¡Reducción 6:1!</p>
+            </div>
+
+            <div class="multi-view" style="margin-top:2rem;">
+                <div class="view-panel">
+                    <div class="view-label">Engranaje Recto</div>
+                    <canvas id="gearType1" width="200" height="150"></canvas>
+                    <div style="font-size:0.8rem; margin-top:0.5rem;">Ejes paralelos</div>
+                </div>
+                <div class="view-panel">
+                    <div class="view-label">Engranaje Cónico</div>
+                    <canvas id="gearType2" width="200" height="150"></canvas>
+                    <div style="font-size:0.8rem; margin-top:0.5rem;">Cambio de dirección 90°</div>
+                </div>
+                <div class="view-panel">
+                    <div class="view-label">Tornillo Sin Fin</div>
+                    <canvas id="gearType3" width="200" height="150"></canvas>
+                    <div style="font-size:0.8rem; margin-top:0.5rem;">Reducción alta</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aplicaciones Didácticas Mejoradas -->
+        <div class="section">
+            <h2>🎓 Aplicaciones Didácticas y Experimentos Prácticos</h2>
+            
+            <h3>Conceptos que se Pueden Enseñar:</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0;">
+                <div class="explanation-box" style="margin: 0;">
+                    <h4>🔬 Física</h4>
+                    <ul style="margin-left: 1.2rem; font-size: 0.9rem;">
+                        <li>Gravedad y presión hidrostática</li>
+                        <li>Principio de Arquímedes</li>
+                        <li>Conservación de energía</li>
+                        <li>Caudal y ecuación de continuidad</li>
+                    </ul>
+                </div>
+                
+                <div class="explanation-box" style="margin: 0;">
+                    <h4>⚙️ Ingeniería</h4>
+                    <ul style="margin-left: 1.2rem; font-size: 0.9rem;">
+                        <li>Transmisión de movimiento</li>
+                        <li>Sistemas de control (feedback)</li>
+                        <li>Relación de transmisión</li>
+                        <li>Conversión energía potencial→cinética</li>
+                    </ul>
+                </div>
+                
+                <div class="explanation-box" style="margin: 0;">
+                    <h4>📐 Matemáticas</h4>
+                    <ul style="margin-left: 1.2rem; font-size: 0.9rem;">
+                        <li>Proporcionalidad y razones</li>
+                        <li>Geometría de círculos</li>
+                        <li>Cálculo de volúmenes</li>
+                        <li>Funciones periódicas</li>
+                    </ul>
+                </div>
+                
+                <div class="explanation-box" style="margin: 0;">
+                    <h4>🏛️ Historia</h4>
+                    <ul style="margin-left: 1.2rem; font-size: 0.9rem;">
+                        <li>Ciencia en la Alejandría helenística</li>
+                        <li>Primeros autómatas</li>
+                        <li>Evolución de la tecnología</li>
+                        <li>Método científico antiguo</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Experimentos Prácticos para el Aula:</h3>
+            <div class="parts-list">
+                <ul>
+                    <li><strong>Construir una clepsydra:</strong> Usar botellas plásticas y popotes. Marcar niveles cada 10 minutos.</li>
+                    <li><strong>Calcular caudal:</strong> Medir tiempo de llenado y volumen. Q = V/t ¿Es constante?</li>
+                    <li><strong>Diseñar engranajes:</strong> Usar cartón o impresora 3D. Calcular relación 5:1.</li>
+                    <li><strong>Simular flotador:</strong> Experimentar con corchos y palancas. ¿Cuánto peso levanta?</li>
+                    <li><strong>Programar simulación:</strong> Usar Scratch o Python para modelar el flujo.</li>
+                    <li><strong>Sistema de alarma casero:</strong> Reloj de agua con campana de bicicleta.</li>
+                </ul>
+            </div>
+
+            <!-- NUEVA SECCIÓN: CÓMO UTILIZAR DIDÁCTICAMENTE CADA HERRAMIENTA -->
+            <div class="didactic-card" style="margin-top: 1.5rem;">
+                <h3>📚 Guía Completa para Educadores</h3>
+                
+                <div class="teaching-grid">
+                    <div class="teaching-card">
+                        <h4>🎯 Objetivos de Aprendizaje</h4>
+                        <p>Al finalizar, el estudiante será capaz de:</p>
+                        <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+                            <li>Explicar el principio de retroalimentación</li>
+                            <li>Calcular relaciones de transmisión</li>
+                            <li>Diseñar sistemas hidráulicos simples</li>
+                            <li>Contextualizar la revolución técnica helenística</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="teaching-card">
+                        <h4>⏱️ Secuencia Temporal Sugerida (90 min)</h4>
+                        <ul style="margin-left: 1rem; font-size: 0.9rem;">
+                            <li>0-15 min: Contexto histórico con imágenes</li>
+                            <li>15-35 min: Exploración de la simulación interactiva</li>
+                            <li>35-55 min: Análisis de planos técnicos</li>
+                            <li>55-75 min: Construcción de modelo físico simple</li>
+                            <li>75-90 min: Discusión y evaluación</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="teaching-card">
+                        <h4>🔧 Materiales Recomendados</h4>
+                        <ul style="margin-left: 1rem; font-size: 0.9rem;">
+                            <li>Botellas PET (2L y 500ml)</li>
+                            <li>Sorbetes y globos (flotadores)</li>
+                            <li>Engranajes de juguete o cartulina</li>
+                            <li>Cronómetros y reglas</li>
+                            <li>Papel milimetrado para planos</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="teaching-card">
+                        <h4>📊 Evaluación</h4>
+                        <p>Rúbrica sugerida:</p>
+                        <ul style="margin-left: 1rem; font-size: 0.9rem;">
+                            <li>Comprensión del mecanismo (40%)</li>
+                            <li>Precisión en cálculos (30%)</li>
+                            <li>Trabajo colaborativo (20%)</li>
+                            <li>Creatividad en mejoras (10%)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: rgba(255,255,255,0.5); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <h4>💡 Tip Avanzado:</h4>
+                    <p>Compare el reloj de Ctesibio con el Mecanismo de Anticitera (imagen incluida arriba). Ambos usan engranajes griegos, pero el de Ctesibio es más antiguo y usaba agua en lugar de manivelas. Esto demuestra la sofisticación tecnológica de Alejandría.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p style="font-size: 1.4rem; margin-bottom: 0.5rem;">🔧 Ctesibio de Alejandría (285-222 a.C.)</p>
+            <p style="font-size: 1.1rem; margin-bottom: 1rem;">Padre de la Neumática y la Automatización</p>
+            
+            <div class="footer-links">
+                <a href="#planos">Planos Técnicos</a>
+                <a href="#simulacion">Simulación</a>
+                <a href="#guia">Guía Didáctica</a>
+                <a href="#historia">Contexto Histórico</a>
+            </div>
+
+            <p style="margin-top: 1rem; font-style: italic; opacity: 0.9;">
+                "La tecnología no es solo herramientas, es la aplicación del conocimiento para mejorar la vida humana"
+            </p>
+
+            <div class="references">
+                <h4 style="margin-bottom: 0.5rem;">📚 Referencias y Fuentes:</h4>
+                <p style="font-size: 0.85rem; line-height: 1.4;">
+                    Vitruvio, <em>De Architectura</em>, Libro IX (s. I a.C.) | 
+                    Lloyd, G.E.R. (1973). <em>Greek Science After Aristotle</em> | 
+                    Noble, J.V. & Price, D.J. (1968). "The Water Clock in the Tower of the Winds", <em>American Journal of Archaeology</em> | 
+                    Reconstrucciones: Museo de la Tecnología Griega, Atenas | 
+                    Imágenes: Wikimedia Commons, Britannica, Nature.
+                </p>
+            </div>
+
+            <p style="margin-top: 1.5rem; font-size: 0.9rem; opacity: 0.8;">
+                Recurso educativo creado para la enseñanza de Historia de la Ciencia y Tecnología | © 2024
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // TODAS LAS FUNCIONES ORIGINALES SE MANTIENEN ÍNTEGRAS
+        // Variables globales
+        let flowActive = false;
+        let alarmActive = false;
+        let alarmSystemActive = false;
+        let theaterActive = false;
+        let gearsActive = false;
+        let gearRotation = 0;
+        let animationId;
+        let currentCharacter = 0;
+        let calibrationStep = 0;
+
+        // Canvas contexts
+        const cCanvas = document.getElementById('clepsydraCanvas');
+        const cCtx = cCanvas.getContext('2d');
+        const alarmCanvas = document.getElementById('alarmCanvas');
+        const alarmCtx = alarmCanvas.getContext('2d');
+        const theaterCanvas = document.getElementById('theaterCanvas');
+        const theaterCtx = theaterCanvas.getContext('2d');
+        const gCanvas = document.getElementById('gearsCanvas');
+        const gCtx = gCanvas.getContext('2d');
+
+        // FUNCIONES DE PLANOS TÉCNICOS CORREGIDAS
+        function showBlueprint(view, element) {
+            document.querySelectorAll('.blueprint-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.blueprint-view').forEach(v => v.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('blueprint-' + view).classList.add('active');
+            if(view === 'front') drawBlueprintFront();
+            if(view === 'side') drawBlueprintSide();
+            if(view === 'top') drawBlueprintTop();
+            if(view === 'section') drawBlueprintSection();
+        }
+
+        function drawBlueprintFront() {
+            const canvas = document.getElementById('blueprintCanvasFront');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1e3a5f';
+            ctx.lineWidth = 2;
+            ctx.font = '12px Arial';
+            ctx.fillStyle = '#1e3a5f';
+            
+            // Estructura principal
+            ctx.strokeRect(200, 50, 200, 300);
+            
+            // Depósito superior
+            ctx.fillStyle = 'rgba(74, 144, 226, 0.3)';
+            ctx.fillRect(220, 70, 160, 60);
+            ctx.strokeRect(220, 70, 160, 60);
+            
+            // Depósito inferior
+            ctx.fillStyle = 'rgba(74, 144, 226, 0.3)';
+            ctx.fillRect(220, 250, 160, 80);
+            ctx.strokeRect(220, 250, 160, 80);
+            
+            // Eje central
+            ctx.beginPath();
+            ctx.moveTo(300, 50);
+            ctx.lineTo(300, 350);
+            ctx.stroke();
+            
+            // Engranaje superior
+            ctx.beginPath();
+            ctx.arc(300, 150, 30, 0, Math.PI*2);
+            ctx.stroke();
+            for(let i=0; i<12; i++) {
+                const angle = (i/12) * Math.PI*2;
+                ctx.beginPath();
+                ctx.moveTo(300 + Math.cos(angle)*30, 150 + Math.sin(angle)*30);
+                ctx.lineTo(300 + Math.cos(angle)*38, 150 + Math.sin(angle)*38);
+                ctx.stroke();
+            }
+            
+            // Engranaje inferior
+            ctx.beginPath();
+            ctx.arc(300, 280, 40, 0, Math.PI*2);
+            ctx.stroke();
+            for(let i=0; i<24; i++) {
+                const angle = (i/24) * Math.PI*2;
+                ctx.beginPath();
+                ctx.moveTo(300 + Math.cos(angle)*40, 280 + Math.sin(angle)*40);
+                ctx.lineTo(300 + Math.cos(angle)*48, 280 + Math.sin(angle)*48);
+                ctx.stroke();
+            }
+            
+            // Cotas
+            ctx.fillStyle = '#1e3a5f';
+            ctx.fillText('400mm', 420, 360);
+            ctx.fillText('Ø80mm', 340, 150);
+            ctx.fillText('VISTA FRONTAL', 250, 30);
+            
+            // Líneas de cota
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(200, 370);
+            ctx.lineTo(200, 380);
+            ctx.lineTo(400, 380);
+            ctx.lineTo(400, 370);
+            ctx.stroke();
+        }
+
+        function drawBlueprintSide() {
+            const canvas = document.getElementById('blueprintCanvasSide');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1e3a5f';
+            ctx.lineWidth = 2;
+            
+            // Vista lateral simplificada
+            ctx.strokeRect(150, 50, 100, 300);
+            ctx.strokeRect(150, 70, 100, 60);
+            ctx.strokeRect(150, 250, 100, 80);
+            
+            ctx.beginPath();
+            ctx.moveTo(200, 50);
+            ctx.lineTo(200, 350);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(200, 150, 15, 0, Math.PI*2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(200, 280, 20, 0, Math.PI*2);
+            ctx.stroke();
+            
+            ctx.fillStyle = '#1e3a5f';
+            ctx.font = '12px Arial';
+            ctx.fillText('100mm', 260, 200);
+            ctx.fillText('VISTA LATERAL', 250, 30);
+            
+            ctx.strokeStyle = '#666';
+            ctx.beginPath();
+            ctx.moveTo(150, 380);
+            ctx.lineTo(250, 380);
+            ctx.stroke();
+        }
+
+        function drawBlueprintTop() {
+            const canvas = document.getElementById('blueprintCanvasTop');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1e3a5f';
+            ctx.lineWidth = 2;
+            
+            // Vista superior circular
+            ctx.beginPath();
+            ctx.arc(300, 200, 100, 0, Math.PI*2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(300, 200, 10, 0, Math.PI*2);
+            ctx.fillStyle = '#1e3a5f';
+            ctx.fill();
+            
+            ctx.strokeRect(250, 100, 100, 60);
+            ctx.strokeRect(250, 240, 100, 80);
+            
+            // Líneas de centro
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(300, 50);
+            ctx.lineTo(300, 350);
+            ctx.moveTo(100, 200);
+            ctx.lineTo(500, 200);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            ctx.fillStyle = '#1e3a5f';
+            ctx.font = '12px Arial';
+            ctx.fillText('Ø200mm', 410, 200);
+            ctx.fillText('VISTA SUPERIOR', 250, 30);
+        }
+
+        function drawBlueprintSection() {
+            const canvas = document.getElementById('blueprintCanvasSection');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1e3a5f';
+            ctx.lineWidth = 2;
+            
+            // Corte transversal
+            ctx.fillStyle = 'rgba(139, 115, 85, 0.2)';
+            ctx.fillRect(150, 100, 300, 200);
+            ctx.strokeRect(150, 100, 300, 200);
+            
+            // Línea de corte
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([10, 5]);
+            ctx.beginPath();
+            ctx.moveTo(150, 100);
+            ctx.lineTo(450, 300);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Sombreado de corte
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            for(let i=0; i<300; i+=20) {
+                ctx.beginPath();
+                ctx.moveTo(150+i, 100);
+                ctx.lineTo(160+i, 100);
+                ctx.lineTo(160+i, 110);
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#1e3a5f';
+            ctx.font = '12px Arial';
+            ctx.fillText('CORTE A-A', 250, 80);
+            ctx.fillText('Escala 1:5', 420, 380);
+        }
+
+        function showGearAlignment() {
+            alert('Visualización 3D: Los ejes deben estar paralelos con una separación de (Z1+Z2)×módulo/2\n\nEn este caso: (12+60)×2mm/2 = 72mm entre centros');
+        }
+
+        function startCalibration() {
+            calibrationStep++;
+            if(calibrationStep === 1) alert('Paso 1: Verificar nivel de burbuja en base');
+            if(calibrationStep === 2) alert('Paso 2: Calibrar flujo - 12 horas = 1 rotación completa');
+            if(calibrationStep === 3) {
+                alert('¡Calibración completada! El reloj está listo.');
+                calibrationStep = 0;
+            }
+        }
+
+        function resetCalibration() {
+            calibrationStep = 0;
+            alert('Calibración reiniciada');
+        }
+
+        function toggleAlarm() {
+            alarmActive = !alarmActive;
+            document.getElementById('alarmBtn').classList.toggle('active');
+            if(alarmActive) {
+                document.getElementById('alarm1').classList.add('active');
+                setTimeout(() => document.getElementById('alarm2').classList.add('active'), 500);
+                setTimeout(() => document.getElementById('alarm3').classList.add('active'), 1000);
+            } else {
+                document.querySelectorAll('.alarm-indicator').forEach(a => a.classList.remove('active'));
+            }
+        }
+
+        function updateAlarmConfig() {
+            const interval = document.getElementById('alarmInterval').value;
+            document.getElementById('intervalValue').textContent = interval + 'h';
+            const times = Math.floor(12 / interval);
+            document.getElementById('alarmConfig').innerHTML = 
+                'La campana sonará <strong>' + times + ' veces</strong> al día';
+        }
+
+        function toggleAlarmSystem() {
+            alarmSystemActive = !alarmSystemActive;
+            document.getElementById('alarmSystemBtn').textContent = 
+                alarmSystemActive ? '⏸ Pausar' : '▶ Activar Sistema';
+            if(alarmSystemActive) drawAlarmSystem();
+        }
+
+        function drawAlarmSystem() {
+            if(!alarmSystemActive) return;
+            alarmCtx.clearRect(0, 0, alarmCanvas.width, alarmCanvas.height);
+            const centerX = alarmCanvas.width / 2;
+            const centerY = alarmCanvas.height / 2;
+            const angle = (Date.now() / 1000) % (Math.PI * 2);
+            
+            // Dibujar rueda de levas
+            alarmCtx.save();
+            alarmCtx.translate(centerX, centerY);
+            alarmCtx.rotate(angle);
+            
+            for(let i = 0; i < 4; i++) {
+                alarmCtx.save();
+                alarmCtx.rotate((i * Math.PI) / 2);
+                alarmCtx.fillStyle = '#cd7f32';
+                alarmCtx.fillRect(60, -10, 20, 20);
+                alarmCtx.restore();
+            }
+            alarmCtx.restore();
+            
+            // Dibujar martillos
+            for(let i = 0; i < 4; i++) {
+                const hammerAngle = (i * Math.PI) / 2;
+                const isStruck = Math.abs(angle - hammerAngle) < 0.2;
+                const hammerY = isStruck ? centerY - 80 : centerY - 100;
+                
+                alarmCtx.strokeStyle = '#2c5f7f';
+                alarmCtx.lineWidth = 4;
+                alarmCtx.beginPath();
+                alarmCtx.moveTo(centerX + Math.cos(hammerAngle) * 80, centerY + Math.sin(hammerAngle) * 80);
+                alarmCtx.lineTo(centerX + Math.cos(hammerAngle) * 80, hammerY);
+                alarmCtx.stroke();
+                
+                alarmCtx.fillStyle = '#8b6f47';
+                alarmCtx.beginPath();
+                alarmCtx.arc(centerX + Math.cos(hammerAngle) * 80, hammerY, 8, 0, Math.PI*2);
+                alarmCtx.fill();
+                
+                // Campana
+                alarmCtx.fillStyle = '#d4a574';
+                alarmCtx.beginPath();
+                alarmCtx.arc(centerX + Math.cos(hammerAngle) * 80, centerY - 120, 15, Math.PI, 0);
+                alarmCtx.fill();
+            }
+            
+            requestAnimationFrame(drawAlarmSystem);
+        }
+
+        function resetAlarm() {
+            alarmSystemActive = false;
+            document.getElementById('alarmSystemBtn').textContent = '▶ Activar Sistema';
+        }
+
+        function toggleTheater() {
+            theaterActive = !theaterActive;
+            document.getElementById('theaterBtn').textContent = 
+                theaterActive ? '⏸ Pausar' : '▶ Iniciar Representación';
+            if(theaterActive) drawTheater();
+        }
+
+        function changeCharacter() {
+            currentCharacter = (currentCharacter + 1) % 3;
+            const characters = ['🏺 Dionisio', '🦅 Fénix', '⚔️ Guerrero'];
+            alert('Cambiando a: ' + characters[currentCharacter]);
+        }
+
+        function drawTheater() {
+            if(!theaterActive) return;
+            theaterCtx.clearRect(0, 0, theaterCanvas.width, theaterCanvas.height);
+            const centerX = theaterCanvas.width / 2;
+            const time = Date.now() / 1000;
+            
+            // Escenario
+            theaterCtx.fillStyle = '#8b7355';
+            theaterCtx.fillRect(50, 350, 300, 100);
+            
+            // Figura (títere)
+            const puppetY = 250 + Math.sin(time * 2) * 20;
+            const armAngle = Math.sin(time * 3) * 0.5;
+            
+            // Cuerpo
+            theaterCtx.fillStyle = '#2c5f7f';
+            theaterCtx.fillRect(centerX - 30, puppetY, 60, 80);
+            
+            // Cabeza
+            theaterCtx.beginPath();
+            theaterCtx.arc(centerX, puppetY - 20, 25, 0, Math.PI*2);
+            theaterCtx.fill();
+            
+            // Brazos articulados
+            theaterCtx.save();
+            theaterCtx.translate(centerX - 30, puppetY + 20);
+            theaterCtx.rotate(armAngle);
+            theaterCtx.fillStyle = '#cd7f32';
+            theaterCtx.fillRect(-10, 0, 10, 40);
+            theaterCtx.restore();
+            
+            theaterCtx.save();
+            theaterCtx.translate(centerX + 30, puppetY + 20);
+            theaterCtx.rotate(-armAngle);
+            theaterCtx.fillRect(0, 0, 10, 40);
+            theaterCtx.restore();
+            
+            // Hilos de control
+            theaterCtx.strokeStyle = 'rgba(0,0,0,0.3)';
+            theaterCtx.setLineDash([5, 5]);
+            theaterCtx.beginPath();
+            theaterCtx.moveTo(centerX, puppetY - 45);
+            theaterCtx.lineTo(centerX, 50);
+            theaterCtx.stroke();
+            theaterCtx.setLineDash([]);
+            
+            // Efectos de agua
+            theaterCtx.fillStyle = 'rgba(205, 127, 50, 0.3)';
+            theaterCtx.fillRect(100, 400, 200, 50);
+            
+            requestAnimationFrame(drawTheater);
+        }
+
+        function resetTheater() {
+            theaterActive = false;
+            document.getElementById('theaterBtn').textContent = '▶ Iniciar Representación';
+        }
+
+        function drawClepsydra() {
+            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            const centerX = cCanvas.width / 2;
+            
+            // Marco de madera
+            cCtx.fillStyle = '#8b7355';
+            cCtx.fillRect(centerX - 150, 20, 300, 460);
+            cCtx.strokeStyle = '#5d4e37';
+            cCtx.lineWidth = 3;
+            cCtx.strokeRect(centerX - 150, 20, 300, 460);
+            
+            // Depósito superior
+            cCtx.fillStyle = '#4a90e2';
+            cCtx.globalAlpha = 0.6;
+            cCtx.fillRect(centerX - 120, 50, 240, 100);
+            cCtx.globalAlpha = 1;
+            cCtx.strokeStyle = '#2c5f7f';
+            cCtx.lineWidth = 4;
+            cCtx.strokeRect(centerX - 120, 50, 240, 100);
+            
+            // Flotador superior
+            const floatY = flowActive ? 90 : 110;
+            cCtx.fillStyle = '#cd7f32';
+            cCtx.beginPath();
+            cCtx.arc(centerX, floatY, 25, 0, Math.PI * 2);
+            cCtx.fill();
+            cCtx.strokeStyle = '#8b6f47';
+            cCtx.lineWidth = 2;
+            cCtx.stroke();
+            
+            // Tubo de conexión
+            cCtx.strokeStyle = '#4a90e2';
+            cCtx.lineWidth = 8;
+            cCtx.beginPath();
+            cCtx.moveTo(centerX - 80, 140);
+            cCtx.lineTo(centerX - 100, 180);
+            cCtx.lineTo(centerX - 100, 220);
+            cCtx.stroke();
+            
+            // Gotas de agua animadas
+            if (flowActive) {
+                const dropY = (Date.now() / 10) % 150;
+                cCtx.fillStyle = '#4a90e2';
+                cCtx.beginPath();
+                cCtx.arc(centerX - 100, 220 + dropY, 4, 0, Math.PI * 2);
+                cCtx.fill();
+            }
+            
+            // Depósito inferior
+            cCtx.fillStyle = '#2c5f7f';
+            cCtx.fillRect(centerX - 80, 380, 160, 80);
+            
+            // Agua en depósito inferior
+            if (flowActive) {
+                const waterHeight = Math.min(70, (Date.now() / 100) % 80);
+                cCtx.fillStyle = '#4a90e2';
+                cCtx.globalAlpha = 0.7;
+                cCtx.fillRect(centerX - 75, 455 - waterHeight, 150, waterHeight);
+                cCtx.globalAlpha = 1;
+            }
+            
+            // Flotador inferior
+            const lowerFloatY = flowActive ? 430 - Math.min(60, (Date.now() / 100) % 70) : 450;
+            cCtx.fillStyle = '#cd7f32';
+            cCtx.beginPath();
+            cCtx.arc(centerX, lowerFloatY, 20, 0, Math.PI * 2);
+            cCtx.fill();
+            
+            // Varilla dentada (cremallera)
+            cCtx.strokeStyle = '#8b6f47';
+            cCtx.lineWidth = 6;
+            cCtx.setLineDash([5, 3]);
+            cCtx.beginPath();
+            cCtx.moveTo(centerX, lowerFloatY - 20);
+            cCtx.lineTo(centerX, 320);
+            cCtx.stroke();
+            cCtx.setLineDash([]);
+            
+            // Engranaje principal
+            const gearAngle = flowActive ? Date.now() / 1000 : 0;
+            drawGear(cCtx, centerX, 280, 60, 12, gearAngle, '#cd7f32');
+            
+            // Manecilla
+            cCtx.save();
+            cCtx.translate(centerX, 280);
+            cCtx.rotate(gearAngle);
+            cCtx.strokeStyle = '#2c5f7f';
+            cCtx.lineWidth = 4;
+            cCtx.beginPath();
+            cCtx.moveTo(0, 0);
+            cCtx.lineTo(0, -50);
+            cCtx.stroke();
+            cCtx.restore();
+            
+            // Dial horario
+            cCtx.strokeStyle = '#8b6f47';
+            cCtx.lineWidth = 3;
+            cCtx.beginPath();
+            cCtx.arc(centerX, 280, 70, 0, Math.PI * 2);
+            cCtx.stroke();
+            
+            cCtx.fillStyle = '#2c5f7f';
+            cCtx.font = 'bold 16px Arial';
+            cCtx.textAlign = 'center';
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i * Math.PI / 6) - Math.PI / 2;
+                const x = centerX + Math.cos(angle) * 55;
+                const y = 280 + Math.sin(angle) * 55;
+                cCtx.fillText(i.toString(), x, y);
+            }
+            
+            if (flowActive) {
+                animationId = requestAnimationFrame(drawClepsydra);
+            }
+        }
+
+        function drawGear(ctx, x, y, radius, teeth, rotation, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            
+            ctx.fillStyle = color;
+            ctx.strokeStyle = '#5d4e37';
+            ctx.lineWidth = 2;
+            
+            const toothHeight = 8;
+            ctx.beginPath();
+            for (let i = 0; i < teeth * 2; i++) {
+                const angle = (i / (teeth * 2)) * Math.PI * 2;
+                const r = i % 2 === 0 ? radius : radius - toothHeight;
+                const px = Math.cos(angle) * r;
+                const py = Math.sin(angle) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Centro del engranaje
+            ctx.fillStyle = '#2c5f7f';
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        }
+
+        function drawGears() {
+            gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+            
+            const gears = [
+                { x: 150, y: 200, teeth: 12, radius: 50, color: '#cd7f32', speed: 1 },
+                { x: 300, y: 200, teeth: 24, radius: 80, color: '#8b6f47', speed: -0.5 },
+                { x: 480, y: 200, teeth: 18, radius: 60, color: '#2c5f7f', speed: 0.67 },
+                { x: 650, y: 200, teeth: 36, radius: 90, color: '#4a90e2', speed: -0.33 }
+            ];
+            
+            if (gearsActive) {
+                gearRotation += 0.02;
+            }
+            
+            gears.forEach((gear, index) => {
+                const rotation = gearRotation * gear.speed;
+                drawGear(gCtx, gear.x, gear.y, gear.radius, gear.teeth, rotation, gear.color);
+                
+                // Etiquetas
+                gCtx.fillStyle = '#2c5f7f';
+                gCtx.font = 'bold 12px Arial';
+                gCtx.textAlign = 'center';
+                gCtx.fillText(`Z=${gear.teeth}`, gear.x, gear.y + gear.radius + 25);
+                gCtx.fillText(`i=${gear.speed > 0 ? gear.speed : '1/' + Math.abs(1/gear.speed)}`, gear.x, gear.y + gear.radius + 40);
+            });
+            
+            // Líneas de transmisión
+            gCtx.strokeStyle = '#d4a574';
+            gCtx.lineWidth = 3;
+            gCtx.setLineDash([5, 5]);
+            gears.forEach((gear, i) => {
+                if (i < gears.length - 1) {
+                    const nextGear = gears[i + 1];
+                    gCtx.beginPath();
+                    gCtx.moveTo(gear.x + gear.radius, gear.y);
+                    gCtx.lineTo(nextGear.x - nextGear.radius, nextGear.y);
+                    gCtx.stroke();
+                }
+            });
+            gCtx.setLineDash([]);
+            
+            if (gearsActive) {
+                animationId = requestAnimationFrame(drawGears);
+            }
+        }
+
+        function showGearTrain() {
+            let info = 'Tren de fuerza:\n';
+            info += 'Engranaje 1 (Z=12) → Engranaje 2 (Z=24): Reducción 2:1\n';
+            info += 'Engranaje 2 (Z=24) → Engranaje 3 (Z=18): Aumento 1.33:1\n';
+            info += 'Engranaje 3 (Z=18) → Engranaje 4 (Z=36): Reducción 2:1\n';
+            info += 'Relación total: 2 × 0.75 × 2 = 3:1';
+            alert(info);
+        }
+
+        function toggleFlow() {
+            flowActive = !flowActive;
+            document.getElementById('flowBtn').textContent = flowActive ? '⏸ Pausar' : '▶ Iniciar Flujo';
+            document.getElementById('flowBtn').classList.toggle('active', flowActive);
+            if (flowActive) drawClepsydra();
+        }
+
+        function resetClock() {
+            flowActive = false;
+            document.getElementById('flowBtn').textContent = '▶ Iniciar Flujo';
+            document.getElementById('flowBtn').classList.remove('active');
+            drawClepsydra();
+        }
+
+        function toggleGears() {
+            gearsActive = !gearsActive;
+            document.getElementById('gearBtn').textContent = gearsActive ? '⏸ Pausar' : '▶ Girar Engranajes';
+            document.getElementById('gearBtn').classList.toggle('active', gearsActive);
+            if (gearsActive) drawGears();
+        }
+
+        function resetGears() {
+            gearsActive = false;
+            gearRotation = 0;
+            document.getElementById('gearBtn').textContent = '▶ Girar Engranajes';
+            document.getElementById('gearBtn').classList.remove('active');
+            drawGears();
+        }
+
+        function changeRatio() {
+            alert('Cambiando relación de transmisión. En un sistema real, esto implicaría cambiar los engranajes por otros con diferente número de dientes.');
+        }
+
+        function drawGearTypes() {
+            const ctx1 = document.getElementById('gearType1').getContext('2d');
+            if(ctx1) drawGear(ctx1, 100, 75, 40, 10, 0, '#cd7f32');
+            
+            const ctx2 = document.getElementById('gearType2').getContext('2d');
+            if(ctx2) {
+                ctx2.fillStyle = '#8b6f47';
+                ctx2.beginPath();
+                ctx2.moveTo(60, 110);
+                ctx2.lineTo(140, 40);
+                ctx2.lineTo(140, 110);
+                ctx2.closePath();
+                ctx2.fill();
+            }
+            
+            const ctx3 = document.getElementById('gearType3').getContext('2d');
+            if(ctx3) {
+                ctx3.fillStyle = '#2c5f7f';
+                ctx3.fillRect(80, 40, 20, 70);
+                ctx3.beginPath();
+                ctx3.arc(140, 75, 35, 0, Math.PI*2);
+                ctx3.fill();
+            }
+        }
+
+        // Inicialización completa
+        window.onload = function() {
+            drawBlueprintFront();
+            drawClepsydra();
+            drawGears();
+            drawGearTypes();
+            updateAlarmConfig();
+            
+            const ctxFront = document.getElementById('viewFront');
+            if(ctxFront) {
+                const ctx = ctxFront.getContext('2d');
+                drawGear(ctx, 125, 100, 50, 12, 0, '#cd7f32');
+            }
+            
+            const ctxSide = document.getElementById('viewSide');
+            if(ctxSide) {
+                const ctx = ctxSide.getContext('2d');
+                ctx.fillStyle = '#8b6f47';
+                ctx.fillRect(75, 50, 100, 100);
+            }
+            
+            const ctxExp = document.getElementById('viewExploded');
+            if(ctxExp) {
+                const ctx = ctxExp.getContext('2d');
+                ctx.fillStyle = '#2c5f7f';
+                ctx.fillRect(50, 50, 60, 60);
+                ctx.fillStyle = '#cd7f32';
+                ctx.fillRect(140, 50, 60, 60);
+            }
+        };
+
+        window.onbeforeunload = function() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        };
+    </script>
+</body>
+</html>

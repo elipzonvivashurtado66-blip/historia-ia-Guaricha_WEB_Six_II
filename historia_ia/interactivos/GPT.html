@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPT-2 · Arquitectura Interna · 2.5B Parámetros · Experiencia Inmersiva</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --void:   #02040a;
+  --deep:   #060b18;
+  --panel:  rgba(8,14,32,0.92);
+  --g1:     #10e8c8;   /* teal */
+  --g2:     #7c3aed;   /* violet */
+  --g3:     #f59e0b;   /* amber */
+  --g4:     #ec4899;   /* pink */
+  --g5:     #22d3ee;   /* cyan */
+  --border: rgba(16,232,200,0.12);
+  --text:   #c8ddf0;
+  --muted:  rgba(200,221,240,0.45);
+  --modal-bg: rgba(2,4,10,0.98);
+  --glow: 0 0 60px rgba(16,232,200,0.15), 0 0 120px rgba(124,58,237,0.1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Crimson Pro',serif;background:var(--void);color:var(--text);overflow-x:hidden}
+
+/* ══ MODAL OVERLAY SYSTEM ══ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--modal-bg);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+  backdrop-filter:blur(20px);
+}
+.modal-overlay.active{opacity:1;visibility:visible;pointer-events:all}
+.modal-content{
+  width:95vw;
+  max-width:3000px;      /* ← Reducido para mejor centrado */
+  max-height:100vh;       /* ← Deja margen superior/inferior */
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:2rem;          /* ← Reducido de 2.5rem */
+  box-shadow:var(--glow);
+  transform:scale(0.95) translateY(20px);
+  transition:transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s;
+  opacity:0;
+  overflow-y:auto;
+  overflow-x:hidden;     /* ← NUEVO: evita scroll horizontal */
+  position:relative;
+  margin:auto;           /* ← NUEVO: centra el modal */
+}
+.modal-overlay.active .modal-content{transform:scale(1) translateY(0);opacity:1}
+.modal-close{
+  position:absolute;top:1.2rem;right:1.2rem;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,0.08);
+  border:1px solid var(--border);
+  color:var(--g1);font-size:1.4rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;z-index:10;
+}
+.modal-close:hover{background:rgba(236,72,153,0.2);border-color:var(--g4);transform:rotate(90deg)}
+.modal-close:active{transform:scale(0.95)}
+.modal-title{
+  font-family:'Rajdhani',sans-serif;font-size:clamp(2rem,5vw,3.5rem);
+  font-weight:700;color:white;margin-bottom:0.5rem;text-align:center;
+  background:linear-gradient(135deg,var(--g1),var(--g2),var(--g4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.modal-subtitle{
+  text-align:center;color:var(--muted);font-size:1.1rem;
+  margin-bottom:2rem;font-style:italic;max-width:800px;margin-left:auto;margin-right:auto;
+}
+.modal-body{
+  position:relative;
+  z-index:1;
+  text-align:center;     /* ← NUEVO: centra el texto */
+  display:flex;          /* ← NUEVO: usa flexbox */
+  flex-direction:column; /* ← NUEVO: apila elementos verticalmente */
+  align-items:center;    /* ← NUEVO: centra horizontalmente */
+}
+.modal-hint{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);
+  font-family:'Share Tech Mono',monospace;font-size:0.65rem;
+  color:var(--muted);background:rgba(0,0,0,0.4);
+  padding:0.4rem 1rem;border-radius:20px;border:1px solid var(--border);
+  z-index:10000;animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+
+/* ══ SECTIONS GRID (HOME) ══ */
+.sections-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 320px));
+  justify-content:center;      /* ← Centra las columnas sobrantes */
+  justify-items:center;        /* ← Centra cada tarjeta dentro de su celda */
+  gap:1.2rem;
+  padding:2rem;
+  max-width:1150px;            /* ← Limita el ancho para evitar estiramiento */
+  margin:0 auto;               /* ← Centra el contenedor en pantalla */
+}
+.section-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:20px;padding:1.8rem;cursor:pointer;
+  transition:all 0.35s cubic-bezier(0.16,1,0.3,1);
+  position:relative;overflow:hidden;min-height:220px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  width:1000%;
+  max-width:180px;       /* ← Evita que se estiren demasiado */
+  margin:0 auto;         /* ← Centra cada tarjeta individualmente */
+  
+}
+.section-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(16,232,200,0.08),transparent 60%);
+  opacity:0;transition:opacity 0.3s;
+}
+.section-card:hover{
+  transform:translateY(-8px) scale(1.02);
+  border-color:rgba(16,232,200,0.35);
+  box-shadow:0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(16,232,200,0.1);
+}
+.section-card:hover::before{opacity:1}
+.section-card.active{border-color:var(--g1);box-shadow:0 0 0 2px var(--g1), var(--glow)}
+.card-icon{font-size:2.2rem;margin-bottom:0.8rem}
+.card-title{
+  font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700;
+  color:white;margin-bottom:0.4rem;
+}
+.card-desc{font-size:0.9rem;color:var(--muted);line-height:1.6}
+.card-hint{
+  font-family:'Share Tech Mono',monospace;font-size:0.6rem;
+  color:var(--g1);margin-top:0.8rem;letter-spacing:0.1em;
+}
+
+
+/* ══ CANVAS BG ══ */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ══ HERO ══ */
+.hero{
+  position:relative;z-index:2;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  text-align:center;
+  padding:2rem;
+  overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(124,58,237,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-chip{
+  font-family:'Share Tech Mono',monospace;font-size:.65rem;
+  letter-spacing:.3em;text-transform:uppercase;
+  color:var(--g1);border:1px solid rgba(16,232,200,.25);
+  padding:.35rem 1.3rem;border-radius:2px;
+  background:rgba(16,232,200,.04);margin-bottom:2rem;
+}
+.hero h1{
+  font-family:'Rajdhani',sans-serif;font-size:clamp(3rem,8vw,7.5rem);
+  font-weight:700;line-height:.9;letter-spacing:-.02em;margin-bottom:.8rem;
+}
+.hero h1 .gpt{color:white}
+.hero h1 .two{
+  background:linear-gradient(135deg,var(--g1),var(--g2),var(--g4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{
+  font-size:1.15rem;line-height:1.85;color:var(--muted);
+  max-width:700px;margin:0 auto 2.5rem;font-style:italic;
+}
+.hero-stats{display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem}
+.hstat{text-align:center}
+.hstat-n{
+  font-family:'Rajdhani',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);
+  font-weight:700;line-height:1;
+  background:linear-gradient(135deg,var(--g1),var(--g5));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hstat-l{font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--muted);margin-top:.3rem}
+.scroll-cue{opacity:.35;font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--g1);animation:cue 2.2s ease-in-out infinite}
+.scroll-cue::after{content:' ↓';animation:drop 1.4s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.2}50%{opacity:.55}}
+@keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ══ SECTION COMMONS ══ */
+.wrap{max-width:1300px;margin:0 auto;padding:0 1.5rem;text-align:center}
+.section{position:relative;z-index:2;padding:5.5rem 1.5rem;text-align:center}
+.s-chip{font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--g1);margin-bottom:.6rem}
+.s-h{font-family:'Rajdhani',sans-serif;font-size:clamp(2rem,4.5vw,3.4rem);font-weight:700;color:white;margin-bottom:.7rem;line-height:1.05;text-align:center}
+.s-p{color:var(--muted);font-size:1rem;line-height:1.85;max-width:700px;margin:0 auto 2.5rem;text-align:center}
+.hr{height:1px;background:linear-gradient(90deg,transparent,rgba(16,232,200,.15),transparent);border:none;margin:0}
+
+/* ══ GPT FAMILY TIMELINE ══ */
+.timeline-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(6,11,24,.6);text-align:center}
+.gpt-family{
+  display:flex;align-items:flex-end;gap:1rem;
+  justify-content:center;margin-top:3rem;flex-wrap:wrap;
+}
+.gpt-block{
+  display:flex;flex-direction:column;align-items:center;gap:.6rem;
+  cursor:pointer;transition:transform .3s;
+}
+.gpt-block:hover{transform:translateY(-8px)}
+.gpt-tower{
+  border-radius:8px 8px 4px 4px;width:80px;
+  border:1px solid rgba(255,255,255,.1);
+  position:relative;display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;font-size:.55rem;
+  color:rgba(255,255,255,.7);writing-mode:vertical-lr;
+  padding:.5rem;overflow:hidden;
+}
+.gpt-tower::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),transparent);
+}
+.gpt-name{font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:700;color:white}
+.gpt-year{font-family:'Share Tech Mono',monospace;font-size:.58rem;color:var(--muted)}
+.gpt-params{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--g1)}
+.gpt-arrow{color:rgba(16,232,200,.3);font-size:1.4rem;align-self:center}
+
+/* ══ ARCHITECTURE CANVAS SECTION ══ */
+.arch-section{position:relative;z-index:2;padding:5rem 1.5rem;text-align:center}
+.arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;max-width:1300px;margin:0 auto}
+@media(max-width:900px){.arch-grid{grid-template-columns:1fr}}
+.canvas-box{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:1.2rem;backdrop-filter:blur(12px);
+  box-shadow:0 0 60px rgba(16,232,200,.06);position:relative;
+}
+.canvas-label{
+  font-family:'Share Tech Mono',monospace;font-size:.55rem;
+  letter-spacing:.2em;color:var(--muted);margin-bottom:.8rem;
+  text-transform:uppercase;
+}
+canvas.diagram{width:100%;display:block;border-radius:8px}
+
+/* ══ LAYER STACK ══ */
+.layer-stack{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem;max-width:600px;margin-left:auto;margin-right:auto}
+.layer{
+  border-radius:8px;padding:.9rem 1.2rem;
+  border:1px solid var(--border);
+  display:flex;align-items:center;gap:1rem;
+  cursor:pointer;transition:all .25s;position:relative;overflow:hidden;
+}
+.layer::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--lc,var(--g1))}
+.layer:hover{border-color:rgba(16,232,200,.3);transform:translateX(4px);background:rgba(16,232,200,.04)}
+.layer.active{border-color:rgba(16,232,200,.4);background:rgba(16,232,200,.06)}
+.layer-icon{font-size:1.2rem;flex-shrink:0}
+.layer-name{font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:600;color:white}
+.layer-desc{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:.1rem}
+.layer-params{font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--g1);margin-left:auto;flex-shrink:0;text-align:right}
+
+/* ══ DETAIL PANEL ══ */
+.detail-panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:1.8rem;backdrop-filter:blur(12px);
+  min-height:300px;transition:all .3s;max-width:600px;margin:0 auto;
+}
+.dp-title{font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700;color:var(--g1);margin-bottom:.6rem}
+.dp-text{font-size:.9rem;color:var(--muted);line-height:1.8;margin-bottom:1rem}
+.dp-formula{
+  font-family:'Share Tech Mono',monospace;font-size:.78rem;
+  background:rgba(16,232,200,.06);border:1px solid rgba(16,232,200,.15);
+  border-radius:8px;padding:.8rem 1rem;color:var(--g1);
+  line-height:1.9;margin-bottom:.8rem;overflow-x:auto;
+}
+.dp-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem;justify-content:center}
+.dp-tag{
+  font-family:'Share Tech Mono',monospace;font-size:.58rem;
+  padding:.2rem .6rem;border-radius:3px;
+  background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);
+  color:#a78bfa;
+}
+
+/* ══ ATTENTION INTERACTIVE ══ */
+.attn-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(6,11,24,.5);text-align:center}
+.attn-demo{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;margin:2rem auto;max-width:1200px;
+  backdrop-filter:blur(12px);
+}
+.attn-topbar{
+  padding:1rem 1.6rem;background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.5rem;justify-content:center;
+}
+.attn-dot{width:11px;height:11px;border-radius:50%}
+.attn-title{font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--muted);margin-left:.8rem}
+.attn-body{display:grid;grid-template-columns:1fr 1fr;min-height:380px}
+@media(max-width:768px){.attn-body{grid-template-columns:1fr}}
+.attn-left{padding:1.8rem;border-right:1px solid var(--border)}
+.attn-right{padding:1.8rem}
+.attn-sentence{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.5rem;justify-content:center}
+.tok{
+  font-family:'Share Tech Mono',monospace;font-size:.8rem;
+  padding:.3rem .65rem;border-radius:5px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);
+  color:var(--text);cursor:pointer;transition:all .2s;
+}
+.tok:hover,.tok.active{border-color:var(--g1);background:rgba(16,232,200,.1);color:var(--g1)}
+.tok.highlight{background:rgba(245,158,11,.15);border-color:var(--g3);color:var(--g3)}
+
+.attn-label-sm{font-family:'Share Tech Mono',monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem}
+.attn-heat{display:grid;gap:4px;margin-bottom:1rem;max-width:400px;margin-left:auto;margin-right:auto}
+.heat-row{display:flex;gap:4px;align-items:center}
+.heat-rlabel{font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted);width:40px;text-align:right;flex-shrink:0}
+.heat-cell{
+  width:32px;height:28px;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;font-size:.52rem;
+  transition:all .3s;cursor:pointer;
+}
+.attn-explain{font-size:.85rem;color:var(--muted);line-height:1.75;max-width:500px;margin:0 auto}
+
+/* ══ PARAMS SECTION ══ */
+.params-section{position:relative;z-index:2;padding:5rem 1.5rem;text-align:center}
+.params-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1rem;
+  margin:2rem auto;      /* ← AÑADIR: centra el grid */
+  max-width:1200px;      /* ← AÑADIR: limita ancho máximo */
+  justify-content:center;/* ← AÑADIR: centra columnas */
+}
+.param-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:1.6rem;backdrop-filter:blur(10px);
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.param-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--pc,var(--g1))}
+.param-card:hover{transform:translateY(-5px);border-color:rgba(16,232,200,.25)}
+.pc-icon{font-size:1.4rem;margin-bottom:.8rem}
+.pc-val{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:white;line-height:1}
+.pc-label{font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.15em;color:var(--muted);margin-top:.2rem}
+.pc-bar{margin-top:.8rem;height:3px;background:rgba(255,255,255,.06);border-radius:2px}
+.pc-fill{height:100%;border-radius:2px;background:var(--pc,var(--g1));transition:width .8s ease}
+.pc-desc{font-size:.8rem;color:var(--muted);margin-top:.7rem;line-height:1.6}
+
+/* ══ TOKENIZER ══ */
+.token-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(6,11,24,.6);text-align:center}
+.token-demo{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:2rem;backdrop-filter:blur(12px);
+  margin:2rem auto;max-width:800px;
+}
+.token-input-wrap{position:relative;margin-bottom:1.5rem}
+#tokenInput{
+  width:100%;padding:1rem 1.2rem;
+  background:rgba(0,0,0,.4);border:1px solid var(--border);
+  border-radius:10px;color:white;font-size:1rem;
+  font-family:'Crimson Pro',serif;resize:none;
+  outline:none;transition:border-color .2s;
+}
+#tokenInput:focus{border-color:rgba(16,232,200,.4)}
+.token-btn{
+  font-family:'Share Tech Mono',monospace;font-size:.7rem;
+  padding:.5rem 1.4rem;border-radius:6px;
+  border:1px solid var(--g1);background:rgba(16,232,200,.08);
+  color:var(--g1);cursor:pointer;transition:all .2s;letter-spacing:.1em;
+}
+.token-btn:hover{background:rgba(16,232,200,.18)}
+.token-output{
+  display:flex;flex-wrap:wrap;gap:.4rem;min-height:50px;
+  padding:.8rem;background:rgba(0,0,0,.3);border-radius:8px;
+  border:1px solid var(--border);margin-bottom:.8rem;justify-content:center;
+}
+.tok-chip{
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;
+  padding:.25rem .55rem;border-radius:4px;color:white;
+  animation:chipIn .3s ease;
+}
+@keyframes chipIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.tok-stat{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--muted)}
+
+/* ══ FORWARD PASS ══ */
+.forward-section{position:relative;z-index:2;padding:5rem 1.5rem;text-align:center}
+.forward-steps{display:flex;flex-direction:column;gap:0;margin:2rem auto;max-width:900px}
+.fstep{
+  display:flex;gap:1.5rem;align-items:flex-start;
+  padding:1.4rem 0;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:all .25s;
+}
+.fstep:last-child{border-bottom:none}
+.fstep:hover{padding-left:.8rem}
+.fstep-num{
+  font-family:'Rajdhani',sans-serif;font-size:2.5rem;font-weight:700;
+  color:rgba(16,232,200,.15);line-height:1;flex-shrink:0;width:60px;
+  text-align:right;transition:color .25s;
+}
+.fstep:hover .fstep-num{color:var(--g1)}
+.fstep-body{flex:1;text-align:left}
+.fstep-title{font-family:'Rajdhani',sans-serif;font-size:1.15rem;font-weight:700;color:white;margin-bottom:.3rem}
+.fstep-desc{font-size:.9rem;color:var(--muted);line-height:1.7}
+.fstep-code{
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;
+  background:rgba(16,232,200,.05);border:1px solid rgba(16,232,200,.12);
+  border-radius:6px;padding:.6rem .9rem;color:var(--g1);
+  margin-top:.6rem;line-height:1.8;
+}
+.fstep-icon{font-size:1.6rem;flex-shrink:0;margin-top:.1rem}
+
+/* ══ COMPARE MODELS ══ */
+.compare-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(6,11,24,.55);text-align:center}
+.compare-table{
+  width:100%;
+  max-width:1100px;      /* ← ASEGURAR que tenga max-width */
+  border-collapse:collapse;
+  margin:2rem auto;      /* ← AÑADIR: centra la tabla */
+  background:var(--panel);
+  backdrop-filter:blur(12px);
+  border-radius:16px;overflow:hidden;
+  border:1px solid var(--border);
+}
+.compare-table th{
+  font-family:'Share Tech Mono',monospace;font-size:.6rem;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--g1);padding:1rem 1.4rem;
+  background:rgba(16,232,200,.05);
+  border-bottom:1px solid var(--border);text-align:left;
+}
+.compare-table td{
+  padding:.9rem 1.4rem;font-size:.9rem;color:var(--muted);
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table tr:hover td{background:rgba(16,232,200,.02);color:var(--text)}
+.compare-table td:first-child{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600;color:white}
+.highlight-row td{background:rgba(124,58,237,.06)!important;color:var(--text)!important}
+.highlight-row td:first-child{color:var(--g2)!important}
+.badge-gpt2{font-family:'Share Tech Mono',monospace;font-size:.55rem;background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.3);color:#a78bfa;padding:.1rem .4rem;border-radius:3px;margin-left:.4rem}
+
+/* ══ ALGORITHM CARDS ══ */
+.algo-section{position:relative;z-index:2;padding:5rem 1.5rem;text-align:center}
+.algo-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:1.2rem;
+  margin:2rem auto;      /* ← AÑADIR */
+  max-width:1300px;      /* ← AÑADIR */
+  justify-content:center;/* ← AÑADIR */
+}
+.algo-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:1.8rem;backdrop-filter:blur(12px);
+  transition:all .3s;position:relative;overflow:hidden;text-align:left;
+}
+.algo-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac,var(--g1))}
+.algo-card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.12)}
+.ac-icon{font-size:1.6rem;margin-bottom:.8rem}
+.ac-title{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;color:white;margin-bottom:.4rem}
+.ac-badge{font-family:'Share Tech Mono',monospace;font-size:.58rem;color:var(--ac,var(--g1));background:rgba(16,232,200,.08);border:1px solid rgba(16,232,200,.15);padding:.15rem .5rem;border-radius:3px;display:inline-block;margin-bottom:.7rem}
+.ac-desc{font-size:.87rem;color:var(--muted);line-height:1.75;margin-bottom:.9rem}
+.ac-formula{font-family:'Share Tech Mono',monospace;font-size:.7rem;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:6px;padding:.6rem .8rem;color:rgba(200,221,240,.7);line-height:1.8}
+
+/* ══ INFERENCE DEMO ══ */
+.infer-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(6,11,24,.6);text-align:center}
+.infer-wrap{background:var(--panel);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin:2rem auto;max-width:1200px;backdrop-filter:blur(12px)}
+.infer-bar{padding:1rem 1.6rem;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);display:flex;gap:.5rem;align-items:center;justify-content:center}
+.infer-body{display:grid;grid-template-columns:1fr 1fr;min-height:320px}
+@media(max-width:768px){.infer-body{grid-template-columns:1fr}}
+.infer-left{padding:1.8rem;border-right:1px solid var(--border)}
+.infer-right{padding:1.8rem}
+.infer-prompt{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:8px;color:white;font-family:'Crimson Pro',serif;font-size:.95rem;padding:.8rem 1rem;resize:none;outline:none;transition:border-color .2s;margin-bottom:1rem}
+.infer-prompt:focus{border-color:rgba(16,232,200,.35)}
+.infer-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem;justify-content:center}
+.slider-wrap{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.slider-lbl{font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted);width:70px}
+input[type=range]{flex:1;accent-color:var(--g1);cursor:pointer}
+.slider-val{font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--g1);width:30px;text-align:right}
+.gen-btn{font-family:'Share Tech Mono',monospace;font-size:.7rem;padding:.6rem 1.5rem;border-radius:8px;border:none;background:linear-gradient(135deg,var(--g1),var(--g5));color:#000;cursor:pointer;font-weight:700;letter-spacing:.08em;transition:all .2s}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,232,200,.3)}
+.output-box{
+  min-height:160px;background:rgba(0,0,0,.35);border:1px solid var(--border);
+  border-radius:8px;padding:1rem;font-family:'Crimson Pro',serif;
+  font-size:.95rem;color:var(--text);line-height:1.8;position:relative;
+}
+.output-cursor{display:inline-block;width:2px;height:1em;background:var(--g1);animation:blink .8s ease infinite;vertical-align:text-bottom;margin-left:2px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.token-prob{margin-top:1rem}
+.prob-title{font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.15em;color:var(--muted);margin-bottom:.6rem;text-transform:uppercase}
+.prob-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
+.prob-word{font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--text);width:80px;flex-shrink:0}
+.prob-bar-track{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.prob-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--g2),var(--g1));transition:width .5s ease}
+.prob-pct{font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--g1);width:36px;text-align:right}
+
+/* ══ TIMELINE ══ */
+.tl-section{position:relative;z-index:2;padding:5rem 1.5rem;text-align:center}
+.tl-list{
+  margin:2.5rem auto;    /* ← CAMBIAR: asegurar "auto" en horizontal */
+  position:relative;
+  max-width:900px;       /* ← AÑADIR: limita ancho */
+  padding:0 1rem;        /* ← AÑADIR: padding lateral para móviles */
+}
+.tl-list::before{content:'';position:absolute;left:62px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--g1),var(--g2),var(--g4));opacity:.25}
+.tl-item{display:flex;gap:1.5rem;align-items:flex-start;margin-bottom:2rem}
+.tl-year{flex-shrink:0;width:62px;font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:700;color:var(--g1);text-align:right;padding-top:.85rem}
+.tl-dot{flex-shrink:0;width:13px;height:13px;border-radius:50%;background:var(--g1);border:2px solid var(--void);box-shadow:0 0 10px var(--g1);margin-top:.95rem;z-index:1}
+.tl-card{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.4rem;backdrop-filter:blur(8px);text-align:left}
+.tl-card h4{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;color:white;margin-bottom:.3rem}
+.tl-card p{font-size:.85rem;color:var(--muted);line-height:1.65}
+
+/* ══ FOOTER ══ */
+footer{position:relative;z-index:2;background:var(--deep);border-top:1px solid var(--border);text-align:center;padding:2.5rem 1rem}
+footer p{font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--muted);line-height:1.9}
+footer strong{color:rgba(200,221,240,.65)}
+
+/* ══ BASE64 IMAGE PLACEHOLDER STYLES ══ */
+.base64-img-placeholder{
+  width:100%;max-width:800px;height:400px;
+  background:linear-gradient(135deg,rgba(16,232,200,0.1),rgba(124,58,237,0.1));
+  border:2px dashed var(--g1);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  margin:1.5rem auto;color:var(--muted);
+  font-family:'Share Tech Mono',monospace;font-size:0.8rem;
+  text-align:center;padding:1rem;
+}
+.base64-img-placeholder::before{
+  content:'🖼️';font-size:3rem;display:block;margin-bottom:0.5rem;
+}
+
+/* ══ VIDEO GAME SECTION ══ */
+.game-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(6,11,24,.7);text-align:center}
+.game-container{
+  background:var(--panel);border:2px solid var(--g2);
+  border-radius:24px;padding:2rem;margin:2rem auto;max-width:900px;
+  backdrop-filter:blur(12px);text-align:center;
+}
+.game-canvas{
+  width:100%;max-width:900px;height:400px;
+  background:linear-gradient(180deg,#0a0a1a,#050510);
+  border-radius:16px;border:1px solid var(--border);
+  margin:1.5rem auto;display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;color:var(--g1);
+}
+.game-controls{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+.game-btn{
+  font-family:'Share Tech Mono',monospace;font-size:0.75rem;
+  padding:0.7rem 1.8rem;border-radius:10px;
+  border:1px solid var(--g1);background:rgba(16,232,200,0.1);
+  color:var(--g1);cursor:pointer;transition:all 0.2s;
+}
+.game-btn:hover{background:rgba(16,232,200,0.25);transform:translateY(-2px)}
+.game-btn:active{transform:scale(0.98)}
+.game-status{margin-top:1rem;font-size:0.9rem;color:var(--muted)}
+
+/* ══ GALLERY GRID ══ */
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:1rem;
+  margin:2rem auto;      /* ← AÑADIR */
+  max-width:1200px;      /* ← AÑADIR */
+  justify-content:center;/* ← AÑADIR */
+  justify-items:center;  /* ← AÑADIR: centra cada ítem */
+}
+.gallery-item{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;cursor:pointer;
+  transition:all 0.3s;aspect-ratio:1;
+}
+.gallery-item:hover{transform:scale(1.05);border-color:var(--g1);box-shadow:0 10px 40px rgba(0,0,0,0.3)}
+.gallery-item .base64-img-placeholder{height:100%;margin:0;border-radius:0;border:none}
+
+/* ══ HARDWARE SPECS ══ */
+.hardware-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin:2rem auto;max-width:1100px}
+.hardware-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:1.5rem;backdrop-filter:blur(10px);text-align:left;
+}
+.hardware-card h4{font-family:'Rajdhani',sans-serif;font-size:1.1rem;color:white;margin-bottom:0.8rem}
+.hardware-spec{display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px dashed rgba(255,255,255,0.05)}
+.hardware-spec:last-child{border-bottom:none}
+.hardware-spec span:first-child{color:var(--muted)}
+.hardware-spec span:last-child{font-family:'Share Tech Mono',monospace;color:var(--g1)}
+
+/* ══ FORZAR CENTRADO GLOBAL (FALLBACK) ══ */
+.section-card:nth-child(4),
+.section-card:nth-child(9),
+.section-card:nth-child(10),
+.section-card:nth-child(11) {
+  margin: 0 auto !important;
+  justify-self: center !important;
+}
+
+/* Asegurar que ningún elemento se salga de pantalla */
+.modal-content *,
+.section-card * {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Corregir scroll en móviles */
+@media (max-width: 768px) {
+  .sections-grid {
+    grid-template-columns: 1fr !important;
+    padding: 1rem;
+  }
+  .section-card {
+    max-width: 100% !important;
+    margin: 0 auto 1rem auto !important;
+  }
+  .modal-content {
+    width: 98vw !important;
+    padding: 1.5rem !important;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- ══ MODAL OVERLAY (GLOBAL) ══ -->
+<div class="modal-overlay" id="modalOverlay">
+  <button class="modal-close" id="modalClose" aria-label="Cerrar sección">✕</button>
+  <div class="modal-content">
+    <h2 class="modal-title" id="modalTitle">Título de Sección</h2>
+    <p class="modal-subtitle" id="modalSubtitle">Subtítulo descriptivo</p>
+    <div class="modal-body" id="modalBody">
+      <!-- Contenido dinámico de cada sección -->
+    </div>
+  </div>
+  <div class="modal-hint">Presiona <strong>ESC</strong> o haz clic en ✕ para cerrar</div>
+</div>
+
+<!-- ══ HOME: 11 SECCIONES INMERSIVAS ══ -->
+<main class="hero">
+  <div class="hero-chip">🤖 OPENAI · GPT-2 · 2019 · EXPERIENCIA INMERSIVA</div>
+  <h1>
+    <div class="gpt">GPT</div>
+    <div class="two">2.5B</div>
+  </h1>
+  <p class="hero-sub">Explora la arquitectura interna de GPT-2 Extra Large a través de 11 secciones aisladas. Cada rectángulo abre una experiencia completamente inmersiva.</p>
+  
+  <div class="sections-grid">
+    <!-- SECCIÓN 1: INTRODUCCIÓN -->
+    <div class="section-card" data-section="introduccion">
+      <div class="card-icon">🌌</div>
+      <div>
+        <div class="card-title">1. Introducción</div>
+        <div class="card-desc">Visión general de GPT-2: qué es, por qué importa y cómo revolucionó el procesamiento del lenguaje natural.</div>
+      </div>
+      <div class="card-hint">▶ Explorar</div>
+    </div>
+    
+    <!-- SECCIÓN 2: PLANOS Y ESQUEMAS -->
+    <div class="section-card" data-section="planos">
+      <div class="card-icon">📐</div>
+      <div>
+        <div class="card-title">2. Planos y esquemas</div>
+        <div class="card-desc">Diagramas arquitectónicos, flujo de datos y visualización de las 48 capas Transformer.</div>
+      </div>
+      <div class="card-hint">▶ Ver planos</div>
+    </div>
+    
+    <!-- SECCIÓN 3: SIMULADOR -->
+    <div class="section-card" data-section="simulador">
+      <div class="card-icon">⚡</div>
+      <div>
+        <div class="card-title">3. Simulador</div>
+        <div class="card-desc">Experimenta con la generación de texto en tiempo real ajustando temperatura, top-p y longitud.</div>
+      </div>
+      <div class="card-hint">▶ Probar</div>
+    </div>
+    
+    <!-- SECCIÓN 4: SIMULADOR DIDÁCTICO -->
+    <div class="section-card" data-section="simulador-didactico">
+      <div class="card-icon">🎓</div>
+      <div>
+        <div class="card-title">4. Simulador didáctico</div>
+        <div class="card-desc">Aprende paso a paso cómo un token viaja a través de la red: desde embedding hasta predicción.</div>
+      </div>
+      <div class="card-hint">▶ Aprender</div>
+    </div>
+    
+    <!-- SECCIÓN 5: ALGORITMO -->
+    <div class="section-card" data-section="algoritmo">
+      <div class="card-icon">🔢</div>
+      <div>
+        <div class="card-title">5. Algoritmo</div>
+        <div class="card-desc">Scaled Dot-Product Attention, BPE, AdamW, GELU: los algoritmos que hacen posible GPT-2.</div>
+      </div>
+      <div class="card-hint">▶ Analizar</div>
+    </div>
+    
+    <!-- SECCIÓN 6: HARDWARE -->
+    <div class="section-card" data-section="hardware">
+      <div class="card-icon">💻</div>
+      <div>
+        <div class="card-title">6. Hardware</div>
+        <div class="card-desc">Requisitos computacionales: GPUs, memoria, tiempo de entrenamiento y optimizaciones.</div>
+      </div>
+      <div class="card-hint">▶ Especificaciones</div>
+    </div>
+    
+    <!-- SECCIÓN 7: HISTORIA -->
+    <div class="section-card" data-section="historia">
+      <div class="card-icon">📜</div>
+      <div>
+        <div class="card-title">7. Historia</div>
+        <div class="card-desc">Cronología: desde "Attention Is All You Need" (2017) hasta el lanzamiento de GPT-2 (2019).</div>
+      </div>
+      <div class="card-hint">▶ Viajar en el tiempo</div>
+    </div>
+    
+    <!-- SECCIÓN 8: ENTORNO DE LA ÉPOCA -->
+    <div class="section-card" data-section="entorno">
+      <div class="card-icon">🌍</div>
+      <div>
+        <div class="card-title">8. Entorno de la época</div>
+        <div class="card-desc">Contexto tecnológico, debates éticos y el impacto de GPT-2 en la comunidad científica.</div>
+      </div>
+      <div class="card-hint">▶ Contextualizar</div>
+    </div>
+    
+    <!-- SECCIÓN 9: LEGADO -->
+    <div class="section-card" data-section="legado">
+      <div class="card-icon">🚀</div>
+      <div>
+        <div class="card-title">9. Legado</div>
+        <div class="card-desc">Cómo GPT-2 sentó las bases para GPT-3, ChatGPT y la era de los LLMs modernos.</div>
+      </div>
+      <div class="card-hint">▶ Reflexionar</div>
+    </div>
+    
+    <!-- SECCIÓN 10: GALERÍA -->
+    <div class="section-card" data-section="galeria">
+      <div class="card-icon">🖼️</div>
+      <div>
+        <div class="card-title">10. Galería</div>
+        <div class="card-desc">10 imágenes emblemáticas: visualizaciones de atención, arquitectura y resultados generados.</div>
+      </div>
+      <div class="card-hint">▶ Ver galería</div>
+    </div>
+    
+    <!-- SECCIÓN 11: VIDEO JUEGO -->
+    <div class="section-card" data-section="videojuego">
+      <div class="card-icon">🎮</div>
+      <div>
+        <div class="card-title">11. Video Juego</div>
+        <div class="card-desc">"Token Quest": un mini-juego interactivo donde predices el siguiente token y ganas puntos.</div>
+      </div>
+      <div class="card-hint">▶ Jugar</div>
+    </div>
+  </div>
+  
+  <div class="scroll-cue">SELECCIONA UNA SECCIÓN O DESPLÁZATE PARA VER CONTENIDO ORIGINAL</div>
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     ═══════════════════════════════════════════════════════════════════════════
+     ═══ CONTENIDO ORIGINAL PRESERVADO - NO QUITAR NADA - 1365+ LÍNEAS ═══
+     ═══════════════════════════════════════════════════════════════════════════
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<hr class="hr">
+
+<!-- ══ GPT FAMILY TIMELINE ══ -->
+<section class="timeline-section">
+  <div class="wrap">
+    <div class="s-chip">Evolución de la Serie</div>
+    <h2 class="s-h">De GPT-1 a GPT-4</h2>
+    <p class="s-p">La serie GPT de OpenAI escala dramáticamente los parámetros con cada generación. GPT-2 Extra Large (2.5B) fue considerado "demasiado peligroso" para publicar en 2019.</p>
+    <div class="gpt-family">
+      <div class="gpt-block">
+        <div class="gpt-tower" style="height:80px;background:linear-gradient(180deg,#1e3a5f,#0d1f38)">GPT-1</div>
+        <div class="gpt-name">GPT-1</div>
+        <div class="gpt-year">2018</div>
+        <div class="gpt-params">117M</div>
+      </div>
+      <div class="gpt-arrow">→</div>
+      <div class="gpt-block">
+        <div class="gpt-tower" style="height:110px;background:linear-gradient(180deg,#2d1b6e,#1a0f45)">GPT-2<br>Small</div>
+        <div class="gpt-name">GPT-2 S</div>
+        <div class="gpt-year">2019</div>
+        <div class="gpt-params">117M</div>
+      </div>
+      <div class="gpt-block">
+        <div class="gpt-tower" style="height:135px;background:linear-gradient(180deg,#3d1fa0,#210d60)">GPT-2<br>Medium</div>
+        <div class="gpt-name">GPT-2 M</div>
+        <div class="gpt-year">2019</div>
+        <div class="gpt-params">345M</div>
+      </div>
+      <div class="gpt-block">
+        <div class="gpt-tower" style="height:165px;background:linear-gradient(180deg,#4a1dbd,#280e75)">GPT-2<br>Large</div>
+        <div class="gpt-name">GPT-2 L</div>
+        <div class="gpt-year">2019</div>
+        <div class="gpt-params">774M</div>
+      </div>
+      <div class="gpt-block" style="position:relative">
+        <div style="position:absolute;top:-28px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:.55rem;color:var(--g2);border:1px solid rgba(124,58,237,.4);padding:.2rem .5rem;border-radius:3px;white-space:nowrap">⭐ ESTE ESTUDIO</div>
+        <div class="gpt-tower" style="height:200px;background:linear-gradient(180deg,#7c3aed,#4a1d96);box-shadow:0 0 30px rgba(124,58,237,.4)">GPT-2<br>XL</div>
+        <div class="gpt-name" style="color:var(--g2)">GPT-2 XL</div>
+        <div class="gpt-year">2019</div>
+        <div class="gpt-params" style="color:var(--g2)">1.5B+</div>
+      </div>
+      <div class="gpt-arrow">→</div>
+      <div class="gpt-block">
+        <div class="gpt-tower" style="height:240px;background:linear-gradient(180deg,#1a3a3a,#0a2020)">GPT-3</div>
+        <div class="gpt-name">GPT-3</div>
+        <div class="gpt-year">2020</div>
+        <div class="gpt-params">175B</div>
+      </div>
+      <div class="gpt-arrow">→</div>
+      <div class="gpt-block">
+        <div class="gpt-tower" style="height:300px;background:linear-gradient(180deg,#1a1a2e,#0a0a18)">ChatGPT</div>
+        <div class="gpt-name">ChatGPT</div>
+        <div class="gpt-year">2022</div>
+        <div class="gpt-params">&gt;175B</div>
+      </div>
+      <div class="gpt-arrow">→</div>
+      <div class="gpt-block">
+        <div class="gpt-tower" style="height:360px;background:linear-gradient(180deg,#0f0f1a,#050510)">GPT-4</div>
+        <div class="gpt-name">GPT-4</div>
+        <div class="gpt-year">2023</div>
+        <div class="gpt-params">&gt;1T</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ ARCHITECTURE ══ -->
+<section class="arch-section section">
+  <div class="wrap">
+    <div class="s-chip">Arquitectura Interna</div>
+    <h2 class="s-h">Anatomía de GPT-2</h2>
+    <p class="s-p">GPT-2 es un Transformer Decoder puro con 48 bloques apilados. Cada bloque contiene Multi-Head Self-Attention y una red neuronal Feed-Forward. Haz clic en cada capa para ver los detalles.</p>
+    <div class="arch-grid">
+      <div>
+        <div class="canvas-box">
+          <div class="canvas-label">DIAGRAMA DE ARQUITECTURA · GPT-2 XL</div>
+          <canvas class="diagram" id="archCanvas" height="420"></canvas>
+        </div>
+        <div class="layer-stack" style="margin-top:1rem" id="layerStack">
+          <div class="layer" style="--lc:#10e8c8" onclick="selectLayer(0,this)">
+            <div class="layer-icon">🔤</div>
+            <div><div class="layer-name">Token Embedding</div><div class="layer-desc">Vocabulario 50,257 tokens → vectores de 1600 dims</div></div>
+            <div class="layer-params">50K × 1600<br>= 80.4M</div>
+          </div>
+          <div class="layer" style="--lc:#f59e0b" onclick="selectLayer(1,this)">
+            <div class="layer-icon">📍</div>
+            <div><div class="layer-name">Positional Encoding</div><div class="layer-desc">1024 posiciones × 1600 dims (aprendido)</div></div>
+            <div class="layer-params">1024 × 1600<br>= 1.6M</div>
+          </div>
+          <div class="layer" style="--lc:#7c3aed" onclick="selectLayer(2,this)">
+            <div class="layer-icon">🔀</div>
+            <div><div class="layer-name">Multi-Head Self-Attention × 48</div><div class="layer-desc">25 cabezas · dim_head=64 · Q,K,V matrices</div></div>
+            <div class="layer-params">48 × 3 × 1600²<br>= 368M</div>
+          </div>
+          <div class="layer" style="--lc:#ec4899" onclick="selectLayer(3,this)">
+            <div class="layer-icon">🧠</div>
+            <div><div class="layer-name">Feed-Forward Network × 48</div><div class="layer-desc">1600 → 6400 → 1600 con GELU activation</div></div>
+            <div class="layer-params">48 × 2 × 6400×1600<br>= 983M</div>
+          </div>
+          <div class="layer" style="--lc:#22d3ee" onclick="selectLayer(4,this)">
+            <div class="layer-icon">⚖️</div>
+            <div><div class="layer-name">Layer Normalization × 97</div><div class="layer-desc">Pre-norm antes de cada sub-capa (γ, β por capa)</div></div>
+            <div class="layer-params">97 × 2 × 1600<br>= 310K</div>
+          </div>
+          <div class="layer" style="--lc:#10e8c8" onclick="selectLayer(5,this)">
+            <div class="layer-icon">🎯</div>
+            <div><div class="layer-name">LM Head (Output Projection)</div><div class="layer-desc">1600 → 50,257 logits (comparte pesos con embedding)</div></div>
+            <div class="layer-params">Shared weights<br>≈ 0M extra</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="detail-panel" id="detailPanel">
+          <div class="dp-title">🔤 Token Embedding Layer</div>
+          <div class="dp-text">La primera capa convierte cada token (subpalabra BPE) en un vector denso de 1600 dimensiones. La matriz de embedding E ∈ ℝ^(50,257 × 1600) contiene 80.4 millones de parámetros aprendibles.</div>
+          <div class="dp-formula">
+# Token Embedding
+E = nn.Embedding(50257, 1600)
+
+# Para cada token id t_i:
+x_i = E[t_i]  # vector de 1600 dims
+
+# Posición añadida:
+h_0 = x_i + P[position_i]
+
+# P ∈ ℝ^(1024 × 1600) aprendido</div>
+          <div class="dp-tags"><span class="dp-tag">LOOKUP TABLE</span><span class="dp-tag">50,257 TOKENS</span><span class="dp-tag">BPE VOCAB</span><span class="dp-tag">80.4M PARAMS</span></div>
+        </div>
+        <div style="margin-top:1.2rem">
+          <div class="canvas-box">
+            <div class="canvas-label">FLUJO DE DATOS A TRAVÉS DE UN BLOQUE TRANSFORMER</div>
+            <canvas class="diagram" id="blockCanvas" height="320"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ ATTENTION DEMO ══ -->
+<section class="attn-section">
+  <div class="wrap">
+    <div class="s-chip">Mecanismo de Atención</div>
+    <h2 class="s-h">Self-Attention Interactivo</h2>
+    <p class="s-p">El mecanismo de atención permite que cada token "observe" todos los tokens anteriores con diferente peso. Haz clic en un token para ver su mapa de atención.</p>
+    <div class="attn-demo">
+      <div class="attn-topbar">
+        <div class="attn-dot" style="background:#ff5f57"></div>
+        <div class="attn-dot" style="background:#febc2e"></div>
+        <div class="attn-dot" style="background:#28c840"></div>
+        <div class="attn-title">VISUALIZADOR DE ATENCIÓN · CABEZA 1 DE 25</div>
+      </div>
+      <div class="attn-body">
+        <div class="attn-left">
+          <div class="attn-label-sm">Haz clic en un token</div>
+          <div class="attn-sentence" id="attnSentence"></div>
+          <div class="attn-label-sm" style="margin-top:1rem">Mapa de calor (Softmax Attention)</div>
+          <div class="attn-heat" id="attnHeat"></div>
+          <div class="attn-label-sm" style="margin-top:.8rem">Fórmula</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--g1);background:rgba(16,232,200,.05);border:1px solid rgba(16,232,200,.12);border-radius:6px;padding:.6rem .9rem;line-height:1.9">
+            Attention(Q,K,V) =<br>
+            softmax(QKᵀ/√d_k) · V<br>
+            d_k = 64 (dim por cabeza)
+          </div>
+        </div>
+        <div class="attn-right">
+          <div class="attn-label-sm">Explicación del mecanismo</div>
+          <div class="attn-explain" id="attnExplain">
+            <p>Selecciona un token para ver cómo atiende a los tokens anteriores en el contexto.</p>
+            <br>
+            <p>En <strong style="color:white">GPT-2 XL</strong> existen <strong style="color:var(--g1)">25 cabezas de atención</strong> por capa, cada una captura diferentes relaciones lingüísticas:</p>
+            <br>
+            <ul style="padding-left:1.2rem;line-height:2">
+              <li>Cabezas sintácticas (sujeto-verbo)</li>
+              <li>Cabezas de correferencia</li>
+              <li>Cabezas posicionales</li>
+              <li>Cabezas semánticas</li>
+            </ul>
+          </div>
+          <div style="margin-top:1.5rem">
+            <div class="attn-label-sm">Dimensiones por cabeza</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem">
+              <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;padding:.7rem;text-align:center">
+                <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">d_model</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;color:white;font-weight:700">1600</div>
+              </div>
+              <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;padding:.7rem;text-align:center">
+                <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">d_head</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;color:white;font-weight:700">64</div>
+              </div>
+              <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;padding:.7rem;text-align:center">
+                <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">n_heads</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;color:var(--g1);font-weight:700">25</div>
+              </div>
+              <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;padding:.7rem;text-align:center">
+                <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">context</div>
+                <div style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;color:var(--g3);font-weight:700">1024</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ PARAMS ══ -->
+<section class="params-section section">
+  <div class="wrap">
+    <div class="s-chip">Distribución de Parámetros</div>
+    <h2 class="s-h">Los 2.5 Mil Millones de Parámetros</h2>
+    <p class="s-p">¿Dónde viven los 2.5B de parámetros de GPT-2 XL? La mayoría están en las proyecciones de atención y las redes feed-forward de las 48 capas.</p>
+    <div class="params-grid" id="paramsGrid">
+      <div class="param-card" style="--pc:#10e8c8">
+        <div class="pc-icon">🔤</div>
+        <div class="pc-val">80.4M</div>
+        <div class="pc-label">Token Embeddings</div>
+        <div class="pc-bar"><div class="pc-fill" style="width:32%"></div></div>
+        <div class="pc-desc">50,257 tokens × 1,600 dims. Vocabulario BPE compartido con la capa de salida.</div>
+      </div>
+      <div class="param-card" style="--pc:#f59e0b">
+        <div class="pc-icon">📍</div>
+        <div class="pc-val">1.6M</div>
+        <div class="pc-label">Positional Embeddings</div>
+        <div class="pc-bar"><div class="pc-fill" style="width:1%"></div></div>
+        <div class="pc-desc">1024 posiciones × 1,600 dims. Aprendido (no sinusoidal como en el Transformer original).</div>
+      </div>
+      <div class="param-card" style="--pc:#7c3aed">
+        <div class="pc-icon">🔀</div>
+        <div class="pc-val">921M</div>
+        <div class="pc-label">Atención (48 capas)</div>
+        <div class="pc-bar"><div class="pc-fill" style="width:78%"></div></div>
+        <div class="pc-desc">Q, K, V proyecciones (3 × 1600 × 1600) + proyección de salida. 19.2M por capa.</div>
+      </div>
+      <div class="param-card" style="--pc:#ec4899">
+        <div class="pc-icon">🧠</div>
+        <div class="pc-val">983M</div>
+        <div class="pc-label">Feed-Forward (48 capas)</div>
+        <div class="pc-bar"><div class="pc-fill" style="width:83%"></div></div>
+        <div class="pc-desc">Expansión 4× (1600→6400→1600) con GELU. 20.5M por capa. El mayor componente individual.</div>
+      </div>
+      <div class="param-card" style="--pc:#22d3ee">
+        <div class="pc-icon">⚖️</div>
+        <div class="pc-val">310K</div>
+        <div class="pc-label">Layer Norm (97 capas)</div>
+        <div class="pc-bar"><div class="pc-fill" style="width:0.1%"></div></div>
+        <div class="pc-desc">γ y β por cada dimensión. Pre-normalization: antes de atención y FFN en cada bloque.</div>
+      </div>
+      <div class="param-card" style="--pc:#10e8c8">
+        <div class="pc-icon">🎯</div>
+        <div class="pc-val">~0</div>
+        <div class="pc-label">LM Head Output</div>
+        <div class="pc-bar"><div class="pc-fill" style="width:0%"></div></div>
+        <div class="pc-desc">Comparte pesos con Token Embedding (weight tying). No añade parámetros extra.</div>
+      </div>
+    </div>
+    <div style="margin-top:2rem;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.5rem;backdrop-filter:blur(12px);max-width:900px;margin-left:auto;margin-right:auto">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.18em;color:var(--muted);margin-bottom:1rem;text-transform:uppercase">Distribución Visual de 2.5B Parámetros</div>
+      <canvas id="paramChart" style="width:100%;height:60px;display:block"></canvas>
+      <div style="display:flex;gap:1.5rem;margin-top:.8rem;flex-wrap:wrap;justify-content:center">
+        <div style="display:flex;align-items:center;gap:.4rem"><div style="width:12px;height:12px;border-radius:2px;background:#7c3aed"></div><span style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">FFN 39%</span></div>
+        <div style="display:flex;align-items:center;gap:.4rem"><div style="width:12px;height:12px;border-radius:2px;background:#ec4899"></div><span style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">Atención 37%</span></div>
+        <div style="display:flex;align-items:center;gap:.4rem"><div style="width:12px;height:12px;border-radius:2px;background:#10e8c8"></div><span style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">Embeddings 3.3%</span></div>
+        <div style="display:flex;align-items:center;gap:.4rem"><div style="width:12px;height:12px;border-radius:2px;background:#333"></div><span style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted)">LayerNorm &lt;0.01%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ TOKENIZER ══ -->
+<section class="token-section">
+  <div class="wrap">
+    <div class="s-chip">Tokenización BPE</div>
+    <h2 class="s-h">Cómo GPT-2 Divide el Texto</h2>
+    <p class="s-p">GPT-2 usa Byte-Pair Encoding (BPE) con 50,257 tokens. Las palabras comunes son un solo token; las raras se dividen en subpalabras. Prueba el tokenizador simulado:</p>
+    <div class="token-demo">
+      <div style="display:flex;gap:.8rem;align-items:flex-end;margin-bottom:1rem;flex-wrap:wrap;justify-content:center">
+        <div style="flex:1;max-width:600px">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted);margin-bottom:.4rem;letter-spacing:.15em">TEXTO DE ENTRADA</div>
+          <textarea id="tokenInput" rows="2" placeholder="Escribe texto en inglés o español...">The transformer architecture revolutionized natural language processing in 2017.</textarea>
+        </div>
+        <button class="token-btn" onclick="tokenize()">TOKENIZAR ▶</button>
+      </div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--muted);margin-bottom:.4rem;letter-spacing:.15em">TOKENS GENERADOS</div>
+      <div class="token-output" id="tokenOutput">
+        <span style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:.7rem">Haz clic en TOKENIZAR para ver los tokens</span>
+      </div>
+      <div class="tok-stat" id="tokStat"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ FORWARD PASS ══ -->
+<section class="forward-section section">
+  <div class="wrap">
+    <div class="s-chip">Paso Hacia Adelante</div>
+    <h2 class="s-h">El Viaje de un Token por GPT-2</h2>
+    <p class="s-p">Desde el texto crudo hasta el token predicho: 8 etapas a través de 48 capas Transformer.</p>
+    <div class="forward-steps">
+      <div class="fstep">
+        <div class="fstep-num">01</div>
+        <div class="fstep-icon">🔤</div>
+        <div class="fstep-body">
+          <div class="fstep-title">Tokenización BPE → IDs enteros</div>
+          <div class="fstep-desc">El texto se convierte en IDs de tokens usando el vocabulario BPE de 50,257 entradas. "unbelievable" → [391, 2197, 494] (3 tokens).</div>
+          <div class="fstep-code">input_ids = tokenizer.encode("The cat sat") # → [464, 3797, 3332]</div>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="fstep-num">02</div>
+        <div class="fstep-icon">🎯</div>
+        <div class="fstep-body">
+          <div class="fstep-title">Embedding Lookup + Positional Encoding</div>
+          <div class="fstep-desc">Cada ID se convierte en un vector de 1600 dims (lookup table). Se suma el embedding posicional aprendido según la posición en la secuencia.</div>
+          <div class="fstep-code">h = token_embedding[ids] + position_embedding[positions]
+# h.shape = (batch, seq_len, 1600)</div>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="fstep-num">03</div>
+        <div class="fstep-icon">⚖️</div>
+        <div class="fstep-body">
+          <div class="fstep-title">Layer Normalization (Pre-Norm)</div>
+          <div class="fstep-desc">Antes de cada sub-capa, se normaliza la activación. GPT-2 usa Pre-LN para estabilidad en entrenamiento. γ y β son parámetros aprendibles por dimensión.</div>
+          <div class="fstep-code">h_norm = LayerNorm(h, gamma, beta)
+# h_norm = (h - mean(h)) / std(h) * γ + β</div>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="fstep-num">04</div>
+        <div class="fstep-icon">🔀</div>
+        <div class="fstep-body">
+          <div class="fstep-title">Multi-Head Causal Self-Attention</div>
+          <div class="fstep-desc">25 cabezas en paralelo, cada una con Q, K, V de 64 dims. La máscara causal evita que el token i atienda a tokens futuros j > i. Resultado proyectado de vuelta a 1600 dims.</div>
+          <div class="fstep-code">Q = h_norm @ W_Q  # (seq, 1600) → (seq, 1600)
+K = h_norm @ W_K  # idem
+V = h_norm @ W_V  # idem
+# Reshape a (seq, 25, 64) por cabeza:
+attn = softmax(Q@Kᵀ/8 + causal_mask) @ V
+h = h + attn @ W_O  # residual connection</div>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="fstep-num">05</div>
+        <div class="fstep-icon">🧠</div>
+        <div class="fstep-body">
+          <div class="fstep-title">Feed-Forward Network con GELU</div>
+          <div class="fstep-desc">Red de 2 capas: expansión 4× (1600→6400) con activación GELU, luego proyección de vuelta a 1600. GELU es más suave que ReLU para el lenguaje.</div>
+          <div class="fstep-code">h_norm2 = LayerNorm(h)
+ffn_out = GELU(h_norm2 @ W1 + b1) @ W2 + b2
+# W1: (1600, 6400), W2: (6400, 1600)
+h = h + ffn_out  # residual connection</div>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="fstep-num">06</div>
+        <div class="fstep-icon">🔁</div>
+        <div class="fstep-body">
+          <div class="fstep-title">× 48 Repetir el bloque Transformer</div>
+          <div class="fstep-desc">Los pasos 3-5 se repiten 48 veces (capas). Las conexiones residuales garantizan flujo de gradiente. La información se refina progresivamente en cada capa.</div>
+          <div class="fstep-code">for layer in range(48):
+    h = transformer_block(h)  # atención + FFN</div>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="fstep-num">07</div>
+        <div class="fstep-icon">📊</div>
+        <div class="fstep-body">
+          <div class="fstep-title">Layer Norm Final + LM Head → Logits</div>
+          <div class="fstep-desc">Normalización final. Proyección a 50,257 logits (uno por token del vocabulario). Comparte pesos con la matriz de embedding inicial (weight tying).</div>
+          <div class="fstep-code">h = LayerNorm(h)  # normalización final
+logits = h @ token_embedding.T  # (seq, 50257)
+# Logits del último token → distribución del siguiente</div>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="fstep-num">08</div>
+        <div class="fstep-icon">🎲</div>
+        <div class="fstep-body">
+          <div class="fstep-title">Sampling: Temperatura, Top-k, Top-p</div>
+          <div class="fstep-desc">Los logits se convierten en probabilidades con softmax. La temperatura controla aleatoriedad. Top-k/Top-p filtran candidatos improbables antes de muestrear.</div>
+          <div class="fstep-code">probs = softmax(logits[-1] / temperature)
+probs = top_p_filter(probs, p=0.9)   # nucleus
+next_token = sample(probs)            # muestrear</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ ALGORITHMS ══ -->
+<section class="algo-section">
+  <div class="wrap">
+    <div class="s-chip">Algoritmos Clave</div>
+    <h2 class="s-h">Los Algoritmos que Usa GPT-2</h2>
+    <p class="s-p">GPT-2 combina múltiples técnicas algorítmicas para aprender y generar texto a escala de 2.5B parámetros.</p>
+    <div class="algo-grid">
+      <div class="algo-card" style="--ac:#10e8c8">
+        <div class="ac-icon">⚡</div>
+        <div class="ac-title">Scaled Dot-Product Attention</div>
+        <div class="ac-badge">CORE ALGORITHM</div>
+        <div class="ac-desc">El corazón de cada capa. Calcula similitudes entre todos los pares de tokens con matrices Q, K, V. La escala 1/√d_k evita gradientes que desaparecen.</div>
+        <div class="ac-formula">Attention(Q,K,V) = softmax(QKᵀ/√64) · V
+O(n²·d) por secuencia de longitud n</div>
+      </div>
+      <div class="algo-card" style="--ac:#f59e0b">
+        <div class="ac-icon">🔣</div>
+        <div class="ac-title">Byte-Pair Encoding (BPE)</div>
+        <div class="ac-badge">TOKENIZATION</div>
+        <div class="ac-desc">Algoritmo de compresión adaptado para tokenización. Combina iterativamente los pares de bytes más frecuentes. 50,257 merges desde caracteres individuales.</div>
+        <div class="ac-formula">Corpus → char pairs frecuentes → merge
+50,000 operaciones BPE → vocabulario final</div>
+      </div>
+      <div class="algo-card" style="--ac:#7c3aed">
+        <div class="ac-icon">📉</div>
+        <div class="ac-title">Adam Optimizer (AdamW)</div>
+        <div class="ac-badge">TRAINING</div>
+        <div class="ac-desc">Optimizador adaptativo con estimaciones de primer y segundo momento del gradiente. Weight decay desacoplado (AdamW) para regularización. LR scheduling con warmup.</div>
+        <div class="ac-formula">m_t = β₁m_{t-1} + (1-β₁)∇L
+v_t = β₂v_{t-1} + (1-β₂)∇L²
+θ = θ - α·m̂_t/(√v̂_t + ε)</div>
+      </div>
+      <div class="algo-card" style="--ac:#ec4899">
+        <div class="ac-icon">📊</div>
+        <div class="ac-title">GELU Activation</div>
+        <div class="ac-badge">NON-LINEARITY</div>
+        <div class="ac-desc">Gaussian Error Linear Unit. Más suave que ReLU, permite gradientes pequeños en zona negativa. Empíricamente superior en modelos de lenguaje.</div>
+        <div class="ac-formula">GELU(x) = x · Φ(x)
+≈ 0.5x(1 + tanh(√(2/π)(x + 0.044715x³)))</div>
+      </div>
+      <div class="algo-card" style="--ac:#22d3ee">
+        <div class="ac-icon">🌡️</div>
+        <div class="ac-title">Temperature + Top-p Sampling</div>
+        <div class="ac-badge">DECODING</div>
+        <div class="ac-desc">Temperature escala los logits antes del softmax. Top-p (nucleus) selecciona el conjunto mínimo de tokens cuya probabilidad acumulada ≥ p, evitando tokens improbables.</div>
+        <div class="ac-formula">p_i = softmax(logits/T)
+Top-p: tokens s.t. Σp_i ≥ 0.9
+sample from renormalized distribution</div>
+      </div>
+      <div class="algo-card" style="--ac:#f59e0b">
+        <div class="ac-icon">🔢</div>
+        <div class="ac-title">Causal Language Modeling</div>
+        <div class="ac-badge">OBJECTIVE</div>
+        <div class="ac-desc">Entrenamiento autoregresivo: predecir el siguiente token dado todos los anteriores. Sin necesidad de etiquetas (self-supervised). Aprende de 40GB de texto web (WebText).</div>
+        <div class="ac-formula">L = -Σ log P(token_t | token_{&lt;t}; θ)
+Training: 40GB WebText, 1.5M docs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ INFERENCE DEMO ══ -->
+<section class="infer-section">
+  <div class="wrap">
+    <div class="s-chip">Inferencia en Tiempo Real</div>
+    <h2 class="s-h">Simulador de Generación GPT-2</h2>
+    <p class="s-p">Experimenta con los hiperparámetros de decodificación: temperatura, top-p y longitud. El modelo genera token a token de forma autoregresiva.</p>
+    <div class="infer-wrap">
+      <div class="infer-bar">
+        <div class="attn-dot" style="background:#ff5f57"></div>
+        <div class="attn-dot" style="background:#febc2e"></div>
+        <div class="attn-dot" style="background:#28c840"></div>
+        <div class="attn-title">GPT-2 XL · INFERENCIA SIMULADA · AUTOREGRESIVO</div>
+      </div>
+      <div class="infer-body">
+        <div class="infer-left">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase">Prompt de entrada</div>
+          <textarea class="infer-prompt" id="inferPrompt" rows="3">The future of artificial intelligence is</textarea>
+          <div class="slider-wrap">
+            <div class="slider-lbl">Temperatura</div>
+            <input type="range" min="1" max="20" value="8" id="tempSlider" oninput="document.getElementById('tempVal').textContent=(this.value/10).toFixed(1)">
+            <div class="slider-val" id="tempVal">0.8</div>
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-lbl">Top-p</div>
+            <input type="range" min="1" max="10" value="9" id="topPSlider" oninput="document.getElementById('topPVal').textContent=(this.value/10).toFixed(1)">
+            <div class="slider-val" id="topPVal">0.9</div>
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-lbl">Max tokens</div>
+            <input type="range" min="5" max="50" value="20" id="maxTokSlider" oninput="document.getElementById('maxTokVal').textContent=this.value">
+            <div class="slider-val" id="maxTokVal">20</div>
+          </div>
+          <div class="infer-controls">
+            <button class="gen-btn" onclick="generateText()">▶ GENERAR</button>
+            <button class="token-btn" onclick="stopGeneration()">⏹ PARAR</button>
+          </div>
+        </div>
+        <div class="infer-right">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--muted);margin-bottom:.6rem;text-transform:uppercase">Texto generado</div>
+          <div class="output-box" id="outputBox">
+            <span style="color:var(--muted)">La generación aparecerá aquí...</span>
+          </div>
+          <div class="token-prob" id="tokenProb" style="display:none">
+            <div class="prob-title">PROBABILIDADES TOP-5 SIGUIENTE TOKEN</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ COMPARE ══ -->
+<section class="compare-section">
+  <div class="wrap">
+    <div class="s-chip">Comparativa Técnica</div>
+    <h2 class="s-h">GPT-2 vs Familia GPT</h2>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Modelo</th><th>Parámetros</th><th>Capas</th><th>d_model</th><th>Cabezas</th><th>Contexto</th><th>Año</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>GPT-2 Small</td><td>117M</td><td>12</td><td>768</td><td>12</td><td>1024</td><td>2019</td></tr>
+        <tr><td>GPT-2 Medium</td><td>345M</td><td>24</td><td>1024</td><td>16</td><td>1024</td><td>2019</td></tr>
+        <tr><td>GPT-2 Large</td><td>774M</td><td>36</td><td>1280</td><td>20</td><td>1024</td><td>2019</td></tr>
+        <tr class="highlight-row">
+          <td>GPT-2 XL <span class="badge-gpt2">★ ESTE</span></td><td>1.5B (2.5B full)</td><td>48</td><td>1600</td><td>25</td><td>1024</td><td>2019</td>
+        </tr>
+        <tr><td>GPT-3</td><td>175B</td><td>96</td><td>12,288</td><td>96</td><td>2048</td><td>2020</td></tr>
+        <tr><td>ChatGPT (est.)</td><td>>175B</td><td>96+</td><td>12,288</td><td>96</td><td>4096</td><td>2022</td></tr>
+        <tr><td>GPT-4 (est.)</td><td>>1T</td><td>—</td><td>—</td><td>—</td><td>128K</td><td>2023</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══ TIMELINE ══ -->
+<section class="tl-section section">
+  <div class="wrap">
+    <div class="s-chip">Historia</div>
+    <h2 class="s-h">Cronología del Transformer al GPT-2</h2>
+    <div class="tl-list">
+      <div class="tl-item">
+        <div class="tl-year">2017</div>
+        <div class="tl-dot" style="background:var(--g5);box-shadow:0 0 10px var(--g5)"></div>
+        <div class="tl-card"><h4>⚡ "Attention Is All You Need" — Vaswani et al.</h4><p>Google Brain introduce la arquitectura Transformer completa: encoder-decoder con multi-head attention. Elimina las recurrencias de RNN/LSTM. Base de toda la serie GPT.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2018</div>
+        <div class="tl-dot" style="background:var(--g3);box-shadow:0 0 10px var(--g3)"></div>
+        <div class="tl-card"><h4>🔵 GPT-1 (117M) — OpenAI</h4><p>Primer GPT: Transformer Decoder preentrenado con 117M parámetros en BooksCorpus. Demuestra que el preentrenamiento no supervisado + fine-tuning supera modelos específicos de tarea.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2018</div>
+        <div class="tl-dot" style="background:var(--g3);box-shadow:0 0 10px var(--g3)"></div>
+        <div class="tl-card"><h4>🟢 BERT — Google</h4><p>Bidirectional Encoder. Preentrenamiento con masked LM. Domina benchmarks NLP. A diferencia de GPT, usa Encoder bidireccional (no autoregresivo). Diferente paradigma.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2019</div>
+        <div class="tl-dot" style="background:var(--g2);box-shadow:0 0 15px var(--g2);width:16px;height:16px;margin-top:.85rem"></div>
+        <div class="tl-card" style="border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.05)"><h4>⭐ GPT-2 (1.5B → 2.5B config) — OpenAI</h4><p>Escala 10× GPT-1. WebText dataset (40GB). Zero-shot learning emergente. OpenAI inicialmente retiene el modelo completo por "razones de seguridad". Demostración del poder del escalado puro.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2020</div>
+        <div class="tl-dot"></div>
+        <div class="tl-card"><h4>🔴 GPT-3 (175B) — OpenAI</h4><p>Escala 100× GPT-2. Few-shot learning sin fine-tuning. API comercial. Primer modelo con capacidades emergentes genuinas en razonamiento matemático y traducción.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2022</div>
+        <div class="tl-dot" style="background:var(--g4);box-shadow:0 0 10px var(--g4)"></div>
+        <div class="tl-card"><h4>💬 ChatGPT + RLHF — OpenAI</h4><p>GPT-3.5 fine-tuned con Reinforcement Learning from Human Feedback (RLHF). Alinea el modelo con instrucciones humanas. 1 millón de usuarios en 5 días.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">2023</div>
+        <div class="tl-dot" style="background:var(--g1);box-shadow:0 0 10px var(--g1)"></div>
+        <div class="tl-card"><h4>🚀 GPT-4 — OpenAI</h4><p>Multimodal (texto + imagen). Estimado >1T parámetros con Mixture of Experts. 128K tokens de contexto. Capacidades de razonamiento próximas a expertos humanos en múltiples dominios.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>GPT-2 · <strong>Radford et al., OpenAI 2019</strong> · "Language Models are Unsupervised Multitask Learners"</p>
+  <p>Arquitectura Transformer · Vaswani et al. 2017 · BPE Tokenization · Causal Language Modeling</p>
+  <p style="margin-top:.4rem">Experiencia didáctica interactiva · HTML5 · Canvas API · JavaScript Vanilla · Sin dependencias</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   MODAL SYSTEM: SECCIÓN AISLADA
+═══════════════════════════════════════════ */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalClose = document.getElementById('modalClose');
+const modalTitle = document.getElementById('modalTitle');
+const modalSubtitle = document.getElementById('modalSubtitle');
+const modalBody = document.getElementById('modalBody');
+
+// Contenido de cada sección (enriquecido)
+const sectionContent = {
+  introduccion: {
+    title: '🌌 Introducción a GPT-2',
+    subtitle: 'El modelo que cambió las reglas del juego en NLP',
+    body: `
+      <div class="wrap">
+        <p class="s-p" style="margin:0 auto 2rem">
+          <strong style="color:var(--g1)">GPT-2 (Generative Pre-trained Transformer 2)</strong> es un modelo de lenguaje autoregresivo desarrollado por OpenAI en 2019. 
+          Con <span style="color:var(--g2)">2.5 mil millones de parámetros</span> en su configuración más grande (XL), 
+          demostró capacidades emergentes de <em>zero-shot learning</em> que sorprendieron a la comunidad científica.
+        </p>
+        
+        <!-- 🖼️ IMAGEN BASE64 #1: PORTADA GPT-2
+             PASO 1: Convertir imagen a Base64 usando https://www.base64-image.de/ o https://base64.guru/converter/encode/image
+             PASO 2: Reemplazar 'image/png;base64,...' con tu string Base64 real (puede ser muy largo)
+             PASO 3: Ajustar width/height según necesidad
+             UBICACIÓN: <img src="data:image/png;base64,REEMPLAZAR_AQUI" alt="Portada GPT-2" style="max-width:100%;border-radius:12px">
+             CONSEJO: Para imágenes grandes, considera comprimir primero con TinyPNG
+        -->
+        <div class="base64-img-placeholder">
+          🖼️ IMAGEN BASE64 #1: Portada GPT-2<br>
+          Reemplaza este placeholder con:<br>
+          &lt;img src="image/png;base64,TU_STRING_BASE64_AQUI" alt="Portada"&gt;
+        </div>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin:2rem 0">
+          <div style="background:rgba(16,232,200,0.08);border:1px solid var(--border);border-radius:12px;padding:1.2rem">
+            <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.4rem">PARÁMETROS</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:white">2.5B</div>
+          </div>
+          <div style="background:rgba(124,58,237,0.08);border:1px solid var(--border);border-radius:12px;padding:1.2rem">
+            <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.4rem">CAPAS</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:white">48</div>
+          </div>
+          <div style="background:rgba(245,158,11,0.08);border:1px solid var(--border);border-radius:12px;padding:1.2rem">
+            <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.4rem">CONTEXTO</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:white">1024 tokens</div>
+          </div>
+        </div>
+        
+        <p class="s-p">
+          Lo revolucionario de GPT-2 no fue solo su escala, sino su capacidad para realizar tareas 
+          <strong>sin fine-tuning específico</strong>: traducción, resumen, respuesta a preguntas, 
+          generación de código y más, todo con el mismo modelo preentrenado.
+        </p>
+      </div>
+    `
+  },
+  
+  planos: {
+    title: '📐 Planos y Esquemas',
+    subtitle: 'Arquitectura Transformer desglosada capa por capa',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          GPT-2 sigue la arquitectura <strong>Transformer Decoder-only</strong>: 48 bloques apilados, 
+          cada uno con Multi-Head Self-Attention y Feed-Forward Network. 
+          Aquí visualizamos el flujo completo de datos.
+        </p>
+        
+        <!-- 🖼️ IMAGEN BASE64 #2: DIAGRAMA ARQUITECTURA
+             PASO 1: Exportar diagrama como PNG/JPG desde tu herramienta de diseño
+             PASO 2: Convertir a Base64 con https://www.base64-image.de/
+             PASO 3: Pegar el string resultante en src="image/png;base64,..."
+             UBICACIÓN: Reemplazar el div.placeholder con <img src="data:image/png;base64,TU_CODIGO">
+             NOTA: Para diagramas complejos, considera SVG en Base64 para mejor calidad
+        -->
+        <div class="base64-img-placeholder">
+          🖼️ IMAGEN BASE64 #2: Diagrama Arquitectura GPT-2<br>
+          &lt;img src="image/png;base64,TU_DIAGRAMA_BASE64" alt="Arquitectura"&gt;
+        </div>
+        
+        <div class="arch-grid" style="margin-top:2rem">
+          <div>
+            <div class="canvas-box">
+              <div class="canvas-label">FLUJO DE DATOS · GPT-2 XL</div>
+              <canvas class="diagram" id="archCanvasModal" height="420"></canvas>
+            </div>
+          </div>
+          <div>
+            <div class="layer-stack" id="layerStackModal">
+              <div class="layer" style="--lc:#10e8c8"><div class="layer-icon">🔤</div><div><div class="layer-name">Token Embedding</div><div class="layer-desc">50,257 tokens → 1600D</div></div><div class="layer-params">80.4M</div></div>
+              <div class="layer" style="--lc:#f59e0b"><div class="layer-icon">📍</div><div><div class="layer-name">Positional Encoding</div><div class="layer-desc">1024 posiciones aprendidas</div></div><div class="layer-params">1.6M</div></div>
+              <div class="layer" style="--lc:#7c3aed"><div class="layer-icon">🔀</div><div><div class="layer-name">Multi-Head Attention ×48</div><div class="layer-desc">25 cabezas, d_k=64</div></div><div class="layer-params">368M</div></div>
+              <div class="layer" style="--lc:#ec4899"><div class="layer-icon">🧠</div><div><div class="layer-name">Feed-Forward ×48</div><div class="layer-desc">1600→6400→1600, GELU</div></div><div class="layer-params">983M</div></div>
+              <div class="layer" style="--lc:#22d3ee"><div class="layer-icon">⚖️</div><div><div class="layer-name">Layer Norm ×97</div><div class="layer-desc">Pre-normalization</div></div><div class="layer-params">310K</div></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #3: BLOQUE TRANSFORMER DETALLADO
+             PASO 1: Crear diagrama del bloque Transformer con conexiones residuales
+             PASO 2: Convertir a Base64
+             PASO 3: Insertar en src del <img>
+             UBICACIÓN: Aquí abajo, reemplazar placeholder
+        -->
+        <div class="base64-img-placeholder" style="margin-top:2rem">
+          🖼️ IMAGEN BASE64 #3: Bloque Transformer Detallado<br>
+          &lt;img src="data:image/png;base64,TU_BLOQUE_BASE64" alt="Bloque Transformer"&gt;
+        </div>
+      </div>
+    `
+  },
+  
+  simulador: {
+    title: '⚡ Simulador de Generación',
+    subtitle: 'Genera texto con GPT-2 en tiempo real (simulado)',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          Ajusta los hiperparámetros y observa cómo GPT-2 genera texto token por token. 
+          <em>Nota: Esta es una simulación educativa; el modelo real requiere infraestructura especializada.</em>
+        </p>
+        
+        <div class="infer-wrap">
+          <div class="infer-bar">
+            <div class="attn-dot" style="background:#ff5f57"></div>
+            <div class="attn-dot" style="background:#febc2e"></div>
+            <div class="attn-dot" style="background:#28c840"></div>
+            <div class="attn-title">GPT-2 XL · SIMULADOR · AUTOREGRESIVO</div>
+          </div>
+          <div class="infer-body">
+            <div class="infer-left">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase">Prompt de entrada</div>
+              <textarea class="infer-prompt" id="inferPromptModal" rows="3">The future of artificial intelligence is</textarea>
+              <div class="slider-wrap">
+                <div class="slider-lbl">Temperatura</div>
+                <input type="range" min="1" max="20" value="8" id="tempSliderModal" oninput="document.getElementById('tempValModal').textContent=(this.value/10).toFixed(1)">
+                <div class="slider-val" id="tempValModal">0.8</div>
+              </div>
+              <div class="slider-wrap">
+                <div class="slider-lbl">Top-p</div>
+                <input type="range" min="1" max="10" value="9" id="topPSliderModal" oninput="document.getElementById('topPValModal').textContent=(this.value/10).toFixed(1)">
+                <div class="slider-val" id="topPValModal">0.9</div>
+              </div>
+              <div class="slider-wrap">
+                <div class="slider-lbl">Max tokens</div>
+                <input type="range" min="5" max="50" value="20" id="maxTokSliderModal" oninput="document.getElementById('maxTokValModal').textContent=this.value">
+                <div class="slider-val" id="maxTokValModal">20</div>
+              </div>
+              <div class="infer-controls">
+                <button class="gen-btn" onclick="generateTextModal()">▶ GENERAR</button>
+                <button class="token-btn" onclick="stopGenerationModal()">⏹ PARAR</button>
+              </div>
+            </div>
+            <div class="infer-right">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--muted);margin-bottom:.6rem;text-transform:uppercase">Texto generado</div>
+              <div class="output-box" id="outputBoxModal">
+                <span style="color:var(--muted)">La generación aparecerá aquí...</span>
+              </div>
+              <div class="token-prob" id="tokenProbModal" style="display:none">
+                <div class="prob-title">PROBABILIDADES TOP-5 SIGUIENTE TOKEN</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #4: EJEMPLO DE SALIDA GPT-2
+             PASO 1: Capturar ejemplo real de generación de GPT-2
+             PASO 2: Convertir imagen a Base64
+             PASO 3: Insertar en src
+             UBICACIÓN: Reemplazar este placeholder con tu imagen
+        -->
+        <div class="base64-img-placeholder" style="margin-top:2rem">
+          🖼️ IMAGEN BASE64 #4: Ejemplo de Texto Generado<br>
+          &lt;img src="image/png;base64,TU_EJEMPLO_BASE64" alt="Texto generado"&gt;
+        </div>
+      </div>
+    `
+  },
+  
+  'simulador-didactico': {
+    title: '🎓 Simulador Didáctico',
+    subtitle: 'Aprende el viaje de un token paso a paso',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          Sigue visualmente cómo un token recorre las 48 capas de GPT-2: desde su embedding inicial 
+          hasta la predicción del siguiente token. Cada paso incluye explicación y fórmula.
+        </p>
+        
+        <div class="forward-steps">
+          <div class="fstep">
+            <div class="fstep-num">01</div><div class="fstep-icon">🔤</div>
+            <div class="fstep-body">
+              <div class="fstep-title">Tokenización BPE → IDs</div>
+              <div class="fstep-desc">"unbelievable" → [391, 2197, 494] usando vocabulario de 50,257 tokens.</div>
+            </div>
+          </div>
+          <div class="fstep">
+            <div class="fstep-num">02</div><div class="fstep-icon">🎯</div>
+            <div class="fstep-body">
+              <div class="fstep-title">Embedding + Posición</div>
+              <div class="fstep-desc">Lookup table 50K×1600 + embedding posicional aprendido.</div>
+            </div>
+          </div>
+          <div class="fstep">
+            <div class="fstep-num">03</div><div class="fstep-icon">⚖️</div>
+            <div class="fstep-body">
+              <div class="fstep-title">LayerNorm Pre-Attn</div>
+              <div class="fstep-desc">Normalización para estabilidad: (h-μ)/σ × γ + β</div>
+            </div>
+          </div>
+          <div class="fstep">
+            <div class="fstep-num">04</div><div class="fstep-icon">🔀</div>
+            <div class="fstep-body">
+              <div class="fstep-title">Multi-Head Attention</div>
+              <div class="fstep-desc">25 cabezas, máscara causal, softmax(QKᵀ/√64)·V</div>
+            </div>
+          </div>
+          <div class="fstep">
+            <div class="fstep-num">05</div><div class="fstep-icon">🧠</div>
+            <div class="fstep-body">
+              <div class="fstep-title">Feed-Forward GELU</div>
+              <div class="fstep-desc">Expansión 4×: 1600→6400→1600 con activación GELU</div>
+            </div>
+          </div>
+          <div class="fstep">
+            <div class="fstep-num">06</div><div class="fstep-icon">🔁</div>
+            <div class="fstep-body">
+              <div class="fstep-title">×48 Repetición</div>
+              <div class="fstep-desc">Conexiones residuales permiten flujo de gradiente estable</div>
+            </div>
+          </div>
+          <div class="fstep">
+            <div class="fstep-num">07</div><div class="fstep-icon">📊</div>
+            <div class="fstep-body">
+              <div class="fstep-title">LM Head → Logits</div>
+              <div class="fstep-desc">Proyección a 50,257 logits con weight tying</div>
+            </div>
+          </div>
+          <div class="fstep">
+            <div class="fstep-num">08</div><div class="fstep-icon">🎲</div>
+            <div class="fstep-body">
+              <div class="fstep-title">Sampling</div>
+              <div class="fstep-desc">Temperatura, top-p, top-k para control de creatividad</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #5: ANIMACIÓN PASO A PASO
+             PASO 1: Crear secuencia de frames o GIF educativo
+             PASO 2: Convertir a Base64 (para GIF: image/gif;base64,...)
+             PASO 3: Insertar en src
+             UBICACIÓN: Aquí
+        -->
+        <div class="base64-img-placeholder" style="margin:2rem auto">
+          🖼️ IMAGEN BASE64 #5: Animación Paso a Paso<br>
+          &lt;img src="image/gif;base64,TU_ANIMACION_BASE64" alt="Animación"&gt;
+        </div>
+      </div>
+    `
+  },
+  
+  algoritmo: {
+    title: '🔢 Algoritmos Clave',
+    subtitle: 'Las matemáticas detrás de la magia',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          GPT-2 combina algoritmos sofisticados para aprender y generar lenguaje a escala. 
+          Aquí desglosamos los más importantes con sus fórmulas.
+        </p>
+        
+        <div class="algo-grid">
+          <div class="algo-card" style="--ac:#10e8c8">
+            <div class="ac-icon">⚡</div>
+            <div class="ac-title">Scaled Dot-Product Attention</div>
+            <div class="ac-badge">CORE</div>
+            <div class="ac-desc">Calcula similitudes entre tokens con matrices Q, K, V. La escala 1/√d_k estabiliza gradientes.</div>
+            <div class="ac-formula">Attention(Q,K,V) = softmax(QKᵀ/√64) · V</div>
+          </div>
+          <div class="algo-card" style="--ac:#f59e0b">
+            <div class="ac-icon">🔣</div>
+            <div class="ac-title">Byte-Pair Encoding</div>
+            <div class="ac-badge">TOKENIZACIÓN</div>
+            <div class="ac-desc">Algoritmo de compresión adaptado: merge iterativo de pares frecuentes. 50,257 tokens finales.</div>
+            <div class="ac-formula">Corpus → pairs frecuentes → merge → vocabulario</div>
+          </div>
+          <div class="algo-card" style="--ac:#7c3aed">
+            <div class="ac-icon">📉</div>
+            <div class="ac-title">AdamW Optimizer</div>
+            <div class="ac-badge">ENTRENAMIENTO</div>
+            <div class="ac-desc">Optimizador adaptativo con weight decay desacoplado. LR scheduling con warmup.</div>
+            <div class="ac-formula">θ = θ - α·m̂_t/(√v̂_t + ε) - λ·θ</div>
+          </div>
+          <div class="algo-card" style="--ac:#ec4899">
+            <div class="ac-icon">📊</div>
+            <div class="ac-title">GELU Activation</div>
+            <div class="ac-badge">NO-LINEALIDAD</div>
+            <div class="ac-desc">Gaussian Error Linear Unit: más suave que ReLU, mejor para lenguaje.</div>
+            <div class="ac-formula">GELU(x) ≈ 0.5x(1 + tanh(√(2/π)(x + 0.044715x³)))</div>
+          </div>
+          <div class="algo-card" style="--ac:#22d3ee">
+            <div class="ac-icon">🌡️</div>
+            <div class="ac-title">Top-p Sampling</div>
+            <div class="ac-badge">DECODING</div>
+            <div class="ac-desc">Nucleus sampling: selecciona tokens mínimos cuya probabilidad acumulada ≥ p.</div>
+            <div class="ac-formula">Top-p: {t | Σ P(t) ≥ 0.9}, sample renormalizado</div>
+          </div>
+          <div class="algo-card" style="--ac:#f59e0b">
+            <div class="ac-icon">🔢</div>
+            <div class="ac-title">Causal LM Objective</div>
+            <div class="ac-badge">OBJETIVO</div>
+            <div class="ac-desc">Predecir token t dado tokens &lt;t. Self-supervised en 40GB de WebText.</div>
+            <div class="ac-formula">L = -Σ log P(token_t | token_{&lt;t}; θ)</div>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #6: FÓRMULAS MATEMÁTICAS
+             PASO 1: Crear imagen con fórmulas en LaTeX renderizado
+             PASO 2: Exportar como PNG de alta resolución
+             PASO 3: Convertir a Base64
+             UBICACIÓN: Reemplazar placeholder
+        -->
+        <div class="base64-img-placeholder" style="margin:2rem auto">
+          🖼️ IMAGEN BASE64 #6: Fórmulas Matemáticas Detalladas<br>
+          &lt;img src="image/png;base64,TU_FORMULAS_BASE64" alt="Fórmulas"&gt;
+        </div>
+      </div>
+    `
+  },
+  
+  hardware: {
+    title: '💻 Hardware y Requisitos',
+    subtitle: 'La infraestructura detrás de los 2.5B parámetros',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          Entrenar GPT-2 XL requirió recursos computacionales masivos. Aquí detallamos las especificaciones 
+          y optimizaciones que hicieron posible este modelo.
+        </p>
+        
+        <div class="hardware-grid">
+          <div class="hardware-card">
+            <h4>🖥️ Entrenamiento</h4>
+            <div class="hardware-spec"><span>GPUs</span><span>32× V100 32GB</span></div>
+            <div class="hardware-spec"><span>Tiempo</span><span>~1 mes</span></div>
+            <div class="hardware-spec"><span>Dataset</span><span>40GB WebText</span></div>
+            <div class="hardware-spec"><span>Batch Size</span><span>512 secuencias</span></div>
+            <div class="hardware-spec"><span>LR</span><span>6.25e-4 con warmup</span></div>
+          </div>
+          <div class="hardware-card">
+            <h4>🚀 Inferencia</h4>
+            <div class="hardware-spec"><span>GPU mínima</span><span>RTX 2080 Ti (11GB)</span></div>
+            <div class="hardware-spec"><span>RAM</span><span>16GB+ recomendados</span></div>
+            <div class="hardware-spec"><span>Latencia</span><span>~200ms/token</span></div>
+            <div class="hardware-spec"><span>Throughput</span><span>~50 tokens/seg</span></div>
+            <div class="hardware-spec"><span>Optimización</span><span>FP16, ONNX, TensorRT</span></div>
+          </div>
+          <div class="hardware-card">
+            <h4>⚡ Optimizaciones</h4>
+            <div class="hardware-spec"><span>Mixed Precision</span><span>FP16 + FP32 master</span></div>
+            <div class="hardware-spec"><span>Gradient Checkpointing</span><span>Ahorro 60% memoria</span></div>
+            <div class="hardware-spec"><span>Model Parallelism</span><span>Distribución en múltiples GPUs</span></div>
+            <div class="hardware-spec"><span>Kernel Fusion</span><span>Operaciones combinadas</span></div>
+            <div class="hardware-spec"><span>Quantization</span><span>INT8 para despliegue</span></div>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #7: SETUP DE HARDWARE
+             PASO 1: Fotografía o diagrama de rack de GPUs / setup de entrenamiento
+             PASO 2: Convertir a Base64
+             PASO 3: Insertar en src
+             UBICACIÓN: Aquí abajo
+        -->
+        <div class="base64-img-placeholder" style="margin:2rem auto">
+          🖼️ IMAGEN BASE64 #7: Setup de Hardware de Entrenamiento<br>
+          &lt;img src="image/png;base64,TU_HARDWARE_BASE64" alt="Hardware"&gt;
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #8: GRÁFICO DE RENDIMIENTO
+             PASO 1: Crear gráfico de throughput vs batch size o latencia vs longitud
+             PASO 2: Exportar como PNG
+             PASO 3: Convertir a Base64
+             UBICACIÓN: Aquí
+        -->
+        <div class="base64-img-placeholder" style="margin:2rem auto">
+          🖼️ IMAGEN BASE64 #8: Gráfico de Rendimiento (Throughput/Latencia)<br>
+          &lt;img src="image/png;base64,TU_GRAFICO_BASE64" alt="Rendimiento"&gt;
+        </div>
+      </div>
+    `
+  },
+  
+  historia: {
+    title: '📜 Historia y Cronología',
+    subtitle: 'Del Transformer a GPT-2: la evolución acelerada',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          La historia de GPT-2 es parte de una explosión sin precedentes en IA. 
+          Aquí la línea de tiempo clave que cambió el campo para siempre.
+        </p>
+        
+        <div class="tl-list">
+          <div class="tl-item">
+            <div class="tl-year">2017</div>
+            <div class="tl-dot" style="background:var(--g5)"></div>
+            <div class="tl-card"><h4>⚡ "Attention Is All You Need"</h4><p>Vaswani et al. (Google) introduce Transformer: elimina RNNs, usa solo atención. Base de GPT, BERT, y todos los LLMs modernos.</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2018</div>
+            <div class="tl-dot" style="background:var(--g3)"></div>
+            <div class="tl-card"><h4>🔵 GPT-1 (117M)</h4><p>OpenAI demuestra que preentrenamiento no supervisado + fine-tuning supera modelos específicos de tarea.</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2018</div>
+            <div class="tl-dot" style="background:var(--g3)"></div>
+            <div class="tl-card"><h4>🟢 BERT (Google)</h4><p>Encoder bidireccional con masked LM. Domina benchmarks, pero no es generativo como GPT.</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2019</div>
+            <div class="tl-dot" style="background:var(--g2);box-shadow:0 0 15px var(--g2)"></div>
+            <div class="tl-card" style="border-color:rgba(124,58,237,.4)"><h4>⭐ GPT-2 (1.5B→2.5B)</h4><p>Escala 10× GPT-1. Zero-shot learning emergente. OpenAI retiene inicialmente el modelo completo por "razones de seguridad". Hito del escalado puro.</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2020</div>
+            <div class="tl-dot"></div>
+            <div class="tl-card"><h4>🔴 GPT-3 (175B)</h4><p>Escala 100× GPT-2. Few-shot learning sin fine-tuning. Primer modelo con capacidades emergentes genuinas.</p></div>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #9: LÍNEA DE TIEMPO VISUAL
+             PASO 1: Diseñar línea de tiempo con hitos clave y logos
+             PASO 2: Exportar como PNG de alta calidad
+             PASO 3: Convertir a Base64
+             UBICACIÓN: Reemplazar este placeholder
+        -->
+        <div class="base64-img-placeholder" style="margin:2rem auto">
+          🖼️ IMAGEN BASE64 #9: Línea de Tiempo Visual Completa<br>
+          &lt;img src="data:image/png;base64,TU_TIMELINE_BASE64" alt="Cronología"&gt;
+        </div>
+      </div>
+    `
+  },
+  
+  entorno: {
+    title: '🌍 Entorno de la Época',
+    subtitle: 'Contexto tecnológico, ético y social de 2019',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          El lanzamiento de GPT-2 no ocurrió en el vacío. 2019 fue un año de debates intensos 
+          sobre IA, desinformación y el futuro del trabajo. Aquí el contexto completo.
+        </p>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin:2rem 0">
+          <div style="background:rgba(16,232,200,0.08);border-left:3px solid var(--g1);padding:1.2rem">
+            <h4 style="color:white;margin-bottom:0.5rem">🔬 Contexto Científico</h4>
+            <ul style="color:var(--muted);line-height:1.8;padding-left:1.2rem">
+              <li>Preocupación por "AI safety" y capacidades emergentes</li>
+              <li>Debate: ¿publicar modelos poderosos o restringir acceso?</li>
+              <li>OpenAI elige "staged release" por primera vez</li>
+            </ul>
+          </div>
+          <div style="background:rgba(124,58,237,0.08);border-left:3px solid var(--g2);padding:1.2rem">
+            <h4 style="color:white;margin-bottom:0.5rem">🌐 Contexto Social</h4>
+            <ul style="color:var(--muted);line-height:1.8;padding-left:1.2rem">
+              <li>Preocupación por deepfakes y desinformación automatizada</li>
+              <li>Debates sobre sesgos en datos de entrenamiento</li>
+              <li>Primeras regulaciones de IA en discusión (UE, EE.UU.)</li>
+            </ul>
+          </div>
+          <div style="background:rgba(245,158,11,0.08);border-left:3px solid var(--g3);padding:1.2rem">
+            <h4 style="color:white;margin-bottom:0.5rem">💻 Contexto Tecnológico</h4>
+            <ul style="color:var(--muted);line-height:1.8;padding-left:1.2rem">
+              <li>GPUs consumer (RTX 2080) hacen posible fine-tuning local</li>
+              <li>Hugging Face lanza transformers library (2019)</li>
+              <li>Comunidad open-source replica GPT-2 en semanas</li>
+            </ul>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 #10: CONTEXTO HISTÓRICO
+             PASO 1: Collage de noticias, tweets, portadas de 2019 sobre GPT-2
+             PASO 2: Convertir a Base64
+             PASO 3: Insertar en src
+             UBICACIÓN: Aquí
+        -->
+        <div class="base64-img-placeholder" style="margin:2rem auto">
+          🖼️ IMAGEN BASE64 #10: Contexto Histórico (Noticias, Debates, 2019)<br>
+          &lt;img src="data:image/png;base64,TU_CONTEXTO_BASE64" alt="Contexto 2019"&gt;
+        </div>
+      </div>
+    `
+  },
+  
+  legado: {
+    title: '🚀 Legado e Impacto',
+    subtitle: 'Cómo GPT-2 moldeó la era de los LLMs',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          GPT-2 no fue solo un modelo: fue un catalizador. Su legado se extiende a 
+          GPT-3, ChatGPT, Llama, y toda la industria de IA generativa actual.
+        </p>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin:2rem 0">
+          <div style="text-align:center;padding:1.5rem">
+            <div style="font-size:3rem;margin-bottom:0.5rem">🔓</div>
+            <h4 style="color:white;margin-bottom:0.5rem">Open Source</h4>
+            <p style="color:var(--muted)">La liberación de pesos impulsó investigación global y democratizó el acceso a LLMs.</p>
+          </div>
+          <div style="text-align:center;padding:1.5rem">
+            <div style="font-size:3rem;margin-bottom:0.5rem">📈</div>
+            <h4 style="color:white;margin-bottom:0.5rem">Scaling Laws</h4>
+            <p style="color:var(--muted)">GPT-2 validó que escalar parámetros y datos mejora capacidades de forma predecible.</p>
+          </div>
+          <div style="text-align:center;padding:1.5rem">
+            <div style="font-size:3rem;margin-bottom:0.5rem">🎯</div>
+            <h4 style="color:white;margin-bottom:0.5rem">Zero-shot Learning</h4>
+            <p style="color:var(--muted)">Demostró que modelos grandes pueden realizar tareas sin fine-tuning específico.</p>
+          </div>
+          <div style="text-align:center;padding:1.5rem">
+            <div style="font-size:3rem;margin-bottom:0.5rem">⚖️</div>
+            <h4 style="color:white;margin-bottom:0.5rem">Ética en IA</h4>
+            <p style="color:var(--muted)">Inició debates globales sobre responsabilidad, transparencia y gobernanza de modelos.</p>
+          </div>
+        </div>
+        
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin:2rem 0">
+          <h4 style="color:white;margin-bottom:1rem">📊 Impacto Cuantitativo</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;text-align:center">
+            <div><div style="font-family:'Rajdhani',sans-serif;font-size:2rem;color:var(--g1);font-weight:700">10,000+</div><div style="color:var(--muted)">Papers citando GPT-2</div></div>
+            <div><div style="font-family:'Rajdhani',sans-serif;font-size:2rem;color:var(--g2);font-weight:700">500K+</div><div style="color:var(--muted)">Descargas de pesos</div></div>
+            <div><div style="font-family:'Rajdhani',sans-serif;font-size:2rem;color:var(--g3);font-weight:700">~2020</div><div style="color:var(--muted)">Inicio era LLM comercial</div></div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+  
+  galeria: {
+    title: '🖼️ Galería Visual',
+    subtitle: '10 imágenes emblemáticas de GPT-2',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          Explora visualizaciones clave: mapas de atención, arquitectura, ejemplos de generación 
+          y arte generado con GPT-2. Cada imagen incluye descripción técnica.
+        </p>
+        
+        <div class="gallery-grid">
+          <!-- Galería: 10 placeholders para imágenes Base64 -->
+          <div class="gallery-item"><div class="base64-img-placeholder">#1<br>Attention Map</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#2<br>Arquitectura</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#3<br>Tokenización</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#4<br>Generación</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#5<br>Comparativa</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#6<br>Embeddings</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#7<br>Loss Curve</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#8<br>Zero-shot</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#9<br>Bias Analysis</div></div>
+          <div class="gallery-item"><div class="base64-img-placeholder">#10<br>Arte GPT-2</div></div>
+        </div>
+        
+        <p style="text-align:center;color:var(--muted);margin-top:1.5rem;font-size:0.9rem">
+          💡 <strong>Instrucciones Base64 para cada imagen:</strong><br>
+          1. Selecciona la imagen que deseas insertar<br>
+          2. Conviértela a Base64 en https://www.base64-image.de/<br>
+          3. Reemplaza el div.placeholder con: &lt;img src="image/png;base64,TU_CODIGO" style="width:100%;height:100%;object-fit:cover"&gt;<br>
+          4. ¡Listo! La imagen aparecerá con efecto hover y click para ampliar.
+        </p>
+      </div>
+    `
+  },
+  
+  videojuego: {
+    title: '🎮 Token Quest: El Juego',
+    subtitle: 'Predice el siguiente token y gana puntos',
+    body: `
+      <div class="wrap">
+        <p class="s-p">
+          ¡Pon a prueba tu intuición lingüística! En <strong>Token Quest</strong>, 
+          GPT-2 genera un contexto y tú debes elegir el token más probable entre 4 opciones. 
+          Gana puntos por precisión y sube de nivel.
+        </p>
+        
+        <div class="game-container">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:0.5rem">NIVEL <span id="gameLevel" style="color:var(--g1)">1</span> · PUNTOS: <span id="gameScore" style="color:var(--g2)">0</span></div>
+          <div id="gameContext" style="font-size:1.2rem;color:white;margin:1rem 0;min-height:60px">The cat sat on the</div>
+          
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.8rem;max-width:600px;margin:0 auto">
+            <button class="game-btn" onclick="checkAnswer('mat',this)">mat</button>
+            <button class="game-btn" onclick="checkAnswer('roof',this)">roof</button>
+            <button class="game-btn" onclick="checkAnswer('moon',this)">moon</button>
+            <button class="game-btn" onclick="checkAnswer('idea',this)">idea</button>
+          </div>
+          
+          <div id="gameFeedback" class="game-status" style="min-height:24px;margin-top:1rem"></div>
+          <div class="game-canvas" id="gameCanvas">
+            <!-- Canvas para animaciones del juego -->
+            🎮 Token Quest · ¡Selecciona una opción!
+          </div>
+          
+          <div class="game-controls">
+            <button class="game-btn" onclick="startGame()">▶ NUEVA PARTIDA</button>
+            <button class="game-btn" onclick="showHint()">💡 PISTA</button>
+            <button class="game-btn" onclick="resetGame()">🔄 REINICIAR</button>
+          </div>
+        </div>
+        
+        <!-- 🖼️ IMAGEN BASE64 EXTRA: CAPTURA DEL JUEGO
+             PASO 1: Capturar pantalla del juego en acción
+             PASO 2: Convertir a Base64
+             PASO 3: Insertar para documentación o promoción
+             UBICACIÓN: Opcional, al final de la sección
+        -->
+        <div class="base64-img-placeholder" style="margin:2rem auto">
+          🖼️ IMAGEN BASE64 EXTRA: Captura de Token Quest en Acción<br>
+          &lt;img src="data:image/png;base64,TU_JUEGO_BASE64" alt="Juego"&gt;
+        </div>
+      </div>
+    `
+  }
+};
+
+// Abrir sección en modal
+document.querySelectorAll('.section-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const sectionKey = card.dataset.section;
+    const content = sectionContent[sectionKey];
+    
+    if (!content) return;
+    
+    modalTitle.textContent = content.title;
+    modalSubtitle.textContent = content.subtitle;
+    modalBody.innerHTML = content.body;
+    
+    modalOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden'; // Prevenir scroll del body
+    
+    // Inicializar canvas si la sección lo requiere
+    if (sectionKey === 'planos') {
+      setTimeout(() => {
+        drawArchCanvasModal();
+        initLayerStackModal();
+      }, 100);
+    }
+    
+    // Inicializar simulador si corresponde
+    if (sectionKey === 'simulador') {
+      setTimeout(initSimulatorModal, 100);
+    }
+    
+    // Inicializar juego si corresponde
+    if (sectionKey === 'videojuego') {
+      setTimeout(initGame, 100);
+    }
+  });
+});
+
+// Cerrar modal
+function closeModal() {
+  modalOverlay.classList.remove('active');
+  document.body.style.overflow = '';
+  
+  // Limpiar intervalos del simulador si existen
+  if (typeof genIntervalModal !== 'undefined' && genIntervalModal) {
+    clearInterval(genIntervalModal);
+  }
+  
+  // Resetear juego si está activo
+  if (typeof gameInterval !== 'undefined' && gameInterval) {
+    clearInterval(gameInterval);
+  }
+}
+
+modalClose.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+// Escape key para cerrar
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+    closeModal();
+  }
+});
+
+/* ═══════════════════════════════════════════
+   BACKGROUND PARTICLE CANVAS (HOME)
+═══════════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('bg'),ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  resize();window.addEventListener('resize',resize);
+  const COLS=['rgba(16,232,200,','rgba(124,58,237,','rgba(245,158,11,','rgba(236,72,153,'];
+  for(let i=0;i<70;i++)pts.push({
+    x:Math.random()*3000,y:Math.random()*2000,
+    vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,
+    r:Math.random()*1.8+.4,col:COLS[i%4],a:Math.random()*.35+.08
+  });
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.col+p.a+')';ctx.fill();
+    });
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.hypot(dx,dy);
+      if(d<100){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(16,232,200,${.04*(1-d/100)})`;ctx.lineWidth=.5;ctx.stroke()}
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ═══════════════════════════════════════════
+   ARCHITECTURE CANVAS
+═══════════════════════════════════════════ */
+function drawArchCanvas(){
+  const cv=document.getElementById('archCanvas');
+  const ctx=cv.getContext('2d');
+  const r=cv.getBoundingClientRect();
+  cv.width=(r.width||400)*devicePixelRatio;
+  cv.height=420*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=r.width||400,H=420;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2;
+  const layers=[
+    {name:'INPUT TOKENS',color:'#10e8c8',y:380,h:30},
+    {name:'+ POSITIONAL',color:'#f59e0b',y:340,h:28},
+    {name:'[×48] MH-Attn',color:'#7c3aed',y:230,h:80},
+    {name:'[×48] FFN',color:'#ec4899',y:140,h:70},
+    {name:'LAYER NORM',color:'#22d3ee',y:105,h:24},
+    {name:'LM HEAD → 50K',color:'#10e8c8',y:65,h:30},
+  ];
+  // Draw arrow up
+  ctx.strokeStyle='rgba(16,232,200,.2)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx,390);ctx.lineTo(cx,30);ctx.stroke();
+  ctx.setLineDash([]);
+  // Draw layers
+  layers.forEach(l=>{
+    const x=cx-W*.35,w=W*.7;
+    const g=ctx.createLinearGradient(x,l.y,x+w,l.y+l.h);
+    g.addColorStop(0,l.color+'22');g.addColorStop(.5,l.color+'18');g.addColorStop(1,l.color+'22');
+    ctx.fillStyle=g;
+    ctx.strokeStyle=l.color+'55';ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(x,l.y,w,l.h,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=l.color;ctx.font=`bold ${Math.min(11,w/l.name.length*1.2)}px Share Tech Mono,monospace`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(l.name,cx,l.y+l.h/2);
+  });
+  // Data flow
+  ctx.fillStyle='rgba(16,232,200,.6)';ctx.font='10px Share Tech Mono,monospace';ctx.textAlign='left';
+  ctx.fillText('text →',4,388);
+  ctx.fillText('→ token',4,50);
+  // Dim annotations
+  ctx.fillStyle='rgba(200,221,240,.3)';ctx.font='9px Share Tech Mono,monospace';ctx.textAlign='right';
+  ctx.fillText('dim=1600',W-4,295);ctx.fillText('→6400→',W-4,180);ctx.fillText('50,257',W-4,55);
+}
+
+/* ═══════════════════════════════════════════
+   BLOCK CANVAS
+═══════════════════════════════════════════ */
+function drawBlockCanvas(){
+  const cv=document.getElementById('blockCanvas');
+  const ctx=cv.getContext('2d');
+  const r=cv.getBoundingClientRect();
+  cv.width=(r.width||400)*devicePixelRatio;
+  cv.height=320*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=r.width||400,H=320;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2;
+  // Residual stream
+  ctx.strokeStyle='rgba(16,232,200,.15)';ctx.lineWidth=2;ctx.setLineDash([3,5]);
+  ctx.beginPath();ctx.moveTo(cx,300);ctx.lineTo(cx,10);ctx.stroke();ctx.setLineDash([]);
+  // Boxes
+  const boxes=[
+    {name:'Layer Norm 1',color:'#22d3ee',y:265,h:25},
+    {name:'Multi-Head Self-Attention (25 heads)',color:'#7c3aed',y:195,h:55},
+    {name:'Layer Norm 2',color:'#22d3ee',y:165,h:25},
+    {name:'Feed-Forward (GELU) 1600→6400→1600',color:'#ec4899',y:85,h:65},
+  ];
+  boxes.forEach(b=>{
+    const bx=cx-W*.42,bw=W*.84;
+    ctx.fillStyle=b.color+'15';ctx.strokeStyle=b.color+'44';ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(bx,b.y,bw,b.h,5);ctx.fill();ctx.stroke();
+    ctx.fillStyle=b.color;ctx.font=`10px Share Tech Mono,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(b.name,cx,b.y+b.h/2);
+  });
+  // Residual connection annotations
+  ctx.fillStyle='rgba(16,232,200,.5)';ctx.font='9px Share Tech Mono,monospace';ctx.textAlign='left';
+  ctx.fillText('h = h + attn(LN(h))',cx-W*.4,250);
+  ctx.fillText('h = h + ffn(LN(h))',cx-W*.4,160);
+  ctx.fillText('Residual →',4,155);
+  ctx.fillText('Input',cx-8,298);ctx.fillText('Output',cx-12,15);
+}
+
+/* ═══════════════════════════════════════════
+   ARCHITECTURE CANVAS (MODAL VERSION)
+═══════════════════════════════════════════ */
+function drawArchCanvasModal(){
+  const cv=document.getElementById('archCanvasModal');
+  if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const r=cv.getBoundingClientRect();
+  cv.width=(r.width||400)*devicePixelRatio;
+  cv.height=420*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=r.width||400,H=420;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2;
+  const layers=[
+    {name:'INPUT TOKENS',color:'#10e8c8',y:380,h:30},
+    {name:'+ POSITIONAL',color:'#f59e0b',y:340,h:28},
+    {name:'[×48] MH-Attn',color:'#7c3aed',y:230,h:80},
+    {name:'[×48] FFN',color:'#ec4899',y:140,h:70},
+    {name:'LAYER NORM',color:'#22d3ee',y:105,h:24},
+    {name:'LM HEAD → 50K',color:'#10e8c8',y:65,h:30},
+  ];
+  ctx.strokeStyle='rgba(16,232,200,.2)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx,390);ctx.lineTo(cx,30);ctx.stroke();
+  ctx.setLineDash([]);
+  layers.forEach(l=>{
+    const x=cx-W*.35,w=W*.7;
+    const g=ctx.createLinearGradient(x,l.y,x+w,l.y+l.h);
+    g.addColorStop(0,l.color+'22');g.addColorStop(.5,l.color+'18');g.addColorStop(1,l.color+'22');
+    ctx.fillStyle=g;
+    ctx.strokeStyle=l.color+'55';ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(x,l.y,w,l.h,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=l.color;ctx.font=`bold ${Math.min(11,w/l.name.length*1.2)}px Share Tech Mono,monospace`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(l.name,cx,l.y+l.h/2);
+  });
+  ctx.fillStyle='rgba(16,232,200,.6)';ctx.font='10px Share Tech Mono,monospace';ctx.textAlign='left';
+  ctx.fillText('text →',4,388);
+  ctx.fillText('→ token',4,50);
+  ctx.fillStyle='rgba(200,221,240,.3)';ctx.font='9px Share Tech Mono,monospace';ctx.textAlign='right';
+  ctx.fillText('dim=1600',W-4,295);ctx.fillText('→6400→',W-4,180);ctx.fillText('50,257',W-4,55);
+}
+
+function initLayerStackModal(){
+  document.querySelectorAll('#layerStackModal .layer').forEach((layer,idx)=>{
+    layer.addEventListener('click',function(){
+      document.querySelectorAll('#layerStackModal .layer').forEach(l=>l.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+}
+
+window.addEventListener('load',()=>{drawArchCanvas();drawBlockCanvas();initAttn();drawParamChart()});
+window.addEventListener('resize',()=>{drawArchCanvas();drawBlockCanvas();drawParamChart()});
+
+/* ═══════════════════════════════════════════
+   LAYER DETAIL PANEL
+═══════════════════════════════════════════ */
+const LAYER_DETAILS=[
+  {t:'🔤 Token Embedding — 80.4M parámetros',
+   d:'La primera capa convierte cada token ID en un vector denso de 1600 dimensiones. La matriz E ∈ ℝ^(50,257 × 1600) es una lookup table aprendible. Cada fila representa un token del vocabulario BPE.',
+   f:'E = nn.Embedding(50257, 1600)  # 80.4M params\nh = E[token_ids]  # shape: (batch, seq, 1600)\n# Vocabulario: 50,257 subpalabras BPE\n# 40,478 tokens de longitud 1\n# 9,779 tokens de longitud ≥2',
+   tags:['50,257 TOKENS','1600 DIMS','BPE VOCAB','LOOKUP TABLE']},
+  {t:'📍 Positional Encoding — 1.6M parámetros',
+   d:'GPT-2 usa embeddings posicionales aprendibles (a diferencia del Transformer original que usa senos/cosenos). P ∈ ℝ^(1024 × 1600) permite al modelo distinguir posiciones 0-1023 en la secuencia.',
+   f:'P = nn.Embedding(1024, 1600)   # 1.6M params\nh = token_emb + P[positions]      # suma directa\n# Posición 0 a 1023 (max context 1024 tokens)\n# Aprendido durante preentrenamiento en WebText',
+   tags:['1024 POSICIONES','APRENDIDO','NO SINUSOIDAL','+SUMA A EMBEDDINGS']},
+  {t:'🔀 Multi-Head Self-Attention — 368M total (48 capas)',
+   d:'Cada capa tiene 25 cabezas de atención de dimensión 64. Las matrices Q, K, V proyectan h_1600 a h_64 por cabeza. La máscara causal es triangular inferior: token i solo atiende a j≤i.',
+   f:'# Por cada una de las 48 capas:\nW_Q, W_K, W_V ∈ ℝ^(1600×1600)  # 3 × 2.56M\nW_O ∈ ℝ^(1600×1600)              # 2.56M\n# Por cabeza: d_k = 1600/25 = 64\nAttn = softmax(QKᵀ/√64 + mask) @ V\n# Causal mask: -∞ donde j > i',
+   tags:['25 CABEZAS','d_k=64','CAUSAL MASK','19.2M POR CAPA']},
+  {t:'🧠 Feed-Forward Network — 983M total (48 capas)',
+   d:'La FFN expande la representación 4× (1600→6400) y la comprime de vuelta (6400→1600). Usa GELU como activación. Es el componente más grande: 20.5M params por capa × 48 = 983M total.',
+   f:'# Por cada una de las 48 capas:\nW1 ∈ ℝ^(1600×6400)  # 10.24M\nb1 ∈ ℝ^6400\nW2 ∈ ℝ^(6400×1600)  # 10.24M\nb2 ∈ ℝ^1600\nFFN(h) = GELU(h @ W1 + b1) @ W2 + b2',
+   tags:['GELU','1600→6400→1600','4× EXPANSIÓN','20.5M POR CAPA']},
+  {t:'⚖️ Layer Normalization — 310K total',
+   d:'Pre-LN: normalización antes de cada sub-capa (no después como en el Transformer original). Cada LayerNorm tiene γ ∈ ℝ^1600 y β ∈ ℝ^1600. Total: (48×2 + 1) × 2 × 1600 = 310K params.',
+   f:'# LayerNorm(h):\nμ = mean(h, dim=-1, keepdim=True)\nσ² = var(h, dim=-1, keepdim=True)\nh_norm = (h - μ) / √(σ² + ε)\nreturn γ * h_norm + β\n# ε = 1e-5 para estabilidad numérica',
+   tags:['PRE-NORM','γ Y β APRENDIDOS','ESTABILIDAD','97 CAPAS TOTAL']},
+  {t:'🎯 LM Head — Weight Tying (0 params extra)',
+   d:'La capa de salida proyecta 1600 dims → 50,257 logits (uno por token del vocabulario). GPT-2 comparte estos pesos con la capa de embedding inicial (weight tying), reduciendo el total de parámetros.',
+   f:'# LM Head comparte pesos con Token Embedding:\nlogits = h_final @ token_embedding.weight.T\n# logits.shape = (batch, seq, 50257)\n# Softmax → distribución del siguiente token\n# No añade parámetros gracias al weight tying',
+   tags:['WEIGHT TYING','50,257 LOGITS','SOFTMAX','ZERO EXTRA PARAMS']},
+];
+
+function selectLayer(idx,el){
+  document.querySelectorAll('.layer').forEach(l=>l.classList.remove('active'));
+  el.classList.add('active');
+  const d=LAYER_DETAILS[idx];
+  const panel=document.getElementById('detailPanel');
+  panel.style.opacity='0';panel.style.transform='translateY(8px)';
+  setTimeout(()=>{
+    panel.innerHTML=`<div class="dp-title">${d.t}</div><div class="dp-text">${d.d}</div><div class="dp-formula">${d.f}</div><div class="dp-tags">${d.tags.map(t=>`<span class="dp-tag">${t}</span>`).join('')}</div>`;
+    panel.style.transition='all .3s';panel.style.opacity='1';panel.style.transform='translateY(0)';
+  },150);
+}
+
+/* ═══════════════════════════════════════════
+   ATTENTION HEATMAP
+═══════════════════════════════════════════ */
+const ATTN_SENTENCE=['The','transformer','learns','context','through','attention'];
+const ATTN_MATS=[
+  [[1.0,0,0,0,0,0],[0.3,0.7,0,0,0,0],[0.1,0.4,0.5,0,0,0],[0.05,0.1,0.3,0.55,0,0],[0.05,0.1,0.15,0.2,0.5,0],[0.1,0.15,0.2,0.15,0.15,0.25]],
+  [[0.8,0.2,0,0,0,0],[0.4,0.6,0,0,0,0],[0.2,0.5,0.3,0,0,0],[0.1,0.2,0.3,0.4,0,0],[0.05,0.1,0.2,0.3,0.35,0],[0.05,0.1,0.15,0.2,0.2,0.3]],
+];
+let activeAttnRow=5;
+
+function initAttn(){
+  const sent=document.getElementById('attnSentence');
+  ATTN_SENTENCE.forEach((w,i)=>{
+    const tok=document.createElement('div');
+    tok.className='tok'+(i===activeAttnRow?' active':'');
+    tok.textContent=w;tok.onclick=()=>selectAttnToken(i);
+    sent.appendChild(tok);
+  });
+  buildHeatmap();
+}
+
+function selectAttnToken(row){
+  activeAttnRow=row;
+  document.querySelectorAll('.attn-sentence .tok').forEach((t,i)=>{
+    t.classList.toggle('active',i===row);
+    t.classList.toggle('highlight',false);
+  });
+  buildHeatmap();
+  const explains=[
+    '"The" atiende solo a sí mismo (primera posición). No hay contexto previo disponible. La máscara causal lo restringe a posición 0.',
+    '"transformer" atiende principalmente a "The" (0.3) y a sí mismo (0.7). Relación artículo-sustantivo capturada.',
+    '"learns" distribuye atención entre "The"(0.1), "transformer"(0.4) y sí mismo(0.5). Relación sujeto-verbo emergente.',
+    '"context" atiende fuertemente al verbo "learns"(0.3) y a sí mismo(0.55). Relación objeto-verbo.',
+    '"through" atiende principalmente a "learns"(0.2) y "context"(0.3) y sí mismo(0.35). Preposición conectora.',
+    '"attention" (último token) distribuye atención por toda la secuencia, con más peso en sí mismo(0.25). Máxima información contextual.'
+  ];
+  document.getElementById('attnExplain').innerHTML=`<p style="color:white;margin-bottom:.6rem">"${ATTN_SENTENCE[row]}" en posición ${row}:</p><p>${explains[row]}</p><br><p style="color:var(--muted)">Los pesos de atención son el resultado de <code style="color:var(--g1)">softmax(QKᵀ/√64)</code> aplicado sobre los tokens anteriores con máscara causal triangular.</p>`;
+}
+
+function buildHeatmap(){
+  const heat=document.getElementById('attnHeat');
+  heat.innerHTML='';
+  const mat=ATTN_MATS[0];
+  const rowData=mat[activeAttnRow];
+  ATTN_SENTENCE.forEach((w,col)=>{
+    if(col>activeAttnRow)return;
+    const val=rowData[col];
+    const row=document.createElement('div');row.className='heat-row';
+    const rl=document.createElement('div');rl.className='heat-rlabel';rl.textContent=w;
+    const cell=document.createElement('div');cell.className='heat-cell';
+    const alpha=Math.max(.05,val);
+    cell.style.background=`rgba(16,232,200,${alpha})`;
+    cell.style.color=val>.4?'#000':'rgba(200,221,240,.7)';
+    cell.style.flex='1';cell.style.height='30px';
+    cell.textContent=val.toFixed(2);
+    const bar=document.createElement('div');bar.style.cssText=`flex:2;height:8px;background:rgba(16,232,200,${alpha});border-radius:4px;transition:all .4s`;
+    row.append(rl,cell,bar);heat.appendChild(row);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   PARAM DISTRIBUTION CHART
+═══════════════════════════════════════════ */
+function drawParamChart(){
+  const cv=document.getElementById('paramChart');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const r=cv.getBoundingClientRect();
+  cv.width=(r.width||800)*devicePixelRatio;
+  cv.height=60*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=r.width||800,H=60;
+  ctx.clearRect(0,0,W,H);
+  const segments=[
+    {pct:39,color:'#7c3aed',label:'FFN 983M'},
+    {pct:37,color:'#ec4899',label:'Attn 921M'},
+    {pct:3.3,color:'#10e8c8',label:'Emb 82M'},
+    {pct:20.7,color:'#1a1a2e',label:'Otros'},
+  ];
+  let x=0;
+  segments.forEach(s=>{
+    const w=W*s.pct/100;
+    const g=ctx.createLinearGradient(x,0,x+w,H);
+    g.addColorStop(0,s.color+'cc');g.addColorStop(1,s.color+'88');
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.roundRect(x+1,4,w-2,H-8,4);ctx.fill();
+    if(w>40){
+      ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='bold 9px Share Tech Mono,monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(s.label,x+w/2,H/2);
+    }
+    x+=w;
+  });
+}
+
+/* ═══════════════════════════════════════════
+   BPE TOKENIZER SIMULATION
+═══════════════════════════════════════════ */
+const BPE_RULES={
+  ' the ':['▁the'],' is ':['▁is'],' are ':['▁are'],' of ':['▁of'],' in ':['▁in'],
+  ' to ':['▁to'],' and ':['▁and'],' a ':['▁a'],' for ':['▁for'],
+  'tion':['tion'],'ing ':['ing'],'ment':['ment'],'ness':['ness'],
+  'pre':['pre'],'un':['un'],'re':['re'],'er':['er'],'ed ':['ed'],'es ':['es'],
+};
+const COLORS_TOK=['#7c3aed','#10e8c8','#f59e0b','#ec4899','#22d3ee','#a78bfa','#34d399','#fb923c'];
+
+function tokenize(){
+  const txt=document.getElementById('tokenInput').value;
+  if(!txt.trim())return;
+  const words=txt.trim().split(/(\s+)/);
+  const tokens=[];
+  words.forEach(w=>{
+    if(/^\s+$/.test(w))return;
+    // Simple simulation of BPE
+    const lw=w.toLowerCase();
+    if(lw.length<=3){tokens.push(lw)}
+    else if(lw.endsWith('tion')){tokens.push(lw.slice(0,-4),'tion')}
+    else if(lw.endsWith('ing')){tokens.push(lw.slice(0,-3),'ing')}
+    else if(lw.endsWith('ment')){tokens.push(lw.slice(0,-4),'ment')}
+    else if(lw.endsWith('ness')){tokens.push(lw.slice(0,-4),'ness')}
+    else if(lw.endsWith('ed')){tokens.push(lw.slice(0,-2),'ed')}
+    else if(lw.startsWith('un')){tokens.push('un',lw.slice(2))}
+    else if(lw.startsWith('pre')){tokens.push('pre',lw.slice(3))}
+    else if(lw.length>8){tokens.push(lw.slice(0,Math.ceil(lw.length/2)),lw.slice(Math.ceil(lw.length/2)))}
+    else{tokens.push(lw)}
+  });
+  const out=document.getElementById('tokenOutput');
+  out.innerHTML='';
+  tokens.forEach((t,i)=>{
+    const chip=document.createElement('span');
+    chip.className='tok-chip';
+    chip.style.background=COLORS_TOK[i%COLORS_TOK.length]+'33';
+    chip.style.border=`1px solid ${COLORS_TOK[i%COLORS_TOK.length]}66`;
+    chip.style.animationDelay=`${i*0.04}s`;
+    chip.textContent=t;chip.title=`Token ID: ${Math.floor(Math.random()*50000)}`;
+    out.appendChild(chip);
+  });
+  document.getElementById('tokStat').textContent=`${tokens.length} tokens · ${txt.length} caracteres · ratio ${(tokens.length/txt.length).toFixed(2)} tok/char`;
+}
+
+/* ═══════════════════════════════════════════
+   TEXT GENERATION SIMULATION
+═══════════════════════════════════════════ */
+let genInterval=null;
+const CONTINUATIONS={
+  'The future of artificial intelligence is':[
+    'rapidly evolving with deep learning systems that can process and generate human-like text with remarkable accuracy and nuance.',
+    'becoming increasingly intertwined with everyday human activities, from healthcare diagnostics to creative writing and scientific discovery.',
+    'transforming industries at an unprecedented pace, with language models now capable of understanding context across thousands of tokens.'
+  ],
+  'default':[
+    'a fascinating field that combines mathematics, statistics, and computational theory to create intelligent systems.',
+    'one of the most transformative technologies in human history, with applications spanning virtually every domain.',
+    'built on the foundation of neural networks, attention mechanisms, and massive amounts of training data.'
+  ]
+};
+const NEXT_PROBS=[
+  [{w:'rapidly',p:28},{w:'becoming',p:19},{w:'fundamentally',p:14},{w:'increasingly',p:12},{w:'transforming',p:9}],
+  [{w:'evolving',p:32},{w:'changing',p:21},{w:'advancing',p:15},{w:'growing',p:11},{w:'shifting',p:8}],
+  [{w:'with',p:35},{w:'through',p:18},{w:'by',p:14},{w:'via',p:10},{w:'using',p:8}],
+];
+let probIdx=0;
+
+function generateText(){
+  const prompt=document.getElementById('inferPrompt').value.trim();
+  const maxTok=parseInt(document.getElementById('maxTokSlider').value);
+  if(!prompt)return;
+  const key=CONTINUATIONS[prompt]?prompt:'default';
+  const cont=CONTINUATIONS[key][Math.floor(Math.random()*CONTINUATIONS[key].length)];
+  const words=cont.split(' ');
+  const maxW=Math.min(maxTok,words.length);
+  let idx=0;
+  const outBox=document.getElementById('outputBox');
+  outBox.innerHTML=`<span style="color:var(--muted);font-style:italic">${prompt} </span>`;
+  const cursor=document.createElement('span');cursor.className='output-cursor';outBox.appendChild(cursor);
+  const probDiv=document.getElementById('tokenProb');
+  probDiv.style.display='block';
+  probDiv.innerHTML='<div class="prob-title">PROBABILIDADES TOP-5 SIGUIENTE TOKEN</div>';
+  probIdx=0;
+  clearInterval(genInterval);
+  genInterval=setInterval(()=>{
+    if(idx>=maxW){clearInterval(genInterval);cursor.style.display='none';return}
+    const span=document.createElement('span');
+    span.textContent=words[idx]+' ';
+    span.style.color='white';span.style.animation='chipIn .2s ease';
+    outBox.insertBefore(span,cursor);
+    // Update prob bars
+    const probs=NEXT_PROBS[probIdx%NEXT_PROBS.length];
+    probDiv.innerHTML='<div class="prob-title">PROBABILIDADES TOP-5 SIGUIENTE TOKEN</div>';
+    probs.forEach(p=>{
+      const row=document.createElement('div');row.className='prob-row';
+      row.innerHTML=`<div class="prob-word">${p.w}</div><div class="prob-bar-track"><div class="prob-bar-fill" style="width:${p.p*2.5}%"></div></div><div class="prob-pct">${p.p}%</div>`;
+      probDiv.appendChild(row);
+    });
+    probIdx++;idx++;
+    outBox.scrollTop=outBox.scrollHeight;
+  },220);
+}
+function stopGeneration(){clearInterval(genInterval)}
+
+/* ═══════════════════════════════════════════
+   SIMULATOR MODAL FUNCTIONS
+═══════════════════════════════════════════ */
+let genIntervalModal = null;
+const CONTINUATIONS_MODAL = {
+  'The future of artificial intelligence is':[
+    'rapidly evolving with deep learning systems that can process and generate human-like text with remarkable accuracy and nuance.',
+    'becoming increasingly intertwined with everyday human activities, from healthcare diagnostics to creative writing and scientific discovery.',
+    'transforming industries at an unprecedented pace, with language models now capable of understanding context across thousands of tokens.'
+  ],
+  'default':[
+    'a fascinating field that combines mathematics, statistics, and computational theory to create intelligent systems.',
+    'one of the most transformative technologies in human history, with applications spanning virtually every domain.',
+    'built on the foundation of neural networks, attention mechanisms, and massive amounts of training data.'
+  ]
+};
+const NEXT_PROBS_MODAL = [
+  [{w:'rapidly',p:28},{w:'becoming',p:19},{w:'fundamentally',p:14},{w:'increasingly',p:12},{w:'transforming',p:9}],
+  [{w:'evolving',p:32},{w:'changing',p:21},{w:'advancing',p:15},{w:'growing',p:11},{w:'shifting',p:8}],
+  [{w:'with',p:35},{w:'through',p:18},{w:'by',p:14},{w:'via',p:10},{w:'using',p:8}],
+];
+let probIdxModal = 0;
+
+function initSimulatorModal(){
+  document.getElementById('tempSliderModal').value = 8;
+  document.getElementById('topPSliderModal').value = 9;
+  document.getElementById('maxTokSliderModal').value = 20;
+  document.getElementById('tempValModal').textContent = '0.8';
+  document.getElementById('topPValModal').textContent = '0.9';
+  document.getElementById('maxTokValModal').textContent = '20';
+}
+
+function generateTextModal(){
+  const prompt = document.getElementById('inferPromptModal').value.trim();
+  const maxTok = parseInt(document.getElementById('maxTokSliderModal').value);
+  if(!prompt) return;
+  
+  const key = CONTINUATIONS_MODAL[prompt] ? prompt : 'default';
+  const cont = CONTINUATIONS_MODAL[key][Math.floor(Math.random() * CONTINUATIONS_MODAL[key].length)];
+  const words = cont.split(' ');
+  const maxW = Math.min(maxTok, words.length);
+  let idx = 0;
+  
+  const outBox = document.getElementById('outputBoxModal');
+  outBox.innerHTML = `<span style="color:var(--muted);font-style:italic">${prompt} </span>`;
+  const cursor = document.createElement('span');
+  cursor.className = 'output-cursor';
+  outBox.appendChild(cursor);
+  
+  const probDiv = document.getElementById('tokenProbModal');
+  probDiv.style.display = 'block';
+  probDiv.innerHTML = '<div class="prob-title">PROBABILIDADES TOP-5 SIGUIENTE TOKEN</div>';
+  probIdxModal = 0;
+  
+  clearInterval(genIntervalModal);
+  genIntervalModal = setInterval(() => {
+    if(idx >= maxW){
+      clearInterval(genIntervalModal);
+      cursor.style.display = 'none';
+      return;
+    }
+    const span = document.createElement('span');
+    span.textContent = words[idx] + ' ';
+    span.style.color = 'white';
+    span.style.animation = 'chipIn .2s ease';
+    outBox.insertBefore(span, cursor);
+    
+    const probs = NEXT_PROBS_MODAL[probIdxModal % NEXT_PROBS_MODAL.length];
+    probDiv.innerHTML = '<div class="prob-title">PROBABILIDADES TOP-5 SIGUIENTE TOKEN</div>';
+    probs.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'prob-row';
+      row.innerHTML = `<div class="prob-word">${p.w}</div><div class="prob-bar-track"><div class="prob-bar-fill" style="width:${p.p*2.5}%"></div></div><div class="prob-pct">${p.p}%</div>`;
+      probDiv.appendChild(row);
+    });
+    probIdxModal++;
+    idx++;
+    outBox.scrollTop = outBox.scrollHeight;
+  }, 220);
+}
+
+function stopGenerationModal(){
+  clearInterval(genIntervalModal);
+}
+
+/* ═══════════════════════════════════════════
+   TOKEN QUEST GAME FUNCTIONS
+═══════════════════════════════════════════ */
+let gameScore = 0;
+let gameLevel = 1;
+let gameInterval = null;
+const GAME_QUESTIONS = [
+  {context:'The cat sat on the',correct:'mat',options:['mat','roof','moon','idea']},
+  {context:'Artificial intelligence will',correct:'transform',options:['transform','disappear','sleep','shrink']},
+  {context:'In 2019, OpenAI released',correct:'GPT-2',options:['GPT-2','BERT','T5','XLNet']},
+  {context:'The transformer architecture uses',correct:'attention',options:['attention','recurrence','convolution','memory']},
+  {context:'GPT-2 was trained on',correct:'WebText',options:['WebText','Wikipedia','Books','Tweets']}
+];
+let currentQuestion = 0;
+
+function initGame(){
+  gameScore = 0;
+  gameLevel = 1;
+  currentQuestion = 0;
+  document.getElementById('gameScore').textContent = gameScore;
+  document.getElementById('gameLevel').textContent = gameLevel;
+  loadQuestion();
+}
+
+function loadQuestion(){
+  if(currentQuestion >= GAME_QUESTIONS.length){
+    gameLevel++;
+    currentQuestion = 0;
+    document.getElementById('gameLevel').textContent = gameLevel;
+    document.getElementById('gameContext').textContent = `🎉 ¡Nivel ${gameLevel-1} completado!`;
+    document.getElementById('gameFeedback').textContent = `Preparando nivel ${gameLevel}...`;
+    document.getElementById('gameFeedback').style.color = 'var(--g1)';
+    setTimeout(() => {
+      if(gameLevel <= 3) loadQuestion();
+      else {
+        document.getElementById('gameContext').textContent = '🏆 ¡Juego completado!';
+        document.getElementById('gameFeedback').textContent = `Puntuación final: ${gameScore} puntos`;
+      }
+    }, 2000);
+    return;
+  }
+  
+  const q = GAME_QUESTIONS[currentQuestion];
+  document.getElementById('gameContext').textContent = q.context + ' ___';
+  
+  const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+  const buttons = document.querySelectorAll('.game-btn');
+  buttons.forEach((btn, i) => {
+    btn.textContent = shuffled[i];
+    btn.onclick = () => checkAnswer(shuffled[i], btn);
+    btn.disabled = false;
+    btn.style.background = 'rgba(16,232,200,0.1)';
+  });
+  
+  document.getElementById('gameFeedback').textContent = '';
+}
+
+function checkAnswer(selected, btn){
+  const q = GAME_QUESTIONS[currentQuestion];
+  const feedback = document.getElementById('gameFeedback');
+  
+  document.querySelectorAll('.game-btn').forEach(b => b.disabled = true);
+  
+  if(selected === q.correct){
+    btn.style.background = 'rgba(34,197,94,0.3)';
+    btn.style.borderColor = '#22c55e';
+    gameScore += 10 * gameLevel;
+    document.getElementById('gameScore').textContent = gameScore;
+    feedback.textContent = '✅ ¡Correcto! +10 puntos';
+    feedback.style.color = '#22c55e';
+  } else {
+    btn.style.background = 'rgba(239,68,68,0.3)';
+    btn.style.borderColor = '#ef4444';
+    document.querySelectorAll('.game-btn').forEach(b => {
+      if(b.textContent === q.correct){
+        b.style.background = 'rgba(34,197,94,0.3)';
+        b.style.borderColor = '#22c55e';
+      }
+    });
+    feedback.textContent = `❌ Incorrecto. La respuesta era: "${q.correct}"`;
+    feedback.style.color = '#ef4444';
+  }
+  
+  currentQuestion++;
+  setTimeout(loadQuestion, 1500);
+}
+
+function showHint(){
+  const q = GAME_QUESTIONS[currentQuestion];
+  if(!q) return;
+  document.getElementById('gameFeedback').textContent = `💡 Pista: La respuesta tiene ${q.correct.length} letras`;
+  document.getElementById('gameFeedback').style.color = 'var(--g3)';
+}
+
+function resetGame(){
+  clearInterval(gameInterval);
+  initGame();
+}
+
+function startGame(){
+  initGame();
+}
+
+// Inicializar tokenizer demo si existe en home
+window.addEventListener('load', () => {
+  if(document.getElementById('tokenInput')){
+    tokenize();
+  }
+});
+</script>
+</body>
+</html>

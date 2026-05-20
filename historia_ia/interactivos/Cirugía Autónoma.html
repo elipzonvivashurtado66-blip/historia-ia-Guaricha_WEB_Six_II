@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cirugía Autónoma — El Futuro de la Medicina</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #00f5ff;
+    --blue: #0a84ff;
+    --deep: #040d1a;
+    --panel: rgba(0,20,50,0.85);
+    --glow: 0 0 20px rgba(0,245,255,0.4);
+    --glow2: 0 0 40px rgba(10,132,255,0.3);
+    --border: 1px solid rgba(0,245,255,0.25);
+    --text: #c8e8ff;
+    --accent: #ff6b35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── STARFIELD ─── */
+  #stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(0,80,180,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(0,200,255,0.08) 0%, transparent 50%),
+      var(--deep);
+  }
+  #stars::before, #stars::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(200,240,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 25%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, rgba(200,220,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 15% 85%, rgba(0,245,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 70%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 10%, rgba(200,240,255,0.5) 0%, transparent 100%);
+    background-size: 300px 300px, 250px 250px, 400px 400px, 200px 200px, 350px 350px, 500px 500px, 150px 150px, 450px 450px;
+    animation: twinkle 8s ease-in-out infinite alternate;
+  }
+  #stars::after {
+    background-image:
+      radial-gradient(1px 1px at 25% 35%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 90%, rgba(0,245,255,0.3) 0%, transparent 100%),
+      radial-gradient(2px 2px at 65% 50%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 25%, rgba(200,220,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 65%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 95% 75%, rgba(0,245,255,0.3) 0%, transparent 100%);
+    background-size: 200px 200px, 300px 300px, 400px 400px, 250px 250px, 350px 350px, 500px 500px;
+    animation-duration: 12s;
+    animation-direction: alternate-reverse;
+  }
+  @keyframes twinkle { from { opacity: 0.6; } to { opacity: 1; } }
+
+  /* ─── LAYOUT ─── */
+  .page { position: relative; z-index: 1; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 40px;
+    background: rgba(4,13,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: var(--border);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1rem;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    text-shadow: var(--glow);
+  }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(200,232,255,0.6);
+    text-decoration: none;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+  .nav-links a:hover { color: var(--cyan); text-shadow: var(--glow); }
+
+  /* ─── HERO ─── */
+  #inicio {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 20px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0,245,255,0.15);
+    animation: pulse-ring 6s ease-in-out infinite;
+  }
+  .hero-ring:nth-child(1) { width: 400px; height: 400px; animation-delay: 0s; }
+  .hero-ring:nth-child(2) { width: 650px; height: 650px; animation-delay: 1.5s; }
+  .hero-ring:nth-child(3) { width: 900px; height: 900px; animation-delay: 3s; }
+  @keyframes pulse-ring {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.03); }
+  }
+  .hero-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 6px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 50%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-sub {
+    font-size: 1.2rem;
+    color: rgba(200,232,255,0.7);
+    max-width: 640px;
+    margin: 0 auto 50px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 50px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: var(--glow);
+    display: block;
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: rgba(200,232,255,0.5);
+    text-transform: uppercase;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.5;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint span { font-size: 0.6rem; letter-spacing: 4px; font-family: 'Share Tech Mono', monospace; }
+  .scroll-arrow { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--cyan), transparent); }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0);} 50%{transform:translateX(-50%) translateY(8px);} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 100px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(0,245,255,0.4), transparent); }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 50px;
+    line-height: 1.2;
+  }
+  .section-title span { color: var(--cyan); }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--panel);
+    border: var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover { border-color: rgba(0,245,255,0.5); box-shadow: var(--glow2); transform: translateY(-4px); }
+  .card:hover::before { opacity: 1; }
+  .card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 16px;
+    display: block;
+    filter: drop-shadow(0 0 8px rgba(0,245,255,0.5));
+  }
+  .card h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--cyan);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .card p { color: rgba(200,232,255,0.75); font-size: 0.95rem; }
+
+  /* ─── GRID LAYOUTS ─── */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 30px; }
+
+  /* ─── HISTORIA TIMELINE ─── */
+  #historia { padding: 100px 0; }
+  #historia > * { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 40px; padding-right: 40px; }
+  .timeline { position: relative; padding: 40px 0; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--cyan), var(--blue), transparent);
+    transform: translateX(-50%);
+  }
+  .t-item {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    align-items: center;
+    margin-bottom: 60px;
+    gap: 0;
+  }
+  .t-item:nth-child(even) .t-content { grid-column: 3; grid-row: 1; }
+  .t-item:nth-child(even) .t-empty { grid-column: 1; grid-row: 1; }
+  .t-node {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 20px var(--cyan);
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .t-content {
+    background: var(--panel);
+    border: var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    position: relative;
+    transition: box-shadow 0.3s;
+  }
+  .t-content:hover { box-shadow: var(--glow); }
+  .t-year {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  .t-content h3 { font-family: 'Orbitron', monospace; font-size: 0.95rem; color: #fff; margin-bottom: 8px; }
+  .t-content p { font-size: 0.9rem; color: rgba(200,232,255,0.7); }
+
+  /* ─── ENTORNO / 3D SCENE ─── */
+  .room-scene {
+    background: var(--panel);
+    border: var(--border);
+    border-radius: 16px;
+    padding: 50px;
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .room-scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(0,84,255,0.05) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,245,255,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,245,255,0.04) 40px);
+  }
+  /* CSS 3D Operating Room */
+  .or-3d {
+    position: relative;
+    width: 500px;
+    height: 320px;
+    perspective: 800px;
+    transform-style: preserve-3d;
+  }
+  .floor {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 120px;
+    background: linear-gradient(160deg, rgba(0,30,80,0.8), rgba(0,10,40,0.9));
+    border: 1px solid rgba(0,245,255,0.2);
+    transform: rotateX(60deg) translateZ(-30px);
+    border-radius: 4px;
+  }
+  .operating-table {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px; height: 50px;
+    background: linear-gradient(90deg, #1a3a5c, #2a5a8c, #1a3a5c);
+    border: 1px solid rgba(0,245,255,0.5);
+    border-radius: 8px;
+    box-shadow: 0 0 30px rgba(0,245,255,0.2);
+  }
+  .patient {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px; height: 30px;
+    background: rgba(100,180,255,0.3);
+    border-radius: 40px 40px 10px 10px;
+    border: 1px solid rgba(100,180,255,0.4);
+  }
+  .robot-arm {
+    position: absolute;
+    bottom: 170px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+  }
+  .arm {
+    width: 6px;
+    background: linear-gradient(to bottom, var(--cyan), var(--blue));
+    border-radius: 3px;
+    box-shadow: 0 0 10px var(--cyan);
+    animation: arm-move 3s ease-in-out infinite alternate;
+    position: relative;
+  }
+  .arm:nth-child(1) { height: 100px; transform: rotate(-15deg); animation-delay: 0s; }
+  .arm:nth-child(2) { height: 120px; animation-delay: 0.5s; }
+  .arm:nth-child(3) { height: 100px; transform: rotate(15deg); animation-delay: 1s; }
+  .arm::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px; height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--cyan);
+  }
+  .lamp {
+    position: absolute;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    width: 100px; height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,220,0.3) 0%, transparent 70%);
+    box-shadow: 0 0 60px rgba(255,255,220,0.2);
+  }
+  @keyframes arm-move {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
+  }
+  .arm:nth-child(1) { animation-name: arm-left; }
+  .arm:nth-child(3) { animation-name: arm-right; }
+  @keyframes arm-left {
+    from { transform: rotate(-20deg); }
+    to { transform: rotate(-10deg); }
+  }
+  @keyframes arm-right {
+    from { transform: rotate(10deg); }
+    to { transform: rotate(20deg); }
+  }
+
+  /* HUD overlays */
+  .hud-label {
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    background: rgba(0,10,30,0.8);
+    padding: 4px 8px;
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 4px;
+  }
+  .hud-line {
+    position: absolute;
+    border-top: 1px dashed rgba(0,245,255,0.3);
+    pointer-events: none;
+  }
+
+  /* ─── PLANOS ─── */
+  .schematic {
+    background: rgba(0,10,30,0.9);
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 12px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .schematic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(0,245,255,0.06) 30px),
+      repeating-linear-gradient(90deg, transparent, transparent 29px, rgba(0,245,255,0.06) 30px);
+  }
+  .sch-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--cyan);
+    letter-spacing: 4px;
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  /* ─── SVG DIAGRAMS ─── */
+  .svg-wrap {
+    background: rgba(0,8,25,0.8);
+    border: var(--border);
+    border-radius: 12px;
+    padding: 30px;
+    overflow: hidden;
+  }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+  /* ─── HARDWARE ─── */
+  .hw-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+    background: var(--panel);
+    border: var(--border);
+    border-radius: 10px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .hw-item:hover { transform: translateX(6px); box-shadow: -4px 0 20px rgba(0,245,255,0.2); }
+  .hw-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: rgba(0,245,255,0.2);
+    min-width: 50px;
+    line-height: 1;
+  }
+  .hw-info h3 { font-family: 'Orbitron', monospace; font-size: 0.9rem; color: var(--cyan); margin-bottom: 6px; }
+  .hw-info p { font-size: 0.9rem; color: rgba(200,232,255,0.7); }
+  .hw-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    margin-top: 8px;
+    letter-spacing: 2px;
+  }
+
+  /* ─── SIMULATOR ─── */
+  .sim-panel {
+    background: rgba(0,8,25,0.95);
+    border: 1px solid rgba(0,245,255,0.4);
+    border-radius: 16px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .sim-screen {
+    background: #000;
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 8px;
+    height: 300px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sim-scanline {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,245,255,0.02) 4px);
+    pointer-events: none;
+  }
+  .sim-cursor {
+    width: 8px; height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 20px var(--cyan), 0 0 40px var(--cyan);
+    position: absolute;
+    animation: cursor-move 4s ease-in-out infinite;
+  }
+  @keyframes cursor-move {
+    0%   { transform: translate(-60px, 30px); }
+    25%  { transform: translate(20px, -50px); }
+    50%  { transform: translate(80px, 20px); }
+    75%  { transform: translate(-20px, 60px); }
+    100% { transform: translate(-60px, 30px); }
+  }
+  .sim-incision {
+    position: absolute;
+    width: 60px; height: 3px;
+    background: linear-gradient(to right, transparent, rgba(255,80,80,0.6), transparent);
+    border-radius: 2px;
+    top: 55%; left: 50%; transform: translate(-50%, -50%);
+  }
+  .sim-body {
+    position: absolute;
+    width: 180px; height: 90px;
+    border-radius: 50%;
+    border: 1px solid rgba(100,200,255,0.3);
+    background: rgba(0,40,80,0.4);
+  }
+  .sim-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .sim-btn {
+    background: rgba(0,20,50,0.8);
+    border: 1px solid rgba(0,245,255,0.3);
+    color: var(--cyan);
+    padding: 10px;
+    border-radius: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    text-align: center;
+  }
+  .sim-btn:hover { background: rgba(0,245,255,0.1); box-shadow: var(--glow); }
+  .sim-btn.active { background: rgba(0,245,255,0.15); box-shadow: var(--glow); border-color: var(--cyan); }
+  .sim-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(0,245,255,0.05);
+    border-left: 3px solid var(--cyan);
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 8px;
+  }
+  .sim-metric-label { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: rgba(200,232,255,0.6); letter-spacing: 2px; }
+  .sim-metric-val { font-family: 'Orbitron', monospace; font-size: 1rem; color: var(--cyan); }
+
+  /* ─── LEGADO ─── */
+  .legacy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 50px;
+  }
+  .legacy-item {
+    text-align: center;
+    padding: 30px 20px;
+    background: var(--panel);
+    border: var(--border);
+    border-radius: 12px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .legacy-item:hover { transform: scale(1.04); box-shadow: var(--glow); }
+  .legacy-item .num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .legacy-item p { font-size: 0.85rem; color: rgba(200,232,255,0.6); }
+
+  /* ─── PROGRESS BARS ─── */
+  .prog-wrap { margin-bottom: 20px; }
+  .prog-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(200,232,255,0.6);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .prog-bar {
+    height: 6px;
+    background: rgba(0,245,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--blue), var(--cyan));
+    border-radius: 3px;
+    box-shadow: 0 0 10px var(--cyan);
+    transition: width 1.5s ease;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 60px 40px;
+    border-top: var(--border);
+    background: rgba(4,13,26,0.9);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(200,232,255,0.3);
+    letter-spacing: 3px;
+  }
+  footer .footer-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    color: var(--cyan);
+    text-shadow: var(--glow);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(0,245,255,0.3), transparent);
+    margin: 0 40px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    section { padding: 70px 20px; }
+    .timeline::before { left: 24px; }
+    .t-item { grid-template-columns: 50px 1fr; }
+    .t-item:nth-child(even) .t-content { grid-column: 2; }
+    .t-item:nth-child(even) .t-empty { display: none; }
+    .t-node { margin: 0; }
+    .sim-controls { grid-template-columns: repeat(2,1fr); }
+    .or-3d { width: 300px; }
+  }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">STAR·SYSTEM</div>
+  <ul class="nav-links">
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#historia">Historia</a></li>
+    <li><a href="#entorno">Entorno</a></li>
+    <li><a href="#planos">Planos</a></li>
+    <li><a href="#hardware">Hardware</a></li>
+    <li><a href="#simulador">Simulador</a></li>
+    <li><a href="#legado">Legado</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+
+<!-- ════════════════════════════════════════
+  SECCIÓN 1 — INICIO / HERO
+════════════════════════════════════════ -->
+<section id="inicio" style="max-width:100%; padding-top:0; padding-bottom:0;">
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring"></div>
+
+  <div class="hero-tag">// Proyecto Didáctico · Cirugía del Futuro</div>
+  <h1 class="hero-title">Cirugía<br>Autónoma</h1>
+  <p class="hero-sub">Explorando el umbral donde la inteligencia artificial, la robótica de precisión y la medicina convergen para transformar el quirófano del siglo XXI.</p>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">0.1<small style="font-size:1.2rem">mm</small></span>
+      <span class="stat-label">Precisión submilimétrica</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">80<small style="font-size:1.2rem">%</small></span>
+      <span class="stat-label">Reducción recuperación</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">4K</span>
+      <span class="stat-label">Visión 3D endoscópica</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">7</span>
+      <span class="stat-label">Grados de libertad</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  SECCIÓN 2 — HISTORIA
+════════════════════════════════════════ -->
+<div id="historia">
+<section style="max-width:1200px; padding-bottom:20px;">
+  <div class="section-label">02 — Línea de Tiempo</div>
+  <h2 class="section-title">Historia de la <span>Cirugía Robótica</span></h2>
+</section>
+
+<div style="max-width:1200px;margin:0 auto;padding:0 40px;">
+<div class="timeline">
+
+  <div class="t-item fade-in">
+    <div class="t-content">
+      <div class="t-year">// 1985</div>
+      <h3>PUMA 560 — Primer hito</h3>
+      <p>El robot PUMA 560 realiza la primera intervención robótica documentada: una biopsia cerebral guiada por imagen con una precisión sin precedentes para la época.</p>
+    </div>
+    <div class="t-node"></div>
+    <div class="t-empty"></div>
+  </div>
+
+  <div class="t-item fade-in">
+    <div class="t-empty"></div>
+    <div class="t-node"></div>
+    <div class="t-content">
+      <div class="t-year">// 1994</div>
+      <h3>AESOP — Asistente endoscópico</h3>
+      <p>Computer Motion lanza AESOP, el primer robot quirúrgico aprobado por la FDA. Controlado por voz, sostiene y mueve la cámara endoscópica siguiendo comandos del cirujano.</p>
+    </div>
+  </div>
+
+  <div class="t-item fade-in">
+    <div class="t-content">
+      <div class="t-year">// 2000</div>
+      <h3>Sistema da Vinci — FDA Aprobado</h3>
+      <p>Intuitive Surgical obtiene la aprobación de la FDA para el da Vinci. Sus brazos articulados con 7 grados de libertad y visión 3D estereoscópica revolucionan la cirugía mínimamente invasiva.</p>
+    </div>
+    <div class="t-node"></div>
+    <div class="t-empty"></div>
+  </div>
+
+  <div class="t-item fade-in">
+    <div class="t-empty"></div>
+    <div class="t-node"></div>
+    <div class="t-content">
+      <div class="t-year">// 2006</div>
+      <h3>Tele-cirugía Transatlántica</h3>
+      <p>El Dr. Jacques Marescaux opera a una paciente en Estrasburgo desde Nueva York (Operación Lindbergh), demostrando que la distancia ya no limita el alcance del cirujano.</p>
+    </div>
+  </div>
+
+  <div class="t-item fade-in">
+    <div class="t-content">
+      <div class="t-year">// 2016</div>
+      <h3>STAR — Autonomía total</h3>
+      <p>El Smart Tissue Autonomous Robot (STAR) de Johns Hopkins completa por primera vez una anastomosis intestinal de forma totalmente autónoma, superando en consistencia a cirujanos humanos expertos.</p>
+    </div>
+    <div class="t-node"></div>
+    <div class="t-empty"></div>
+  </div>
+
+  <div class="t-item fade-in">
+    <div class="t-empty"></div>
+    <div class="t-node"></div>
+    <div class="t-content">
+      <div class="t-year">// 2022 — Hoy</div>
+      <h3>IA + 5G + Realidad Aumentada</h3>
+      <p>Los sistemas actuales integran visión computacional en tiempo real, planificación de trayectorias con IA y retroalimentación háptica. La cirugía autónoma de tejidos blandos es una realidad emergente.</p>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  SECCIÓN 3 — ENTORNO DEL QUIRÓFANO
+════════════════════════════════════════ -->
+<section id="entorno">
+  <div class="section-label">03 — Anatomía del espacio</div>
+  <h2 class="section-title">Entorno del <span>Quirófano Robótico</span></h2>
+
+  <!-- 3D Scene CSS -->
+  <div class="room-scene fade-in">
+    <div class="or-3d">
+      <div class="lamp"></div>
+      <div class="robot-arm">
+        <div class="arm"></div>
+        <div class="arm"></div>
+        <div class="arm"></div>
+      </div>
+      <div class="patient"></div>
+      <div class="operating-table"></div>
+      <div class="floor"></div>
+
+      <!-- HUD Labels -->
+      <div class="hud-label" style="top:12px; right:10px;">CÁMARA·4K·3D</div>
+      <div class="hud-label" style="top:12px; left:10px;">LATENCIA: 1ms</div>
+      <div class="hud-label" style="bottom:90px; left:-10px;">MESA·QUIRÚRGICA</div>
+      <div class="hud-label" style="bottom:10px; right:0;">ZONA·ESTÉRIL</div>
+    </div>
+  </div>
+
+  <!-- Environment cards -->
+  <div class="grid-3 fade-in">
+    <div class="card">
+      <span class="card-icon">🏥</span>
+      <h3>Sala Laminar</h3>
+      <p>Flujo de aire unidireccional con 20 renovaciones/hora. Temperatura 18–22°C controlada. Presión positiva para evitar contaminación. Paredes revestidas de materiales antimicrobianos.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🤖</span>
+      <h3>Carro Paciente</h3>
+      <p>4 brazos robóticos montados sobre columna central. Cada brazo porta instrumentos endoWrist con 7 grados de libertad y eliminación de temblor en tiempo real por filtros electrónicos.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🖥️</span>
+      <h3>Consola Cirujano</h3>
+      <p>Visor 3D estereoscópico de alta definición, pedales de control para cambio de instrumento y coagulación. Puede ubicarse a kilómetros del paciente en configuración de telecirugía.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">📡</span>
+      <h3>Torre de Visión</h3>
+      <p>Procesador de imágenes 4K/60fps con superposición de RA (realidad aumentada) para visualizar estructuras vasculares y nerviosas en tiempo real mediante fluorescencia NIR.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <h3>Energía & Red</h3>
+      <p>Sistema de alimentación redundante UPS. Red de fibra óptica de baja latencia (≤1 ms local). Protocolo 5G-SA para tele-cirugía transnacional con latencia &lt;20 ms.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🧠</span>
+      <h3>Unidad de IA</h3>
+      <p>GPU embebida para inferencia de redes neuronales convolucionales en tiempo real. Reconocimiento de tejidos, vasos y capas anatómicas con confianza ≥97% en condiciones óptimas.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  SECCIÓN 4 — PLANOS TÉCNICOS
+════════════════════════════════════════ -->
+<section id="planos">
+  <div class="section-label">04 — Diseño técnico</div>
+  <h2 class="section-title">Planos & <span>Diagramas Didácticos</span></h2>
+
+  <div class="grid-2">
+
+    <!-- Diagrama 1: Brazo robótico -->
+    <div class="svg-wrap fade-in">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);letter-spacing:3px;margin-bottom:16px;">PLANO 01 — BRAZO ROBÓTICO ENDOWRIST</div>
+      <svg viewBox="0 0 440 360" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="armGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#00f5ff;stop-opacity:0.8"/>
+            <stop offset="100%" style="stop-color:#0a84ff;stop-opacity:0.6"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- Grid -->
+        <g stroke="rgba(0,245,255,0.06)" stroke-width="1">
+          <line x1="0" y1="40" x2="440" y2="40"/>
+          <line x1="0" y1="80" x2="440" y2="80"/>
+          <line x1="0" y1="120" x2="440" y2="120"/>
+          <line x1="0" y1="160" x2="440" y2="160"/>
+          <line x1="0" y1="200" x2="440" y2="200"/>
+          <line x1="0" y1="240" x2="440" y2="240"/>
+          <line x1="0" y1="280" x2="440" y2="280"/>
+          <line x1="0" y1="320" x2="440" y2="320"/>
+          <line x1="60" y1="0" x2="60" y2="360"/>
+          <line x1="120" y1="0" x2="120" y2="360"/>
+          <line x1="180" y1="0" x2="180" y2="360"/>
+          <line x1="240" y1="0" x2="240" y2="360"/>
+          <line x1="300" y1="0" x2="300" y2="360"/>
+          <line x1="360" y1="0" x2="360" y2="360"/>
+        </g>
+
+        <!-- Mounting base -->
+        <rect x="180" y="20" width="80" height="20" rx="4" fill="url(#armGrad)" opacity="0.6" filter="url(#glow)"/>
+        <text x="220" y="34" text-anchor="middle" fill="#00f5ff" font-family="Share Tech Mono, monospace" font-size="8">BASE</text>
+
+        <!-- Arm segments -->
+        <rect x="208" y="40" width="24" height="60" rx="4" fill="none" stroke="#00f5ff" stroke-width="1.5" opacity="0.7"/>
+        <circle cx="220" cy="40" r="8" fill="none" stroke="#00f5ff" stroke-width="1.5" filter="url(#glow)"/>
+        <text x="240" y="68" fill="rgba(0,245,255,0.6)" font-family="Share Tech Mono,monospace" font-size="7">HOMBRO J1</text>
+
+        <rect x="208" y="100" width="24" height="55" rx="4" fill="none" stroke="#0a84ff" stroke-width="1.5" opacity="0.7" transform="rotate(-10 220 127)"/>
+        <circle cx="220" cy="100" r="6" fill="none" stroke="#0a84ff" stroke-width="1.5" filter="url(#glow)"/>
+        <text x="240" y="126" fill="rgba(10,132,255,0.8)" font-family="Share Tech Mono,monospace" font-size="7">CODO J2</text>
+
+        <rect x="208" y="155" width="24" height="50" rx="4" fill="none" stroke="#00f5ff" stroke-width="1.5" opacity="0.6" transform="rotate(8 220 180)"/>
+        <circle cx="220" cy="155" r="6" fill="none" stroke="#00f5ff" stroke-width="1.5" filter="url(#glow)"/>
+        <text x="240" y="180" fill="rgba(0,245,255,0.6)" font-family="Share Tech Mono,monospace" font-size="7">MUÑECA J3</text>
+
+        <circle cx="220" cy="205" r="6" fill="none" stroke="#0a84ff" stroke-width="1.5" filter="url(#glow)"/>
+        <text x="240" y="208" fill="rgba(10,132,255,0.8)" font-family="Share Tech Mono,monospace" font-size="7">ROTACIÓN J4</text>
+
+        <!-- Instrument -->
+        <rect x="215" y="211" width="10" height="80" rx="2" fill="none" stroke="rgba(0,245,255,0.5)" stroke-width="1"/>
+        <polygon points="215,291 225,291 230,320 210,320" fill="none" stroke="#00f5ff" stroke-width="1.5" filter="url(#glow)"/>
+        <line x1="210" y1="320" x2="200" y2="340" stroke="#00f5ff" stroke-width="1.5"/>
+        <line x1="230" y1="320" x2="240" y2="340" stroke="#00f5ff" stroke-width="1.5"/>
+        <text x="250" y="330" fill="rgba(0,245,255,0.8)" font-family="Share Tech Mono,monospace" font-size="7">PINZA BIPOLAR</text>
+
+        <!-- Dimensions -->
+        <line x1="80" y1="40" x2="80" y2="320" stroke="rgba(0,245,255,0.25)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="70" y="182" transform="rotate(-90 70 182)" text-anchor="middle" fill="rgba(0,245,255,0.4)" font-family="Share Tech Mono,monospace" font-size="7">720 mm ALCANCE TOTAL</text>
+        <line x1="75" y1="40" x2="85" y2="40" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+        <line x1="75" y1="320" x2="85" y2="320" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+
+        <!-- 7 DOF labels -->
+        <text x="20" y="345" fill="rgba(0,245,255,0.4)" font-family="Share Tech Mono,monospace" font-size="7">7 GRADOS DE LIBERTAD · RESOLUCIÓN 0.1mm</text>
+      </svg>
+    </div>
+
+    <!-- Diagrama 2: Flujo de sistema -->
+    <div class="svg-wrap fade-in">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);letter-spacing:3px;margin-bottom:16px;">PLANO 02 — FLUJO DE CONTROL AUTÓNOMO</div>
+      <svg viewBox="0 0 440 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid -->
+        <g stroke="rgba(0,245,255,0.05)" stroke-width="1">
+          <line x1="0" y1="60" x2="440" y2="60"/> <line x1="0" y1="120" x2="440" y2="120"/>
+          <line x1="0" y1="180" x2="440" y2="180"/> <line x1="0" y1="240" x2="440" y2="240"/>
+          <line x1="0" y1="300" x2="440" y2="300"/> <line x1="80" y1="0" x2="80" y2="360"/>
+          <line x1="160" y1="0" x2="160" y2="360"/> <line x1="240" y1="0" x2="240" y2="360"/>
+          <line x1="320" y1="0" x2="320" y2="360"/> <line x1="400" y1="0" x2="400" y2="360"/>
+        </g>
+
+        <!-- Boxes -->
+        <g font-family="Share Tech Mono,monospace" font-size="8">
+          <!-- Sensors -->
+          <rect x="30" y="20" width="100" height="36" rx="4" fill="rgba(0,245,255,0.1)" stroke="#00f5ff" stroke-width="1"/>
+          <text x="80" y="36" text-anchor="middle" fill="#00f5ff">SENSORES</text>
+          <text x="80" y="48" text-anchor="middle" fill="rgba(0,245,255,0.5)" font-size="6">Cámara·Lidar·IR</text>
+
+          <!-- AI Processing -->
+          <rect x="170" y="20" width="100" height="36" rx="4" fill="rgba(10,132,255,0.15)" stroke="#0a84ff" stroke-width="1"/>
+          <text x="220" y="36" text-anchor="middle" fill="#0a84ff">MÓDULO IA</text>
+          <text x="220" y="48" text-anchor="middle" fill="rgba(10,132,255,0.5)" font-size="6">CNN·Planificación</text>
+
+          <!-- Actuators -->
+          <rect x="310" y="20" width="100" height="36" rx="4" fill="rgba(0,245,255,0.1)" stroke="#00f5ff" stroke-width="1"/>
+          <text x="360" y="36" text-anchor="middle" fill="#00f5ff">ACTUADORES</text>
+          <text x="360" y="48" text-anchor="middle" fill="rgba(0,245,255,0.5)" font-size="6">Brazos·Instrumentos</text>
+
+          <!-- Vision Processing -->
+          <rect x="30" y="110" width="100" height="36" rx="4" fill="rgba(0,245,255,0.08)" stroke="rgba(0,245,255,0.5)" stroke-width="1"/>
+          <text x="80" y="126" text-anchor="middle" fill="rgba(0,245,255,0.8)">VISIÓN 3D</text>
+          <text x="80" y="138" text-anchor="middle" fill="rgba(0,245,255,0.4)" font-size="6">4K·60fps·NIR</text>
+
+          <!-- Path Planning -->
+          <rect x="170" y="110" width="100" height="36" rx="4" fill="rgba(10,132,255,0.1)" stroke="rgba(10,132,255,0.5)" stroke-width="1"/>
+          <text x="220" y="126" text-anchor="middle" fill="rgba(10,132,255,0.8)">TRAYECTORIA</text>
+          <text x="220" y="138" text-anchor="middle" fill="rgba(10,132,255,0.4)" font-size="6">Planif·IA·Evasión</text>
+
+          <!-- Haptic Feedback -->
+          <rect x="310" y="110" width="100" height="36" rx="4" fill="rgba(0,245,255,0.08)" stroke="rgba(0,245,255,0.5)" stroke-width="1"/>
+          <text x="360" y="126" text-anchor="middle" fill="rgba(0,245,255,0.8)">HÁPTICA</text>
+          <text x="360" y="138" text-anchor="middle" fill="rgba(0,245,255,0.4)" font-size="6">Fuerza·Tacto·Torque</text>
+
+          <!-- Safety Monitor -->
+          <rect x="100" y="200" width="120" height="36" rx="4" fill="rgba(255,100,50,0.1)" stroke="rgba(255,100,50,0.6)" stroke-width="1"/>
+          <text x="160" y="216" text-anchor="middle" fill="rgba(255,150,80,0.9)">MONITOR SEGURIDAD</text>
+          <text x="160" y="228" text-anchor="middle" fill="rgba(255,150,80,0.5)" font-size="6">Redundancia·Watchdog</text>
+
+          <!-- Human Override -->
+          <rect x="230" y="200" width="120" height="36" rx="4" fill="rgba(255,200,0,0.08)" stroke="rgba(255,200,0,0.5)" stroke-width="1"/>
+          <text x="290" y="216" text-anchor="middle" fill="rgba(255,220,0,0.8)">SUPERVISIÓN HUMANA</text>
+          <text x="290" y="228" text-anchor="middle" fill="rgba(255,220,0,0.4)" font-size="6">Cirujano·Override</text>
+
+          <!-- Patient -->
+          <ellipse cx="220" cy="310" rx="80" ry="30" fill="rgba(0,40,100,0.4)" stroke="rgba(100,200,255,0.4)" stroke-width="1"/>
+          <text x="220" y="314" text-anchor="middle" fill="rgba(100,200,255,0.7)">ZONA QUIRÚRGICA</text>
+        </g>
+
+        <!-- Arrows -->
+        <g stroke="rgba(0,245,255,0.5)" stroke-width="1.5" fill="rgba(0,245,255,0.5)" marker-end="url(#arr)">
+          <defs>
+            <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <polygon points="0,0 6,3 0,6" fill="rgba(0,245,255,0.7)"/>
+            </marker>
+          </defs>
+          <line x1="130" y1="38" x2="170" y2="38"/>
+          <line x1="270" y1="38" x2="310" y2="38"/>
+          <line x1="80" y1="56" x2="80" y2="110"/>
+          <line x1="220" y1="56" x2="220" y2="110"/>
+          <line x1="360" y1="56" x2="360" y2="110"/>
+          <line x1="130" y1="128" x2="170" y2="128"/>
+          <line x1="270" y1="128" x2="310" y2="128"/>
+          <line x1="130" y1="146" x2="130" y2="200" stroke="rgba(255,100,50,0.5)" fill="rgba(255,100,50,0.5)"/>
+          <line x1="220" y1="146" x2="220" y2="200" stroke="rgba(255,200,0,0.5)" fill="rgba(255,200,0,0.5)"/>
+          <line x1="220" y1="236" x2="220" y2="280"/>
+
+          <!-- Feedback loops -->
+          <path d="M 360 146 Q 420 220 370 250 Q 340 270 290 270 L 220 270" stroke="rgba(0,245,255,0.3)" fill="none" stroke-dasharray="4,3"/>
+        </g>
+
+        <text x="220" y="355" text-anchor="middle" fill="rgba(0,245,255,0.3)" font-family="Share Tech Mono,monospace" font-size="6">CICLO DE CONTROL EN TIEMPO REAL · &lt;100ms</text>
+      </svg>
+    </div>
+
+    <!-- Diagrama 3: Planta del quirófano -->
+    <div class="svg-wrap fade-in">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);letter-spacing:3px;margin-bottom:16px;">PLANO 03 — DISTRIBUCIÓN DE PLANTA (VISTA SUPERIOR)</div>
+      <svg viewBox="0 0 440 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid -->
+        <g stroke="rgba(0,245,255,0.06)" stroke-width="1">
+          <line x1="0" y1="40" x2="440" y2="40"/> <line x1="0" y1="80" x2="440" y2="80"/>
+          <line x1="0" y1="120" x2="440" y2="120"/> <line x1="0" y1="160" x2="440" y2="160"/>
+          <line x1="0" y1="200" x2="440" y2="200"/> <line x1="0" y1="240" x2="440" y2="240"/>
+          <line x1="0" y1="280" x2="440" y2="280"/> <line x1="0" y1="320" x2="440" y2="320"/>
+          <line x1="80" y1="0" x2="80" y2="360"/> <line x1="160" y1="0" x2="160" y2="360"/>
+          <line x1="240" y1="0" x2="240" y2="360"/> <line x1="320" y1="0" x2="320" y2="360"/>
+          <line x1="400" y1="0" x2="400" y2="360"/>
+        </g>
+
+        <!-- Room outline -->
+        <rect x="20" y="20" width="400" height="320" rx="8" fill="none" stroke="rgba(0,245,255,0.4)" stroke-width="2"/>
+        <!-- Inner sterile zone -->
+        <rect x="60" y="60" width="320" height="240" rx="6" fill="rgba(0,245,255,0.02)" stroke="rgba(0,245,255,0.2)" stroke-width="1" stroke-dasharray="6,4"/>
+
+        <!-- Operating table (center) -->
+        <rect x="170" y="140" width="100" height="50" rx="6" fill="rgba(20,80,160,0.5)" stroke="#00f5ff" stroke-width="1.5"/>
+        <text x="220" y="162" text-anchor="middle" fill="#00f5ff" font-family="Share Tech Mono,monospace" font-size="7">MESA CX</text>
+        <!-- Patient silhouette -->
+        <ellipse cx="220" cy="165" rx="30" ry="12" fill="rgba(100,180,255,0.15)" stroke="rgba(100,180,255,0.3)" stroke-width="1"/>
+
+        <!-- Robot cart (above table) -->
+        <circle cx="220" cy="100" r="22" fill="rgba(0,245,255,0.08)" stroke="#00f5ff" stroke-width="1.5"/>
+        <text x="220" y="97" text-anchor="middle" fill="#00f5ff" font-family="Share Tech Mono,monospace" font-size="6">CARRO</text>
+        <text x="220" y="107" text-anchor="middle" fill="#00f5ff" font-family="Share Tech Mono,monospace" font-size="6">ROBOT</text>
+        <!-- Robot arms lines -->
+        <line x1="220" y1="122" x2="220" y2="140" stroke="#00f5ff" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="200" y1="115" x2="190" y2="130" stroke="#00f5ff" stroke-width="1"/>
+        <line x1="240" y1="115" x2="250" y2="130" stroke="#00f5ff" stroke-width="1"/>
+
+        <!-- Surgeon console (bottom-left) -->
+        <rect x="40" y="250" width="80" height="60" rx="6" fill="rgba(10,132,255,0.1)" stroke="#0a84ff" stroke-width="1.5"/>
+        <text x="80" y="275" text-anchor="middle" fill="#0a84ff" font-family="Share Tech Mono,monospace" font-size="7">CONSOLA</text>
+        <text x="80" y="287" text-anchor="middle" fill="#0a84ff" font-family="Share Tech Mono,monospace" font-size="7">CIRUJANO</text>
+        <!-- Connection line to robot -->
+        <path d="M 120 280 Q 180 280 220 200" stroke="rgba(10,132,255,0.4)" stroke-width="1" stroke-dasharray="5,3" fill="none"/>
+
+        <!-- Vision tower (right) -->
+        <rect x="330" y="90" width="70" height="50" rx="6" fill="rgba(0,245,255,0.08)" stroke="rgba(0,245,255,0.5)" stroke-width="1"/>
+        <text x="365" y="112" text-anchor="middle" fill="rgba(0,245,255,0.8)" font-family="Share Tech Mono,monospace" font-size="7">TORRE</text>
+        <text x="365" y="123" text-anchor="middle" fill="rgba(0,245,255,0.6)" font-family="Share Tech Mono,monospace" font-size="6">VISIÓN 4K</text>
+
+        <!-- Anesthesia cart -->
+        <rect x="80" y="80" width="60" height="40" rx="4" fill="rgba(0,245,255,0.05)" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+        <text x="110" y="98" text-anchor="middle" fill="rgba(0,245,255,0.6)" font-family="Share Tech Mono,monospace" font-size="6">ANESTESIA</text>
+        <text x="110" y="108" text-anchor="middle" fill="rgba(0,245,255,0.4)" font-family="Share Tech Mono,monospace" font-size="5">Carro·Monitor</text>
+
+        <!-- Instrument table -->
+        <rect x="310" y="200" width="80" height="40" rx="4" fill="rgba(0,245,255,0.05)" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+        <text x="350" y="218" text-anchor="middle" fill="rgba(0,245,255,0.6)" font-family="Share Tech Mono,monospace" font-size="6">MESA INST.</text>
+
+        <!-- AI/Processing unit -->
+        <rect x="330" y="250" width="80" height="60" rx="6" fill="rgba(255,100,50,0.08)" stroke="rgba(255,100,50,0.4)" stroke-width="1"/>
+        <text x="370" y="275" text-anchor="middle" fill="rgba(255,150,80,0.8)" font-family="Share Tech Mono,monospace" font-size="7">UNIDAD</text>
+        <text x="370" y="287" text-anchor="middle" fill="rgba(255,150,80,0.8)" font-family="Share Tech Mono,monospace" font-size="7">IA / GPU</text>
+
+        <!-- Door -->
+        <rect x="20" y="180" width="1" height="60" fill="rgba(0,245,255,0.5)"/>
+        <path d="M 21 180 A 40 40 0 0 1 21 240" fill="none" stroke="rgba(0,245,255,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="30" y="214" fill="rgba(0,245,255,0.4)" font-family="Share Tech Mono,monospace" font-size="6">ENTRADA</text>
+
+        <!-- Scale -->
+        <line x1="40" y1="340" x2="140" y2="340" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+        <line x1="40" y1="335" x2="40" y2="345" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+        <line x1="140" y1="335" x2="140" y2="345" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+        <text x="90" y="355" text-anchor="middle" fill="rgba(0,245,255,0.4)" font-family="Share Tech Mono,monospace" font-size="6">5 METROS</text>
+
+        <!-- Labels legend -->
+        <text x="200" y="345" fill="rgba(0,245,255,0.3)" font-family="Share Tech Mono,monospace" font-size="5">---- ZONA ESTÉRIL · ─── FLUJO DATOS</text>
+      </svg>
+    </div>
+
+    <!-- Diagrama 4: Capas de tejido -->
+    <div class="svg-wrap fade-in">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);letter-spacing:3px;margin-bottom:16px;">PLANO 04 — CAPAS ANATÓMICAS (VISIÓN IA)</div>
+      <svg viewBox="0 0 440 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid -->
+        <g stroke="rgba(0,245,255,0.05)" stroke-width="1">
+          <line x1="0" y1="60" x2="440" y2="60"/> <line x1="0" y1="120" x2="440" y2="120"/>
+          <line x1="0" y1="180" x2="440" y2="180"/> <line x1="0" y1="240" x2="440" y2="240"/>
+          <line x1="0" y1="300" x2="440" y2="300"/> <line x1="80" y1="0" x2="80" y2="360"/>
+          <line x1="160" y1="0" x2="160" y2="360"/> <line x1="240" y1="0" x2="240" y2="360"/>
+          <line x1="320" y1="0" x2="320" y2="360"/> <line x1="400" y1="0" x2="400" y2="360"/>
+        </g>
+
+        <!-- Tissue layers -->
+        <rect x="100" y="40" width="240" height="35" rx="4" fill="rgba(255,220,150,0.15)" stroke="rgba(255,220,150,0.5)" stroke-width="1.5"/>
+        <text x="220" y="62" text-anchor="middle" fill="rgba(255,220,150,0.9)" font-family="Share Tech Mono,monospace" font-size="8">PIEL · EPIDERMIS</text>
+
+        <rect x="100" y="78" width="240" height="30" rx="4" fill="rgba(255,180,100,0.12)" stroke="rgba(255,180,100,0.4)" stroke-width="1.5"/>
+        <text x="220" y="97" text-anchor="middle" fill="rgba(255,180,100,0.8)" font-family="Share Tech Mono,monospace" font-size="8">HIPODERMIS · GRASA</text>
+
+        <rect x="100" y="111" width="240" height="25" rx="4" fill="rgba(200,100,50,0.15)" stroke="rgba(200,100,50,0.5)" stroke-width="1.5"/>
+        <text x="220" y="127" text-anchor="middle" fill="rgba(200,100,50,0.9)" font-family="Share Tech Mono,monospace" font-size="8">FASCIA MUSCULAR</text>
+
+        <rect x="100" y="139" width="240" height="40" rx="4" fill="rgba(180,60,60,0.2)" stroke="rgba(180,60,60,0.5)" stroke-width="1.5"/>
+        <text x="220" y="162" text-anchor="middle" fill="rgba(200,100,100,0.9)" font-family="Share Tech Mono,monospace" font-size="8">MÚSCULO</text>
+
+        <rect x="100" y="182" width="240" height="25" rx="4" fill="rgba(100,150,200,0.15)" stroke="rgba(100,150,200,0.5)" stroke-width="1.5"/>
+        <text x="220" y="198" text-anchor="middle" fill="rgba(150,200,255,0.9)" font-family="Share Tech Mono,monospace" font-size="8">PERITONEO · SEROSA</text>
+
+        <!-- Blood vessels overlaid -->
+        <path d="M 180 78 Q 170 140 175 207" fill="none" stroke="rgba(255,80,80,0.6)" stroke-width="3"/>
+        <path d="M 260 78 Q 265 150 258 207" fill="none" stroke="rgba(100,150,255,0.5)" stroke-width="2"/>
+        <path d="M 200 111 Q 220 130 240 111" fill="none" stroke="rgba(255,80,80,0.4)" stroke-width="2"/>
+
+        <!-- Nerve -->
+        <path d="M 215 111 Q 218 170 215 207" fill="none" stroke="rgba(255,255,100,0.4)" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+        <!-- Instrument -->
+        <rect x="214" y="20" width="12" height="100" rx="4" fill="rgba(0,245,255,0.15)" stroke="#00f5ff" stroke-width="1.5"/>
+        <polygon points="214,120 226,120 230,145 210,145" fill="none" stroke="#00f5ff" stroke-width="1.5"/>
+        <line x1="210" y1="145" x2="205" y2="160" stroke="#00f5ff" stroke-width="1.5"/>
+        <line x1="230" y1="145" x2="235" y2="160" stroke="#00f5ff" stroke-width="1.5"/>
+
+        <!-- AI annotations -->
+        <rect x="240" y="42" width="100" height="16" rx="2" fill="rgba(0,245,255,0.1)" stroke="rgba(0,245,255,0.4)" stroke-width="1"/>
+        <text x="290" y="54" text-anchor="middle" fill="rgba(0,245,255,0.8)" font-family="Share Tech Mono,monospace" font-size="6">IA: 99.2% PIEL</text>
+        <line x1="240" y1="50" x2="220" y2="58" stroke="rgba(0,245,255,0.3)" stroke-width="1"/>
+
+        <rect x="240" y="130" width="110" height="16" rx="2" fill="rgba(180,60,60,0.15)" stroke="rgba(180,60,60,0.4)" stroke-width="1"/>
+        <text x="295" y="142" text-anchor="middle" fill="rgba(200,100,100,0.8)" font-family="Share Tech Mono,monospace" font-size="6">IA: 97.8% MÚSCULO</text>
+        <line x1="240" y1="138" x2="215" y2="162" stroke="rgba(180,60,60,0.3)" stroke-width="1"/>
+
+        <!-- Vessel annotations -->
+        <rect x="30" y="90" width="90" height="26" rx="2" fill="rgba(255,80,80,0.1)" stroke="rgba(255,80,80,0.4)" stroke-width="1"/>
+        <text x="75" y="100" text-anchor="middle" fill="rgba(255,100,100,0.8)" font-family="Share Tech Mono,monospace" font-size="6">ARTERIA</text>
+        <text x="75" y="110" text-anchor="middle" fill="rgba(255,100,100,0.6)" font-family="Share Tech Mono,monospace" font-size="5">⚠ EVITAR</text>
+        <line x1="120" y1="103" x2="178" y2="110" stroke="rgba(255,80,80,0.4)" stroke-width="1"/>
+
+        <rect x="30" y="150" width="90" height="26" rx="2" fill="rgba(255,255,100,0.08)" stroke="rgba(255,255,100,0.3)" stroke-width="1"/>
+        <text x="75" y="160" text-anchor="middle" fill="rgba(255,255,100,0.7)" font-family="Share Tech Mono,monospace" font-size="6">NERVIO</text>
+        <text x="75" y="170" text-anchor="middle" fill="rgba(255,255,100,0.5)" font-family="Share Tech Mono,monospace" font-size="5">⚠ PROTEGER</text>
+        <line x1="120" y1="163" x2="213" y2="175" stroke="rgba(255,255,100,0.3)" stroke-width="1"/>
+
+        <!-- Incision target zone -->
+        <rect x="205" y="152" width="30" height="20" rx="2" fill="none" stroke="rgba(0,245,255,0.6)" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <text x="220" y="215" text-anchor="middle" fill="rgba(0,245,255,0.5)" font-family="Share Tech Mono,monospace" font-size="6">ZONA DE INCISIÓN</text>
+
+        <!-- Depth scale -->
+        <line x1="370" y1="40" x2="370" y2="207" stroke="rgba(0,245,255,0.3)" stroke-width="1"/>
+        <text x="400" y="125" fill="rgba(0,245,255,0.4)" font-family="Share Tech Mono,monospace" font-size="6" transform="rotate(90 400 125)">PROFUNDIDAD 30mm</text>
+
+        <text x="220" y="345" text-anchor="middle" fill="rgba(0,245,255,0.3)" font-family="Share Tech Mono,monospace" font-size="6">SEGMENTACIÓN SEMÁNTICA TIEMPO REAL · RED NEURONAL U-NET</text>
+      </svg>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  SECCIÓN 5 — HARDWARE
+════════════════════════════════════════ -->
+<section id="hardware">
+  <div class="section-label">05 — Componentes físicos</div>
+  <h2 class="section-title">Hardware & <span>Componentes Clave</span></h2>
+
+  <div style="display:flex;flex-direction:column;gap:16px;" class="fade-in">
+
+    <div class="hw-item">
+      <div class="hw-num">01</div>
+      <div class="hw-info">
+        <h3>Cámara Endoscópica 4K Estereoscópica</h3>
+        <p>Resolución 3840×2160px por ojo, 60fps, con iluminación LED blanca e infrarrojo cercano (NIR) para fluorescencia con ICG. Profundidad de campo 10–150 mm. Reconstrucción 3D en tiempo real por stereo-visión.</p>
+        <span class="hw-badge">VISIÓN</span>
+      </div>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-num">02</div>
+      <div class="hw-info">
+        <h3>Actuadores Piezoeléctricos de Alta Precisión</h3>
+        <p>Resolución de 0,01 mm. Torque de hasta 3 Nm. Sensores de fuerza-torque integrados en la punta con 6 ejes de medición. Retroalimentación háptica al cirujano con latencia &lt;5 ms.</p>
+        <span class="hw-badge">ACTUACIÓN</span>
+      </div>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-num">03</div>
+      <div class="hw-info">
+        <h3>GPU de Inferencia (NVIDIA Jetson AGX Orin)</h3>
+        <p>275 TOPS de rendimiento de IA. Ejecuta redes U-Net para segmentación de tejidos, redes de planificación de trayectorias y modelos de detección de colisiones a 30 Hz en tiempo real.</p>
+        <span class="hw-badge">PROCESAMIENTO IA</span>
+      </div>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-num">04</div>
+      <div class="hw-info">
+        <h3>Exoesqueleto de Control Háptico</h3>
+        <p>Interface portada por el cirujano para tele-operación intuitiva. Captura de movimiento con resolución angular de 0,01°. Actuadores de resistencia para simular tejidos y alertar de zonas peligrosas.</p>
+        <span class="hw-badge">INTERFACE HUMANA</span>
+      </div>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-num">05</div>
+      <div class="hw-info">
+        <h3>Módulo de Realidad Aumentada (AR HMD)</h3>
+        <p>Visor holográfico con campo de visión 70°. Superpone estructuras anatómicas segmentadas por IA, rutas de incisión planificadas y alertas de seguridad directamente sobre el campo quirúrgico en 3D.</p>
+        <span class="hw-badge">REALIDAD AUMENTADA</span>
+      </div>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-num">06</div>
+      <div class="hw-info">
+        <h3>Sistema de Sutura Autónoma (STAR v2)</h3>
+        <p>Aguja de 17 mm con sensor de tensión integrado. Algoritmo de aprendizaje por refuerzo para optimizar la tensión del nudo punto a punto. Precisión demostrada superior a cirujanos humanos expertos en anastomosis intestinal.</p>
+        <span class="hw-badge">AUTONOMÍA</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Progress bars -->
+  <div style="margin-top:50px;" class="fade-in">
+    <h3 style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--cyan);margin-bottom:30px;letter-spacing:2px;">MÉTRICAS DE RENDIMIENTO</h3>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>PRECISIÓN DE INCISIÓN</span><span>98.7%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:98.7%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>RECONOCIMIENTO DE TEJIDOS (IA)</span><span>97.2%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:97.2%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>REDUCCIÓN DE TIEMPO DE RECUPERACIÓN</span><span>80%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>REDUCCIÓN DE ERROR HUMANO (FATIGA)</span><span>95%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:95%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>DISPONIBILIDAD DEL SISTEMA (UPTIME)</span><span>99.9%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:99.9%"></div></div>
+    </div>
+  </div>
+
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  SECCIÓN 6 — SIMULADOR DIDÁCTICO
+════════════════════════════════════════ -->
+<section id="simulador">
+  <div class="section-label">06 — Formación interactiva</div>
+  <h2 class="section-title">Simulador <span>Didáctico</span></h2>
+
+  <div class="sim-panel fade-in">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;">
+
+      <!-- Screen -->
+      <div>
+        <div class="sim-screen">
+          <div class="sim-scanline"></div>
+          <div class="sim-body"></div>
+          <div class="sim-incision"></div>
+          <div class="sim-cursor" id="simCursor"></div>
+          <!-- HUD elements -->
+          <div style="position:absolute;top:10px;left:12px;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);">
+            <div>CAM: 4K·3D·NIR</div>
+            <div style="color:rgba(0,245,255,0.5)">ZOOM: 10x</div>
+          </div>
+          <div style="position:absolute;top:10px;right:12px;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);text-align:right;">
+            <div id="sim-lat">LAT: 0ms</div>
+            <div style="color:rgba(0,245,255,0.5)" id="sim-mode">MODO: AUTO</div>
+          </div>
+          <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:rgba(0,245,255,0.4);">
+            IA: SEGMENTANDO TEJIDOS... <span id="sim-conf">97.2%</span>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="sim-btn active" onclick="setMode(this,'AUTO')">AUTÓNOMO</div>
+          <div class="sim-btn" onclick="setMode(this,'SEMI')">SEMI-AUTO</div>
+          <div class="sim-btn" onclick="setMode(this,'MANUAL')">MANUAL</div>
+          <div class="sim-btn" onclick="setMode(this,'TELE')">TELE-CX</div>
+          <div class="sim-btn" onclick="runAction('incision')">INCISIÓN</div>
+          <div class="sim-btn" onclick="runAction('cauterize')">CAUTERIZAR</div>
+          <div class="sim-btn" onclick="runAction('suture')">SUTURAR</div>
+          <div class="sim-btn" onclick="runAction('reset')">RESET</div>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:var(--cyan);letter-spacing:2px;margin-bottom:20px;">TELEMETRÍA EN VIVO</h3>
+
+        <div class="sim-metric">
+          <span class="sim-metric-label">PRECISIÓN INST.</span>
+          <span class="sim-metric-val" id="m-prec">0.09 mm</span>
+        </div>
+        <div class="sim-metric">
+          <span class="sim-metric-label">FUERZA APLICADA</span>
+          <span class="sim-metric-val" id="m-force">0.4 N</span>
+        </div>
+        <div class="sim-metric">
+          <span class="sim-metric-label">LATENCIA SISTEMA</span>
+          <span class="sim-metric-val" id="m-lat">1 ms</span>
+        </div>
+        <div class="sim-metric">
+          <span class="sim-metric-label">CONF. SEGMENTACIÓN</span>
+          <span class="sim-metric-val" id="m-conf">97.2%</span>
+        </div>
+        <div class="sim-metric">
+          <span class="sim-metric-label">ESTADO PACIENTE</span>
+          <span class="sim-metric-val" style="color:#00ff88;" id="m-state">ESTABLE</span>
+        </div>
+        <div class="sim-metric">
+          <span class="sim-metric-label">PASO ACTUAL</span>
+          <span class="sim-metric-val" id="m-step" style="font-size:0.7rem;">PREPARACIÓN</span>
+        </div>
+
+        <div style="margin-top:24px;padding:16px;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.15);border-radius:8px;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--cyan);letter-spacing:2px;margin-bottom:10px;">LOG SISTEMA</div>
+          <div id="simLog" style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:rgba(200,232,255,0.5);line-height:1.8;height:120px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  SECCIÓN 7 — LEGADO
+════════════════════════════════════════ -->
+<section id="legado">
+  <div class="section-label">07 — Impacto global</div>
+  <h2 class="section-title">Legado & <span>Futuro</span></h2>
+
+  <div class="legacy-grid fade-in">
+    <div class="legacy-item">
+      <span class="num">10M+</span>
+      <p>Procedimientos robóticos realizados globalmente con sistema da Vinci</p>
+    </div>
+    <div class="legacy-item">
+      <span class="num">75%</span>
+      <p>Reducción de complicaciones postoperatorias en cirugía laparoscópica robótica</p>
+    </div>
+    <div class="legacy-item">
+      <span class="num">2030</span>
+      <p>Proyección: primeras salas de cirugía autónoma certificadas para procedimientos rutinarios</p>
+    </div>
+    <div class="legacy-item">
+      <span class="num">$14B</span>
+      <p>Mercado global de cirugía robótica proyectado para 2026 (CAGR 10.4%)</p>
+    </div>
+  </div>
+
+  <div class="grid-2 fade-in">
+    <div class="card">
+      <span class="card-icon">🌐</span>
+      <h3>Democracia Quirúrgica</h3>
+      <p>La telecirugía con robots autónomos promete llevar atención de nivel terciario a zonas remotas, países en desarrollo y áreas de conflicto sin necesidad de trasladar al paciente. Una revolución en equidad en salud global.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🎓</span>
+      <h3>Formación Médica Transformada</h3>
+      <p>Los simuladores hápticos con IA aceleran la curva de aprendizaje quirúrgico de 10+ años de práctica a 2–3 años. Los residentes practica miles de suturas en entornos virtuales antes de tocar su primer paciente real.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚖️</span>
+      <h3>Dilemas Éticos y Legales</h3>
+      <p>¿Quién es responsable si un robot autónomo comete un error? Los marcos legales internacionales aún no han resuelto la responsabilidad civil y penal en cirugía sin intervención humana directa. Un debate urgente.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔬</span>
+      <h3>Nanocirugía: El Horizonte</h3>
+      <p>Investigadores del MIT y ETH Zürich trabajan en microrobots de 1 mm navegables por el torrente sanguíneo para cirugía de tumores cerebrales, reparación vascular y liberación de fármacos con precisión molecular.</p>
+    </div>
+  </div>
+
+  <!-- Final quote -->
+  <div style="margin-top:60px;text-align:center;padding:50px;background:var(--panel);border:var(--border);border-radius:16px;position:relative;overflow:hidden;" class="fade-in">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(0,245,255,0.04) 0%, transparent 70%);"></div>
+    <div style="font-family:'Orbitron',monospace;font-size:0.6rem;color:var(--cyan);letter-spacing:5px;margin-bottom:24px;">// JOHNS HOPKINS UNIVERSITY · 2016</div>
+    <blockquote style="font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:300;color:rgba(200,232,255,0.85);max-width:700px;margin:0 auto 24px;line-height:1.6;position:relative;">
+      "El robot STAR no solo realizó la cirugía — la realizó mejor."
+    </blockquote>
+    <p style="font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:rgba(200,232,255,0.4);letter-spacing:2px;">SMART TISSUE AUTONOMOUS ROBOT · PRIMERA CIRUGÍA AUTÓNOMA DE TEJIDO BLANDO</p>
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-title">STAR · SYSTEM</span>
+  <div style="margin-bottom:16px;">CIRUGÍA AUTÓNOMA — PROYECTO DIDÁCTICO</div>
+  <div>Robótica · Telecirugía · Inteligencia Artificial · Realidad Aumentada · Medicina del Futuro</div>
+  <div style="margin-top:12px;color:rgba(200,232,255,0.15);">© 2025 — CONTENIDO EDUCATIVO SIN FINES COMERCIALES</div>
+</footer>
+
+</div><!-- end .page -->
+
+<script>
+// ─── SCROLL ANIMATIONS ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ─── SIMULATOR ───
+let simMode = 'AUTO';
+const steps = ['PREPARACIÓN', 'INCISIÓN', 'DISECCIÓN', 'HEMOSTASIA', 'SUTURA', 'CIERRE', 'COMPLETADO'];
+let stepIdx = 0;
+const logEl = document.getElementById('simLog');
+
+function log(msg) {
+  const ts = new Date().toLocaleTimeString('es', {hour12:false});
+  logEl.innerHTML += `<div><span style="color:var(--cyan)">[${ts}]</span> ${msg}</div>`;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function setMode(btn, mode) {
+  document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  simMode = mode;
+  document.getElementById('sim-mode').textContent = 'MODO: ' + mode;
+  const msgs = {
+    AUTO: '🤖 Modo autónomo activado — IA asume control de trayectorias',
+    SEMI: '🤝 Modo semi-autónomo — IA asiste al cirujano',
+    MANUAL: '👤 Control manual total — cirujano dirige',
+    TELE: '📡 Tele-cirugía activada — conexión 5G establecida'
+  };
+  log(msgs[mode]);
+}
+
+function runAction(action) {
+  const actions = {
+    incision: { step: 1, msg: '🔪 Incisión iniciada — profundidad 2.3mm — precisión 0.09mm' },
+    cauterize: { step: 3, msg: '⚡ Cauterización aplicada — 25W — punto hemostático' },
+    suture: { step: 4, msg: '🧵 Sutura autónoma — nudo 1/6 completado — tensión 0.8N' },
+    reset: { step: 0, msg: '🔄 Simulación reiniciada — sistema calibrado' }
+  };
+  const a = actions[action];
+  stepIdx = a.step;
+  document.getElementById('m-step').textContent = steps[stepIdx] || 'EN PROGRESO';
+  log(a.msg);
+  // Randomize metrics slightly
+  document.getElementById('m-prec').textContent = (0.07 + Math.random()*0.05).toFixed(2) + ' mm';
+  document.getElementById('m-force').textContent = (0.3 + Math.random()*0.4).toFixed(1) + ' N';
+  document.getElementById('m-conf').textContent = (96 + Math.random()*3).toFixed(1) + '%';
+}
+
+// Auto-log loop
+log('🔌 Sistema STAR v2.1 inicializado');
+log('📷 Cámara 4K estereoscópica: OK');
+log('🧠 Módulo IA cargado — U-Net v4.2');
+log('✅ Todos los sistemas operativos');
+
+setInterval(() => {
+  const lat = Math.round(0.5 + Math.random()*1.5);
+  document.getElementById('m-lat').textContent = lat + ' ms';
+  document.getElementById('sim-lat').textContent = 'LAT: ' + lat + 'ms';
+  document.getElementById('m-conf').textContent = (95.5 + Math.random()*3).toFixed(1) + '%';
+  if (Math.random() < 0.2) {
+    const msgs = [
+      '👁️ Vaso sanguíneo detectado — ajustando trayectoria',
+      '📊 Recalculando ruta óptima de incisión',
+      '🔍 Actualizando mapa 3D de tejidos',
+      '💡 IA: zona de nervio identificada — reduciendo velocidad',
+      '✅ Checkpoint de seguridad: OK'
+    ];
+    log(msgs[Math.floor(Math.random()*msgs.length)]);
+  }
+}, 2500);
+</script>
+
+</body>
+</html>

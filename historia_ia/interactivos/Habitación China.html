@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Argumento de la Habitación China (1980) · John Searle</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --bg-dark: #0f1419;
+            --bg-panel: #1a1f2e;
+            --accent-gold: #d4af37;
+            --accent-blue: #4a90e2;
+            --text-light: #e0e0e0;
+            --text-muted: #8892b0;
+            --border: #2a3f5f;
+            --room-bg: #2d3748;
+            --paper: #f5f5dc;
+            --ink: #1a1a1a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1f2e 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(180deg, #0a0e14 0%, var(--bg-panel) 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 3px solid var(--accent-gold);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(212,175,55,0.03) 2px, rgba(212,175,55,0.03) 4px);
+            pointer-events: none;
+        }
+
+        .badge {
+            display: inline-block;
+            border: 2px solid var(--accent-gold);
+            padding: 0.5rem 2rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 1rem;
+            color: var(--accent-gold);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-gold), #f4d03f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(212,175,55,0.3);
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .author {
+            font-size: 1rem;
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        /* NAVIGATION */
+        .nav-tabs {
+            background: var(--bg-panel);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            color: var(--accent-gold);
+            background: rgba(212,175,55,0.1);
+        }
+
+        .nav-tab.active {
+            border-bottom-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* SECTIONS */
+        .section {
+            display: none;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-blue);
+            margin: 1.5rem 0 1rem;
+        }
+
+        /* QUOTE BLOCK */
+        .quote-block {
+            background: rgba(212,175,55,0.1);
+            border-left: 4px solid var(--accent-gold);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--text-light);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .quote-block cite {
+            display: block;
+            margin-top: 0.5rem;
+            font-style: normal;
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+        }
+
+        /* 3D VIEWER */
+        .viewer-3d {
+            background: linear-gradient(135deg, #0a0e14 0%, #1a1f2e 100%);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+        }
+
+        .viewer-3d canvas {
+            max-width: 100%;
+            height: auto;
+            background: radial-gradient(circle at center, #1a1f2e 0%, #0f1419 100%);
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent-gold), #b8941f);
+            color: var(--bg-dark);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(212,175,55,0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(212,175,55,0.4);
+        }
+
+        button.secondary {
+            background: var(--border);
+            color: var(--text-light);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        button.secondary:hover {
+            background: #3a4f6f;
+        }
+
+        /* SIMULATOR */
+        .simulator-panel {
+            background: var(--room-bg);
+            border: 3px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .simulator-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(212,175,55,0.02) 2px, rgba(212,175,55,0.02) 4px);
+            pointer-events: none;
+        }
+
+        .sim-title {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .room-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+            min-height: 400px;
+        }
+
+        .room-section {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .section-label {
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .input-slot, .output-slot {
+            background: var(--paper);
+            color: var(--ink);
+            border: 2px solid var(--accent-gold);
+            border-radius: 4px;
+            padding: 1rem;
+            min-height: 80px;
+            margin: 0.5rem 0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .rule-book {
+            background: #fff8dc;
+            color: var(--ink);
+            border: 2px solid #8b7355;
+            border-radius: 4px;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .rule-item {
+            padding: 0.5rem;
+            margin: 0.3rem 0;
+            background: rgba(212,175,55,0.2);
+            border-left: 3px solid var(--accent-gold);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rule-item:hover {
+            background: rgba(212,175,55,0.4);
+            transform: translateX(5px);
+        }
+
+        /* DIAGRAMS */
+        .diagram-container {
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .diagram-container canvas {
+            width: 100%;
+            height: auto;
+        }
+
+        /* TIMELINE */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-item {
+            padding: 1rem 1.5rem 1rem 3rem;
+            margin: 1rem 0;
+            background: rgba(212,175,55,0.1);
+            border-left: 4px solid var(--accent-gold);
+            position: relative;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .timeline-item::before {
+            content: '◉';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+
+        .timeline-year {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* GRID LAYOUTS */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .room-container { grid-template-columns: 1fr; }
+        }
+
+        /* COMPONENT CARDS */
+        .comp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .comp-card {
+            background: rgba(212,175,55,0.1);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .comp-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 8px 20px rgba(212,175,55,0.2);
+        }
+
+        .comp-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .comp-name {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--bg-dark);
+            color: var(--text-muted);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 2px solid var(--border);
+        }
+
+        /* ANIMATIONS */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .highlight {
+            background: rgba(212,175,55,0.2);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        /* CHINESE CHARACTERS DISPLAY */
+        .chinese-char {
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin: 0.5rem;
+            display: inline-block;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chinese-char:hover {
+            transform: scale(1.2);
+            color: var(--accent-blue);
+        }
+
+        /* INFO BOX */
+        .info-box {
+            background: rgba(74,144,226,0.1);
+            border-left: 4px solid var(--accent-blue);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .warning-box {
+            background: rgba(212,175,55,0.15);
+            border-left: 4px solid var(--accent-gold);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="badge">Filosofía de la Mente · 1980</div>
+    <h1>El Argumento de la Habitación China</h1>
+    <div class="subtitle">"Minds, Brains, and Programs"</div>
+    <div class="author">John Searle · Behavioral and Brain Sciences</div>
+</header>
+
+<nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('inicio')">01 · Inicio</button>
+    <button class="nav-tab" onclick="showSection('historia')">02 · Historia</button>
+    <button class="nav-tab" onclick="showSection('entorno')">03 · Entorno</button>
+    <button class="nav-tab" onclick="showSection('planos')">04 · Planos</button>
+    <button class="nav-tab" onclick="showSection('hardware')">05 · Hardware</button>
+    <button class="nav-tab" onclick="showSection('simulador')">06 · Simulador</button>
+    <button class="nav-tab" onclick="showSection('legado')">07 · Legado</button>
+</nav>
+
+<div class="container">
+
+    <!-- SECCIÓN 01: INICIO -->
+    <section id="inicio" class="section active">
+        <h2>🧠 El Experimento Mental</h2>
+        
+        <div class="quote-block">
+            "La sintaxis no es suficiente para la semántica. Los programas de computadora son puramente sintácticos, pero las mentes tienen contenido semántico."
+            <cite>— John Searle, 1980</cite>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <h3>¿En qué consiste?</h3>
+                <p>El <strong>Argumento de la Habitación China</strong> es un experimento mental diseñado por el filósofo John Searle en 1980 para refutar la <span class="highlight">IA Fuerte</span> —la afirmación de que una computadora programada adecuadamente puede tener una mente y entender realmente.</p>
+                
+                <div class="info-box">
+                    <strong>IA Fuerte vs IA Débil:</strong><br>
+                    • <strong>IA Fuerte:</strong> La computadora <em>es</em> una mente (tiene comprensión real)<br>
+                    • <strong>IA Débil:</strong> La computadora es una <em>herramienta</em> para estudiar la mente
+                </div>
+
+                <h3>Las Dos Afirmaciones Clave</h3>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>Los cerebros causan las mentes:</strong> Los estados mentales son causados por procesos biológicos cerebrales</li>
+                    <li><strong>La sintaxis no basta para la semántica:</strong> Manipular símbolos según reglas (sintaxis) no genera comprensión del significado (semántica)</li>
+                </ul>
+            </div>
+            
+            <div class="viewer-3d">
+                <canvas id="room3D" width="600" height="400"></canvas>
+                <div class="controls">
+                    <button onclick="rotateRoom()">🔄 Rotar Vista</button>
+                    <button onclick="toggleAnimation()" class="secondary">▶ Animar</button>
+                </div>
+            </div>
+        </div>
+
+        <h3>El Escenario</h3>
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">👤</div>
+                <div class="comp-name">Persona en la Habitación</div>
+                <p>Alguien que NO entiende chino en absoluto</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">📜</div>
+                <div class="comp-name">Manual de Reglas</div>
+                <p>Un libro con instrucciones en inglés para manipular símbolos chinos</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">📥</div>
+                <div class="comp-name">Input (Entrada)</div>
+                <p>Símbolos chinos que entran por una ranura</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">📤</div>
+                <div class="comp-name">Output (Salida)</div>
+                <p>Símbolos chinos que salen como respuesta</p>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <strong>Conclusión del Argumento:</strong><br>
+            Aunque desde fuera parezca que la habitación "entiende" chino (pasa el Test de Turing), la persona dentro <em>no entiende nada</em>. Solo manipula símbolos según reglas. Por lo tanto, <strong>ejecutar un programa no es suficiente para tener comprensión</strong>.
+        </div>
+    </section>
+
+    <!-- SECCIÓN 02: HISTORIA -->
+    <section id="historia" class="section">
+        <h2>📚 Contexto Histórico y Filosófico</h2>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">1950</div>
+                <p>Alan Turing publica "Computing Machinery and Intelligence" proponiendo el Test de Turing como criterio de inteligencia.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">1956</div>
+                <p>Conferencia de Dartmouth: nace oficialmente el campo de la Inteligencia Artificial.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">1970s</div>
+                <p>Auge de la IA simbólica y el funcionalismo: la mente es como un software que corre en el hardware cerebral.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">1980</div>
+                <p><strong>John Searle</strong> publica "Minds, Brains, and Programs" en <em>Behavioral and Brain Sciences</em>, presentando el argumento de la Habitación China.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">1980s-2020s</div>
+                <p>Intenso debate filosófico. El argumento se convierte en una de las críticas más citadas a la IA fuerte.</p>
+            </div>
+        </div>
+
+        <h3>El Funcionalismo y la IA Fuerte</h3>
+        <p>En los años 70, dominaba el <strong>funcionalismo</strong> en filosofía de la mente: los estados mentales se definen por su función causal, no por su sustrato físico. Si algo realiza las mismas funciones que una mente, <em>es</em> una mente.</p>
+
+        <div class="quote-block">
+            "Según la IA fuerte, la computadora no es simplemente una herramienta para el estudio de la mente, sino que la computadora programada adecuadamente <em>es realmente una mente</em> en el sentido de que se puede decir literalmente que las computadoras, con los programas correctos, comprenden y tienen otros estados cognitivos."
+            <cite>— John Searle, 1980</cite>
+        </div>
+
+        <h3>La Respuesta de Searle</h3>
+        <p>Searle distingue entre:</p>
+        <ul style="margin-left: 1.5rem; line-height: 2;">
+            <li><strong>Sintaxis:</strong> Manipulación formal de símbolos según reglas (lo que hacen las computadoras)</li>
+            <li><strong>Semántica:</strong> Comprensión del <em>significado</em> de esos símbolos (lo que tienen las mentes)</li>
+        </ul>
+        
+        <p>El argumento demuestra que se puede tener sintaxis perfecta sin ninguna semántica.</p>
+    </section>
+
+    <!-- SECCIÓN 03: ENTORNO -->
+    <section id="entorno" class="section">
+        <h2>🏛️ El Entorno del Experimento</h2>
+        
+        <p>Imagina una habitación cerrada donde ocurre lo siguiente:</p>
+
+        <div class="viewer-3d">
+            <canvas id="environmentCanvas" width="800" height="500"></canvas>
+            <p style="margin-top: 1rem; font-style: italic; color: var(--accent-gold);">Vista esquemática de la Habitación China</p>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <h3>Elementos del Sistema</h3>
+                <div class="comp-grid">
+                    <div class="comp-card">
+                        <div class="comp-icon">🚪</div>
+                        <div class="comp-name">Ranura de Entrada</div>
+                        <p>Por donde entran los símbolos chinos (preguntas)</p>
+                    </div>
+                    <div class="comp-card">
+                        <div class="comp-icon">📚</div>
+                        <div class="comp-name">Libro de Reglas</div>
+                        <p>Escrito en inglés (que la persona sí entiende)</p>
+                    </div>
+                    <div class="comp-card">
+                        <div class="comp-icon">✍️</div>
+                        <div class="comp-name">Papel y Lápiz</div>
+                        <p>Para seguir las instrucciones del manual</p>
+                    </div>
+                    <div class="comp-card">
+                        <div class="comp-icon">📮</div>
+                        <div class="comp-name">Ranura de Salida</div>
+                        <p>Por donde salen los símbolos chinos (respuestas)</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h3>El Proceso Paso a Paso</h3>
+                <ol style="margin-left: 1.5rem; line-height: 2.2;">
+                    <li>Llega un símbolo chino por la ranura de entrada</li>
+                    <li>La persona consulta el manual de reglas en inglés</li>
+                    <li>El manual dice: "Cuando veas este símbolo chino, escribe este otro símbolo chino"</li>
+                    <li>La persona sigue las instrucciones mecánicamente</li>
+                    <li>Devuelve el símbolo resultante por la ranura de salida</li>
+                    <li>Desde fuera, parece que la habitación <em>entiende</em> chino</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>Punto Crucial:</strong><br>
+            La persona <em>no entiende ni una palabra de chino</em>. Solo manipula formas según reglas. Sin embargo, si el manual es lo suficientemente sofisticado, las respuestas serán indistinguibles de las de un hablante nativo de chino.
+        </div>
+    </section>
+
+    <!-- SECCIÓN 04: PLANOS -->
+    <section id="planos" class="section">
+        <h2>📐 Diagramas y Planos Técnicos</h2>
+        
+        <div class="diagram-container">
+            <canvas id="blueprintCanvas" width="900" height="600"></canvas>
+        </div>
+
+        <h3>Arquitectura del Sistema</h3>
+        <div class="grid-2">
+            <div>
+                <h4>Componentes Estructurales</h4>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>Habitación:</strong> Espacio físico cerrado que contiene todos los elementos</li>
+                    <li><strong>Agente:</strong> La persona que opera el sistema (sin comprensión del chino)</li>
+                    <li><strong>Programa:</strong> El manual de reglas en inglés (sintaxis pura)</li>
+                    <li><strong>Input/Output:</strong> Mecanismo de comunicación con el exterior</li>
+                </ul>
+            </div>
+            <div>
+                <h4>Flujo de Información</h4>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>Entrada:</strong> Símbolos chinos (forma) → Sin significado para el agente</li>
+                    <li><strong>Procesamiento:</strong> Reglas sintácticas → Manipulación formal</li>
+                    <li><strong>Salida:</strong> Símbolos chinos (forma) → Correctos sintácticamente</li>
+                    <li><strong>Ausencia:</strong> No hay semántica en ningún punto del proceso</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="quote-block">
+            "La implementación de un programa formal por sí sola no es constitutiva de tener una mente, porque la implementación carece de los ingredientes causales adecuados para producir intencionalidad."
+            <cite>— John Searle</cite>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 05: HARDWARE -->
+    <section id="hardware" class="section">
+        <h2>⚙️ Especificaciones del Sistema</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 1.5rem 0;">
+            <tr style="background: var(--bg-dark); color: var(--accent-gold);">
+                <th style="padding: 1rem; text-align: left; border: 1px solid var(--border);">Componente</th>
+                <th style="padding: 1rem; text-align: left; border: 1px solid var(--border);">Especificación</th>
+                <th style="padding: 1rem; text-align: left; border: 1px solid var(--border);">Función</th>
+            </tr>
+            <tr>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Agente Humano</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Hablante de inglés, sin conocimiento de chino</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Ejecutor mecánico del programa</td>
+            </tr>
+            <tr style="background: rgba(212,175,55,0.1);">
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Manual de Reglas</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Conjunto exhaustivo de reglas "si-entonces"</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">El "programa" que se ejecuta</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Símbolos de Entrada</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Caracteres chinos (preguntas)</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Input del sistema</td>
+            </tr>
+            <tr style="background: rgba(212,175,55,0.1);">
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Símbolos de Salida</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Caracteres chinos (respuestas)</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Output del sistema</td>
+            </tr>
+            <tr>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Mecanismo Físico</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Papel, lápiz, ranuras</td>
+                <td style="padding: 0.8rem; border: 1px solid var(--border);">Soporte material de la operación</td>
+            </tr>
+        </table>
+
+        <h3>Capacidades del Sistema</h3>
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">✅</div>
+                <div class="comp-name">Sintaxis Perfecta</div>
+                <p>Manipula símbolos chinos correctamente según las reglas</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">❌</div>
+                <div class="comp-name">Sin Semántica</div>
+                <p>No hay comprensión del significado de los símbolos</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">✅</div>
+                <div class="comp-name">Pasa el Test de Turing</div>
+                <p>Desde fuera, parece entender chino perfectamente</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">❌</div>
+                <div class="comp-name">Sin Intencionalidad</div>
+                <p>No hay estados mentales sobre el chino</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 06: SIMULADOR -->
+    <section id="simulador" class="section">
+        <h2>🎮 Simulador Didáctico Interactivo</h2>
+        <p>Experimenta siendo la persona en la Habitación China:</p>
+
+        <div class="simulator-panel">
+            <div class="sim-title">⚙️ Habitación China - Simulador</div>
+            
+            <div class="room-container">
+                <div class="room-section">
+                    <div class="section-label">ENTRADA</div>
+                    <div class="input-slot" id="inputSlot">
+                        <em>Esperando símbolo chino...</em>
+                    </div>
+                    <button onclick="receiveInput()" style="width: 100%; margin-top: 0.5rem;">📥 Recibir Símbolo</button>
+                </div>
+
+                <div class="room-section">
+                    <div class="section-label">PROCESAMIENTO (TÚ)</div>
+                    <div class="rule-book" id="ruleBook">
+                        <strong>Manual de Reglas (en inglés):</strong><br><br>
+                        <div class="rule-item" onclick="applyRule(1)">
+                            <strong>Regla 1:</strong> Si ves 你好，devuelve 你好吗
+                        </div>
+                        <div class="rule-item" onclick="applyRule(2)">
+                            <strong>Regla 2:</strong> Si ves 再见，devuelve 再见朋友
+                        </div>
+                        <div class="rule-item" onclick="applyRule(3)">
+                            <strong>Regla 3:</strong> Si ves 谢谢，devuelve 不客气
+                        </div>
+                        <div class="rule-item" onclick="applyRule(4)">
+                            <strong>Regla 4:</strong> Si ves 对不起，devuelve 没关系
+                        </div>
+                        <div class="rule-item" onclick="applyRule(5)">
+                            <strong>Regla 5:</strong> Si ves 是，devuelve 是的
+                        </div>
+                        <div style="margin-top: 1rem; font-size: 0.8rem; color: #666;">
+                            <em>Haz clic en una regla para aplicarla al símbolo de entrada</em>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="room-section">
+                    <div class="section-label">SALIDA</div>
+                    <div class="output-slot" id="outputSlot">
+                        <em>Esperando procesamiento...</em>
+                    </div>
+                    <button onclick="sendOutput()" style="width: 100%; margin-top: 0.5rem;">📤 Enviar Respuesta</button>
+                </div>
+            </div>
+
+            <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 4px; margin-top: 1rem;">
+                <strong style="color: var(--accent-gold);">📊 Estadísticas:</strong><br>
+                Símbolos procesados: <span id="processedCount">0</span> | 
+                ¿Entiendes chino? <span id="understanding" style="color: #ff6b6b;">NO</span>
+            </div>
+
+            <div class="info-box" style="margin-top: 1rem;">
+                <strong>Reflexión:</strong> Aunque produces respuestas correctas en chino, <em>sigues sin entender ni una palabra</em>. Solo sigues reglas mecánicamente. Esto es exactamente lo que hace una computadora.
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 07: LEGADO -->
+    <section id="legado" class="section">
+        <h2>🌟 Legado e Impacto</h2>
+        
+        <p>El Argumento de la Habitación China se ha convertido en uno de los debates más importantes en filosofía de la mente e inteligencia artificial:</p>
+
+        <div class="grid-2">
+            <div>
+                <h3>Respuestas y Objeciones</h3>
+                <ul style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>Respuesta del Sistema:</strong> No es la persona, sino el <em>sistema completo</em> (persona + manual) el que entiende</li>
+                    <li><strong>Respuesta del Robot:</strong> Si conectamos el programa a un robot con sensores, tendría comprensión</li>
+                    <li><strong>Respuesta del Cerebro:</strong> Si simulamos cada neurona, emergería la comprensión</li>
+                    <li><strong>Respuesta de la Combinación:</strong> La comprensión emerge de la complejidad</li>
+                </ul>
+            </div>
+            <div class="quote-block">
+                "Ninguna de estas respuestas funciona, porque todas confunden la simulación con la duplicación. Simular una tormenta en una computadora no te moja."
+                <cite>— John Searle</cite>
+            </div>
+        </div>
+
+        <h3>Influencia en la IA Moderna</h3>
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-icon">🤖</div>
+                <div class="comp-name">ChatGPT y LLMs</div>
+                <p>¿Entienden realmente o solo manipulan estadísticamente?</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🧠</div>
+                <div class="comp-name">Neurociencia</div>
+                <p>Estudio de la base biológica de la conciencia</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">⚡</div>
+                <div class="comp-name">Filosofía</div>
+                <p>Debate sobre la naturaleza de la intencionalidad</p>
+            </div>
+            <div class="comp-card">
+                <div class="comp-icon">🔬</div>
+                <div class="comp-name">Ciencia Cognitiva</div>
+                <p>Relación entre computación y cognición</p>
+            </div>
+        </div>
+
+        <h3>Aplicaciones Didácticas</h3>
+        <div class="info-box">
+            <strong>Este material puede usarse para enseñar:</strong>
+            <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 2;">
+                <li>Filosofía de la mente y conciencia</li>
+                <li>Límites de la inteligencia artificial</li>
+                <li>Diferencia entre sintaxis y semántica</li>
+                <li>Naturaleza de la comprensión humana</li>
+                <li>Metodología de experimentos mentales</li>
+                <li>Ética de la IA y atribución de estados mentales</li>
+            </ul>
+        </div>
+
+        <div class="warning-box" style="margin-top: 2rem;">
+            <strong>Conclusión Final:</strong><br>
+            El argumento de Searle sigue siendo relevante hoy. Mientras las IA como GPT-4 producen texto coherente, la pregunta persiste: ¿realmente <em>entienden</em> o solo manipulan símbolos estadísticamente? Searle diría que es lo segundo.
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p style="font-family: 'Cinzel', serif; font-size: 1.2rem; margin-bottom: 0.5rem;">
+        El Argumento de la Habitación China · John Searle (1980)
+    </p>
+    <p>"Minds, Brains, and Programs" · Behavioral and Brain Sciences</p>
+    <p style="margin-top: 1rem; font-size: 0.9rem; font-style: italic;">
+        "La sintaxis no es suficiente para la semántica"
+    </p>
+</footer>
+
+<script>
+// ── VARIABLES GLOBALES ──
+let currentSection = 'inicio';
+let roomAngle = 0;
+let roomAnimating = false;
+let processedCount = 0;
+let currentInput = '';
+
+// Base de datos de símbolos chinos y reglas
+const chineseSymbols = {
+    '你好': '你好吗',
+    '再见': '再见朋友',
+    '谢谢': '不客气',
+    '对不起': '没关系',
+    '是': '是的',
+    '不是': '真的吗',
+    '好': '很好',
+    '什么': '什么意思'
+};
+
+const rules = [
+    { input: '你好', output: '你好吗', desc: 'Saludo → Pregunta de cortesía' },
+    { input: '再见', output: '再见朋友', desc: 'Despedida → Despedida amistosa' },
+    { input: '谢谢', output: '不客气', desc: 'Agradecimiento → Respuesta cortés' },
+    { input: '对不起', output: '没关系', desc: 'Disculpa → Aceptación' },
+    { input: '是', output: '是的', desc: 'Afirmación → Confirmación' }
+];
+
+// ── NAVEGACIÓN ──
+function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    document.getElementById(sectionId).classList.add('active');
+    event.target.classList.add('active');
+    
+    currentSection = sectionId;
+    
+    if (sectionId === 'inicio') initRoom3D();
+    if (sectionId === 'entorno') drawEnvironment();
+    if (sectionId === 'planos') drawBlueprint();
+}
+
+// ── VISUALIZACIÓN 3D DE LA HABITACIÓN ──
+function initRoom3D() {
+    const canvas = document.getElementById('room3D');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    drawRoom3D(ctx, canvas.width, canvas.height);
+}
+
+function drawRoom3D(ctx, width, height) {
+    ctx.clearRect(0, 0, width, height);
+    
+    const centerX = width / 2;
+    const centerY = height / 2;
+    
+    // Fondo
+    ctx.fillStyle = '#0a0e14';
+    ctx.fillRect(0, 0, width, height);
+    
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(roomAngle * Math.PI / 180);
+    
+    // Habitación (perspectiva isométrica simplificada)
+    // Pared trasera
+    ctx.fillStyle = '#2d3748';
+    ctx.fillRect(-150, -100, 300, 200);
+    ctx.strokeStyle = '#4a5568';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-150, -100, 300, 200);
+    
+    // Suelo
+    ctx.fillStyle = '#1a202c';
+    ctx.beginPath();
+    ctx.moveTo(-150, 100);
+    ctx.lineTo(-100, 150);
+    ctx.lineTo(200, 150);
+    ctx.lineTo(150, 100);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    // Persona (sentada en mesa)
+    ctx.fillStyle = '#d4af37';
+    ctx.beginPath();
+    ctx.arc(-50, 20, 25, 0, Math.PI * 2); // Cabeza
+    ctx.fill();
+    ctx.fillRect(-65, 45, 30, 50); // Cuerpo
+    
+    // Mesa
+    ctx.fillStyle = '#8b7355';
+    ctx.fillRect(-80, 60, 160, 10);
+    ctx.fillRect(-70, 70, 10, 50);
+    ctx.fillRect(60, 70, 10, 50);
+    
+    // Libro de reglas
+    ctx.fillStyle = '#f5f5dc';
+    ctx.fillRect(-30, 65, 40, 30);
+    ctx.strokeStyle = '#8b7355';
+    ctx.strokeRect(-30, 65, 40, 30);
+    
+    // Símbolos chinos en el libro
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('规则', -20, 85);
+    
+    // Ranura de entrada
+    ctx.fillStyle = '#4a5568';
+    ctx.fillRect(-140, 0, 20, 40);
+    ctx.fillStyle = '#d4af37';
+    ctx.fillText('入', -135, 25);
+    
+    // Ranura de salida
+    ctx.fillStyle = '#4a5568';
+    ctx.fillRect(120, 0, 20, 40);
+    ctx.fillStyle = '#d4af37';
+    ctx.fillText('出', 125, 25);
+    
+    // Flechas de flujo
+    ctx.strokeStyle = '#4a90e2';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(-130, 20);
+    ctx.lineTo(-90, 40);
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.moveTo(50, 40);
+    ctx.lineTo(130, 20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    ctx.restore();
+    
+    // Etiquetas
+    ctx.fillStyle = '#d4af37';
+    ctx.font = 'bold 16px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText('HABITACIÓN CHINA', centerX, height - 30);
+    ctx.font = '12px Crimson Text';
+    ctx.fillStyle = '#8892b0';
+    ctx.fillText('Experimento Mental de Searle', centerX, height - 10);
+}
+
+function rotateRoom() {
+    roomAngle += 45;
+    const canvas = document.getElementById('room3D');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        drawRoom3D(ctx, canvas.width, canvas.height);
+    }
+}
+
+function toggleAnimation() {
+    roomAnimating = !roomAnimating;
+    if (roomAnimating) {
+        animateRoom();
+    }
+}
+
+function animateRoom() {
+    if (!roomAnimating) return;
+    roomAngle += 0.5;
+    const canvas = document.getElementById('room3D');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        drawRoom3D(ctx, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(animateRoom);
+}
+
+// ── DIBUJO DEL ENTORNO ──
+function drawEnvironment() {
+    const canvas = document.getElementById('environmentCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Fondo
+    ctx.fillStyle = '#1a1f2e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Habitación (vista frontal)
+    ctx.fillStyle = '#2d3748';
+    ctx.fillRect(200, 100, 400, 300);
+    ctx.strokeStyle = '#4a5568';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(200, 100, 400, 300);
+    
+    // Persona
+    ctx.fillStyle = '#d4af37';
+    ctx.beginPath();
+    ctx.arc(350, 200, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(320, 230, 60, 80);
+    
+    // Mesa
+    ctx.fillStyle = '#8b7355';
+    ctx.fillRect(280, 280, 140, 15);
+    ctx.fillRect(290, 295, 15, 80);
+    ctx.fillRect(405, 295, 15, 80);
+    
+    // Libro
+    ctx.fillStyle = '#f5f5dc';
+    ctx.fillRect(310, 285, 80, 60);
+    ctx.strokeStyle = '#8b7355';
+    ctx.strokeRect(310, 285, 80, 60);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('REGLAS', 330, 320);
+    
+    // Ranuras
+    ctx.fillStyle = '#4a5568';
+    ctx.fillRect(180, 200, 20, 60);
+    ctx.fillRect(600, 200, 20, 60);
+    
+    // Etiquetas
+    ctx.fillStyle = '#d4af37';
+    ctx.font = 'bold 18px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText('ENTRADA', 190, 180);
+    ctx.fillText('SALIDA', 610, 180);
+    
+    // Flechas
+    ctx.strokeStyle = '#4a90e2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(150, 230);
+    ctx.lineTo(180, 230);
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.moveTo(620, 230);
+    ctx.lineTo(650, 230);
+    ctx.stroke();
+    
+    // Título
+    ctx.fillStyle = '#d4af37';
+    ctx.font = 'bold 24px Cinzel';
+    ctx.fillText('VISTA FRONTAL DE LA HABITACIÓN', canvas.width / 2, 60);
+}
+
+// ── DIBUJO DE PLANOS ──
+function drawBlueprint() {
+    const canvas = document.getElementById('blueprintCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Fondo de plano
+    ctx.fillStyle = '#f4f1e8';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Cuadrícula
+    ctx.strokeStyle = 'rgba(139, 115, 85, 0.2)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < canvas.width; i += 30) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, canvas.height);
+        ctx.stroke();
+    }
+    for (let i = 0; i < canvas.height; i += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(canvas.width, i);
+        ctx.stroke();
+    }
+    
+    // Diagrama de flujo
+    ctx.strokeStyle = '#2d3748';
+    ctx.lineWidth = 3;
+    
+    // Caja: Input
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(50, 200, 150, 100);
+    ctx.strokeRect(50, 200, 150, 100);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 16px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText('INPUT', 125, 240);
+    ctx.font = '12px Crimson Text';
+    ctx.fillText('Símbolos Chinos', 125, 265);
+    
+    // Flecha
+    ctx.beginPath();
+    ctx.moveTo(200, 250);
+    ctx.lineTo(280, 250);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(270, 240);
+    ctx.lineTo(280, 250);
+    ctx.lineTo(270, 260);
+    ctx.fill();
+    
+    // Caja: Procesamiento
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(280, 180, 200, 140);
+    ctx.strokeRect(280, 180, 200, 140);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 16px Cinzel';
+    ctx.fillText('PROCESAMIENTO', 380, 220);
+    ctx.font = '12px Crimson Text';
+    ctx.fillText('Persona + Manual', 380, 245);
+    ctx.fillText('(Sintaxis pura)', 380, 265);
+    ctx.fillText('Sin comprensión', 380, 285);
+    
+    // Flecha
+    ctx.beginPath();
+    ctx.moveTo(480, 250);
+    ctx.lineTo(560, 250);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(550, 240);
+    ctx.lineTo(560, 250);
+    ctx.lineTo(550, 260);
+    ctx.fill();
+    
+    // Caja: Output
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(560, 200, 150, 100);
+    ctx.strokeRect(560, 200, 150, 100);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 16px Cinzel';
+    ctx.fillText('OUTPUT', 635, 240);
+    ctx.font = '12px Crimson Text';
+    ctx.fillText('Símbolos Chinos', 635, 265);
+    
+    // Caja superior: Observador Externo
+    ctx.fillStyle = '#dbeafe';
+    ctx.fillRect(280, 50, 280, 80);
+    ctx.strokeRect(280, 50, 280, 80);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 16px Cinzel';
+    ctx.fillText('OBSERVADOR EXTERNO', 420, 85);
+    ctx.font = '12px Crimson Text';
+    ctx.fillText('"Parece entender chino"', 420, 110);
+    
+    // Línea punteada al observador
+    ctx.strokeStyle = '#4a90e2';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(420, 130);
+    ctx.lineTo(420, 180);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    // Título
+    ctx.fillStyle = '#2d3748';
+    ctx.font = 'bold 20px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText('DIAGRAMA DE FLUJO - ARGUMENTO DE LA HABITACIÓN CHINA', canvas.width / 2, 30);
+    
+    // Nota
+    ctx.fillStyle = '#666';
+    ctx.font = 'italic 12px Crimson Text';
+    ctx.fillText('La flecha roja indica ausencia de semántica/comprensión', canvas.width / 2, 580);
+    
+    // Línea roja cruzando el procesamiento
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(330, 250);
+    ctx.lineTo(430, 250);
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 14px Cinzel';
+    ctx.fillText('NO HAY SEMÁNTICA', 380, 340);
+}
+
+// ── SIMULADOR ──
+function receiveInput() {
+    const symbols = Object.keys(chineseSymbols);
+    const randomSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+    currentInput = randomSymbol;
+    
+    const inputSlot = document.getElementById('inputSlot');
+    inputSlot.innerHTML = `<span class="chinese-char">${randomSymbol}</span><br><small style="color: #666;">Símbolo recibido</small>`;
+    
+    // Actualizar output
+    document.getElementById('outputSlot').innerHTML = '<em>Consulta el manual y haz clic en la regla correspondiente</em>';
+}
+
+function applyRule(ruleNum) {
+    if (!currentInput) {
+        alert('Primero recibe un símbolo de entrada');
+        return;
+    }
+    
+    const rule = rules[ruleNum - 1];
+    if (rule && rule.input === currentInput) {
+        const outputSlot = document.getElementById('outputSlot');
+        outputSlot.innerHTML = `
+            <span class="chinese-char">${rule.output}</span><br>
+            <small style="color: #666;">Regla ${ruleNum} aplicada correctamente</small><br>
+            <small style="color: #999;">"${rule.desc}"</small>
+        `;
+        
+        processedCount++;
+        document.getElementById('processedCount').textContent = processedCount;
+    } else {
+        alert('Regla incorrecta para este símbolo. Consulta el manual.');
+    }
+}
+
+function sendOutput() {
+    if (document.getElementById('outputSlot').innerHTML.includes('Esperando')) {
+        alert('Primero procesa el símbolo aplicando una regla');
+        return;
+    }
+    
+    alert('✓ Respuesta enviada al exterior.\n\nDesde fuera parece que entiendes chino perfectamente.\n\nPero tú sigues sin entender ni una palabra. Solo seguiste reglas mecánicamente.\n\nEsto es exactamente lo que hace una computadora.');
+    
+    // Reset
+    currentInput = '';
+    document.getElementById('inputSlot').innerHTML = '<em>Esperando símbolo chino...</em>';
+    document.getElementById('outputSlot').innerHTML = '<em>Esperando procesamiento...</em>';
+}
+
+// ── INICIALIZACIÓN ──
+window.onload = function() {
+    initRoom3D();
+};
+</script>
+
+</body>
+</html>

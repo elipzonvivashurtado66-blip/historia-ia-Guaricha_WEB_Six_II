@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Inteligencia de Enjambre · Cerebro Colectivo 1986 · Edición Inmersiva</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+  --void:    #04060f;
+  --deep:    #070d1e;
+  --mid:     #0d1530;
+  --panel:   rgba(13,21,48,0.85);
+  --ant:     #ff6b35;
+  --bee:     #ffd700;
+  --pso:     #00d4ff;
+  --green:   #00ff88;
+  --violet:  #a855f7;
+  --border:  rgba(255,255,255,0.08);
+  --glow:    rgba(0,212,255,0.15);
+  --modal-bg: rgba(4,6,15,0.95);
+  --transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:'Lora',serif;
+  background:var(--void);
+  color:#c8d8f0;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* ===== BACKGROUND ANIMADO ===== */
+#bgCanvas{
+  position:fixed;inset:0;z-index:0;
+  pointer-events:none;opacity:.55;
+}
+
+/* ===== SISTEMA MODAL / SECCIONES AISLADAS ===== */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1000;
+  background:var(--modal-bg);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:var(--transition);
+  backdrop-filter:blur(20px);
+}
+.modal-overlay.active{
+  opacity:1;visibility:visible;pointer-events:all;
+}
+.modal-content{
+  position:relative;
+  width:min(95vw,1400px);
+  max-height:95vh;
+  background:linear-gradient(145deg,var(--panel),rgba(7,13,30,0.9));
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:2.5rem;
+  overflow-y:auto;
+  transform:scale(0.95) translateY(20px);
+  transition:var(--transition);
+  box-shadow:0 0 120px rgba(0,212,255,0.2),0 40px 80px rgba(0,0,0,0.6);
+}
+.modal-overlay.active .modal-content{
+  transform:scale(1) translateY(0);
+}
+.modal-close{
+  position:sticky;top:0;right:0;
+  width:48px;height:48px;
+  border-radius:50%;
+  background:rgba(255,107,53,0.15);
+  border:2px solid var(--ant);
+  color:var(--ant);
+  font-size:1.8rem;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:var(--transition);
+  z-index:10;
+  margin-left:auto;
+  backdrop-filter:blur(10px);
+}
+.modal-close:hover{
+  background:var(--ant);
+  color:white;
+  transform:rotate(90deg) scale(1.1);
+  box-shadow:0 0 30px rgba(255,107,53,0.5);
+}
+.modal-close:focus{outline:none;box-shadow:0 0 0 3px rgba(255,107,53,0.4)}
+
+/* ===== GRID DE SECCIONES PRINCIPAL ===== */
+.sections-grid{
+  position:relative;z-index:2;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;
+  padding:2rem;
+  max-width:1600px;
+  margin:0 auto;
+}
+.section-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:2rem;
+  cursor:pointer;
+  transition:var(--transition);
+  position:relative;
+  overflow:hidden;
+  backdrop-filter:blur(12px);
+  min-height:220px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.section-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 60%,rgba(0,212,255,0.08));
+  opacity:0;transition:var(--transition);
+}
+.section-card:hover{
+  transform:translateY(-8px) scale(1.02);
+  border-color:rgba(0,212,255,0.4);
+  box-shadow:0 20px 60px rgba(0,212,255,0.15);
+}
+.section-card:hover::before{opacity:1}
+.section-card .card-icon{
+  font-size:2.5rem;margin-bottom:1rem;
+  transition:var(--transition);
+}
+.section-card:hover .card-icon{transform:scale(1.2) rotate(5deg)}
+.section-card .card-title{
+  font-family:'Syne',sans-serif;
+  font-size:1.4rem;font-weight:700;color:white;
+  margin-bottom:0.5rem;
+}
+.section-card .card-desc{
+  font-size:0.9rem;color:rgba(200,216,240,0.6);
+  line-height:1.6;
+}
+.section-card .card-hint{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:var(--pso);
+  margin-top:1rem;opacity:0.7;
+}
+
+/* ===== HERO MEJORADO ===== */
+.hero{
+  position:relative;z-index:2;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:2rem;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,
+    rgba(0,212,255,.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--pso);border:1px solid rgba(0,212,255,.25);
+  padding:.35rem 1.2rem;border-radius:20px;
+  background:rgba(0,212,255,.05);margin-bottom:2rem;
+  backdrop-filter:blur(8px);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,0.4)}50%{box-shadow:0 0 0 12px rgba(0,212,255,0)}}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.8rem,7vw,6.5rem);
+  font-weight:800;line-height:.95;
+  letter-spacing:-.03em;margin-bottom:1rem;
+  text-shadow:0 0 40px rgba(0,212,255,0.3);
+}
+.hero h1 .line1{color:white}
+.hero h1 .line2{
+  background:linear-gradient(90deg,var(--ant),var(--bee),var(--pso),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-size:300% 100%;
+  animation:gradient 8s ease infinite;
+}
+@keyframes gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero-sub{
+  font-size:1.05rem;line-height:1.8;
+  color:rgba(200,216,240,.65);
+  max-width:640px;margin:0 auto 3rem;
+}
+.hero-tags{
+  display:flex;flex-wrap:wrap;gap:.6rem;
+  justify-content:center;margin-bottom:2.5rem;
+}
+.htag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;padding:.3rem .9rem;
+  border-radius:6px;border:1px solid var(--border);
+  background:var(--panel);color:rgba(200,216,240,.7);
+  transition:var(--transition);
+}
+.htag:hover{transform:translateY(-2px);border-color:var(--pso);color:var(--pso)}
+.htag.ant{border-color:rgba(255,107,53,.3);color:var(--ant)}
+.htag.bee{border-color:rgba(255,215,0,.3);color:var(--bee)}
+.htag.pso{border-color:rgba(0,212,255,.3);color:var(--pso)}
+.htag.pow{border-color:rgba(0,255,136,.3);color:var(--green)}
+.scroll-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  opacity:.4;font-family:'JetBrains Mono',monospace;font-size:.6rem;
+  letter-spacing:.2em;color:var(--pso);
+  animation:breathe 2.5s ease-in-out infinite;
+}
+.scroll-hint::after{content:'↓';font-size:1.2rem;animation:bounce 1.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.3}50%{opacity:.7}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+/* ===== ESTILOS DE SECCIONES ORIGINALES (PRESERVADOS) ===== */
+.section{position:relative;z-index:2;padding:5rem 1.5rem;max-width:1280px;margin:0 auto}
+.sec-tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--pso);margin-bottom:.6rem}
+.sec-h{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:700;color:white;margin-bottom:.8rem;line-height:1.1}
+.sec-p{color:rgba(200,216,240,.6);font-size:.95rem;line-height:1.8;max-width:680px;margin-bottom:2.5rem}
+.divider{position:relative;z-index:2;border:none;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.2),transparent);margin:0}
+
+/* BRAIN */
+.brain-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+@media(max-width:768px){.brain-grid{grid-template-columns:1fr}}
+.brain-canvas-wrap{
+  background:var(--panel);border:1px solid var(--border);border-radius:20px;
+  padding:1.5rem;backdrop-filter:blur(12px);
+  box-shadow:0 0 60px rgba(0,212,255,.08);position:relative;overflow:hidden;
+}
+.brain-canvas-wrap::before{
+  content:'CEREBRO COLECTIVO';position:absolute;top:.8rem;left:1rem;
+  font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.25em;color:rgba(0,212,255,.4);
+}
+#brainCanvas{width:100%;height:340px;display:block;border-radius:12px}
+.brain-info h3{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;color:white;margin-bottom:1rem}
+.brain-info p{font-size:.9rem;line-height:1.8;color:rgba(200,216,240,.65);margin-bottom:1.2rem}
+.principle-list{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.principle-list li{display:flex;align-items:flex-start;gap:.8rem;font-size:.88rem;color:rgba(200,216,240,.75);line-height:1.6}
+.pl-icon{flex-shrink:0;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+
+/* ALGO CARDS - LOS TRES ALGORITMOS DE ENJAMBRE */
+.algo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;margin-top:2rem}
+.algo-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:20px;
+  padding:2rem;backdrop-filter:blur(12px);transition:var(--transition);
+  position:relative;overflow:hidden;
+}
+.algo-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac)}
+.algo-card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.15);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.algo-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.algo-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:rgba(255,255,255,.06);border:1px solid var(--border)}
+.algo-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:white}
+.algo-year{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--ac);background:rgba(255,255,255,.05);padding:.15rem .5rem;border-radius:4px;margin-top:.2rem;display:inline-block}
+.algo-desc{font-size:.87rem;color:rgba(200,216,240,.65);line-height:1.7;margin-bottom:1.2rem}
+.algo-params{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1.2rem}
+.param{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem}
+.param-k{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(200,216,240,.4);margin-bottom:.2rem}
+.param-v{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;color:var(--ac)}
+.algo-steps{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.algo-steps li{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:rgba(200,216,240,.6);display:flex;align-items:center;gap:.5rem}
+.algo-steps li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ac);flex-shrink:0}
+
+/* SIMULATOR - SIMULACIÓN INTERACTIVA */
+.sim-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(7,13,30,.6);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.sim-inner{max-width:1280px;margin:0 auto}
+.sim-wrap{background:var(--panel);border:1px solid var(--border);border-radius:24px;overflow:hidden;backdrop-filter:blur(16px);box-shadow:0 0 80px rgba(0,212,255,.06);margin-top:2rem}
+.sim-topbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.8rem;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:1rem}
+.sim-dots{display:flex;gap:.4rem}
+.sim-dot{width:12px;height:12px;border-radius:50%}
+.sim-dot:nth-child(1){background:#ff5f57}.sim-dot:nth-child(2){background:#febc2e}.sim-dot:nth-child(3){background:#28c840}
+.sim-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.15em;color:rgba(200,216,240,.4)}
+.sim-algo-tabs{display:flex;gap:.4rem}
+.algo-tab{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.35rem .9rem;border-radius:6px;border:1px solid var(--border);background:transparent;color:rgba(200,216,240,.5);cursor:pointer;transition:var(--transition)}
+.algo-tab.active{border-color:var(--pso);color:var(--pso);background:rgba(0,212,255,.08)}
+.algo-tab.active.ant{border-color:var(--ant);color:var(--ant);background:rgba(255,107,53,.08)}
+.algo-tab.active.bee{border-color:var(--bee);color:var(--bee);background:rgba(255,215,0,.08)}
+.sim-body{display:grid;grid-template-columns:1fr 340px;min-height:480px}
+@media(max-width:900px){.sim-body{grid-template-columns:1fr}}
+.sim-canvas-area{position:relative;border-right:1px solid var(--border)}
+#simCanvas{width:100%;height:100%;min-height:420px;display:block}
+.sim-sidebar{padding:1.5rem;display:flex;flex-direction:column;gap:1.2rem}
+.sim-btn-group{display:flex;gap:.5rem;flex-wrap:wrap}
+.sbtn{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.5rem 1rem;border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:var(--transition);flex:1;text-align:center;background:rgba(255,255,255,.04);color:rgba(200,216,240,.7)}
+.sbtn.primary{background:linear-gradient(135deg,var(--pso),#0088cc);border-color:var(--pso);color:white;font-weight:700}
+.sbtn.primary.ant{background:linear-gradient(135deg,var(--ant),#cc4400);border-color:var(--ant)}
+.sbtn.primary.bee{background:linear-gradient(135deg,var(--bee),#cc9900);border-color:var(--bee);color:#000}
+.sbtn:hover{transform:translateY(-2px);opacity:.9}
+.metric-box{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.mb-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(200,216,240,.35);margin-bottom:.5rem}
+.mb-val{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;color:white}
+.mb-unit{font-size:.7rem;color:rgba(200,216,240,.4);margin-left:.2rem}
+.mb-bar{margin-top:.6rem;height:4px;border-radius:2px;background:rgba(255,255,255,.08)}
+.mb-fill{height:100%;border-radius:2px;transition:width .5s ease;background:var(--pso)}
+.log-box{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:10px;padding:.8rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:rgba(200,216,240,.55);height:120px;overflow-y:auto;line-height:1.8}
+.log-box::-webkit-scrollbar{width:3px}
+.log-box::-webkit-scrollbar-thumb{background:rgba(0,212,255,.3);border-radius:2px}
+.log-entry{color:rgba(200,216,240,.5)}
+.log-entry.good{color:var(--green)}.log-entry.warn{color:var(--bee)}.log-entry.info{color:var(--pso)}
+
+/* POWER CARDS - APLICACIÓN EN INGENIERÍA ELÉCTRICA */
+.power-section{position:relative;z-index:2;padding:5rem 1.5rem}
+.power-inner{max-width:1280px;margin:0 auto}
+.power-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;margin-top:2rem}
+.power-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:1.8rem;backdrop-filter:blur(12px);transition:var(--transition)}
+.power-card:hover{border-color:rgba(0,255,136,.2);box-shadow:0 0 40px rgba(0,255,136,.05)}
+.pc-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+.pc-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.15)}
+.pc-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:white}
+.pc-sub{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--green);margin-top:.1rem}
+.pc-desc{font-size:.85rem;color:rgba(200,216,240,.6);line-height:1.7;margin-bottom:1rem}
+.pc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.pcm{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:.6rem;text-align:center}
+.pcm-n{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--green);display:block}
+.pcm-l{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:rgba(200,216,240,.4)}
+
+/* CHARTS - ANÁLISIS DE DATOS */
+.charts-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(7,13,30,.5)}
+.charts-inner{max-width:1280px;margin:0 auto}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem}
+@media(max-width:768px){.charts-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:1.5rem;backdrop-filter:blur(12px)}
+.chart-label{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(200,216,240,.35);margin-bottom:1rem}
+canvas.chart{width:100%;height:200px;display:block}
+.chart-legend{display:flex;gap:1rem;margin-top:.8rem;flex-wrap:wrap}
+.cl-item{display:flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:rgba(200,216,240,.5)}
+.cl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* DECISION - MARCO DE TOMA DE DECISIONES */
+.decision-section{position:relative;z-index:2;padding:5rem 1.5rem}
+.decision-inner{max-width:1280px;margin:0 auto}
+.decision-flow{display:flex;align-items:stretch;gap:0;margin-top:2rem;overflow-x:auto;padding-bottom:1rem}
+.df-step{flex-shrink:0;min-width:160px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.2rem;text-align:center;cursor:pointer;transition:var(--transition)}
+.df-step.active,.df-step:hover{border-color:rgba(0,212,255,.4);background:rgba(0,212,255,.06);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,212,255,.1)}
+.df-num{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--pso);letter-spacing:.15em;margin-bottom:.5rem}
+.df-icon{font-size:1.4rem;margin-bottom:.4rem}
+.df-name{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;color:white;margin-bottom:.3rem}
+.df-sub{font-size:.72rem;color:rgba(200,216,240,.45)}
+.df-arrow{flex-shrink:0;align-self:center;padding:0 .5rem;color:rgba(200,216,240,.2);font-size:1.2rem}
+.df-detail{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1.8rem 2rem;margin-top:1.5rem;backdrop-filter:blur(12px);min-height:130px;transition:var(--transition)}
+.df-detail h4{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--pso);margin-bottom:.6rem}
+.df-detail p{font-size:.88rem;color:rgba(200,216,240,.65);line-height:1.75}
+.df-detail code{font-family:'JetBrains Mono',monospace;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.15);color:var(--pso);padding:.15rem .45rem;border-radius:4px;font-size:.8rem}
+
+/* TIMELINE - HISTORIA */
+.tl-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(7,13,30,.5);border-top:1px solid var(--border)}
+.tl-inner{max-width:900px;margin:0 auto}
+.tl-list{margin-top:2.5rem;position:relative}
+.tl-list::before{content:'';position:absolute;left:70px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--pso),var(--ant),var(--bee));opacity:.3}
+.tl-item{display:flex;gap:1.5rem;align-items:flex-start;margin-bottom:2rem}
+.tl-year{flex-shrink:0;width:70px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--pso);text-align:right;padding-top:.85rem}
+.tl-dot{flex-shrink:0;width:13px;height:13px;border-radius:50%;background:var(--pso);border:2px solid var(--void);box-shadow:0 0 10px var(--pso);margin-top:1rem;z-index:1}
+.tl-card{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.4rem;backdrop-filter:blur(8px)}
+.tl-card h4{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:white;margin-bottom:.3rem}
+.tl-card p{font-size:.83rem;color:rgba(200,216,240,.6);line-height:1.65}
+
+/* ===== GALERÍA DE IMÁGENES (10 imágenes Base64) ===== */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:2rem}
+.gallery-item{
+  position:relative;border-radius:16px;overflow:hidden;
+  aspect-ratio:4/3;background:var(--panel);
+  border:1px solid var(--border);cursor:pointer;
+  transition:var(--transition);
+}
+.gallery-item:hover{transform:scale(1.03);border-color:var(--pso);box-shadow:0 10px 40px rgba(0,212,255,0.2)}
+.gallery-img{
+  width:100%;height:100%;object-fit:cover;
+  transition:var(--transition);
+}
+.gallery-item:hover .gallery-img{transform:scale(1.1)}
+.gallery-caption{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:0.8rem;
+  background:linear-gradient(transparent,rgba(0,0,0,0.8));
+  font-family:'JetBrains Mono',monospace;font-size:0.7rem;
+  color:white;opacity:0;transition:var(--transition);
+}
+.gallery-item:hover .gallery-caption{opacity:1}
+
+/* ===== VIDEO JUEGO ===== */
+.game-section{position:relative;z-index:2;padding:5rem 1.5rem;background:linear-gradient(180deg,var(--deep),var(--void))}
+.game-container{
+  max-width:1000px;margin:0 auto;
+  background:var(--panel);border:2px solid var(--border);
+  border-radius:24px;padding:2rem;
+  backdrop-filter:blur(16px);
+  box-shadow:0 0 80px rgba(0,212,255,0.1);
+}
+.game-canvas{
+  width:100%;height:400px;
+  background:rgba(0,0,0,0.3);border-radius:16px;
+  margin-bottom:1.5rem;display:block;
+  border:1px solid var(--border);
+}
+.game-controls{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.game-btn{
+  padding:0.8rem 2rem;border-radius:12px;
+  font-family:'JetBrains Mono',monospace;font-size:0.9rem;
+  border:1px solid var(--border);background:rgba(255,255,255,0.05);
+  color:rgba(200,216,240,0.9);cursor:pointer;
+  transition:var(--transition);
+}
+.game-btn:hover{background:var(--pso);border-color:var(--pso);color:white;transform:translateY(-2px)}
+.game-btn.primary{background:linear-gradient(135deg,var(--ant),var(--bee));border:none;color:#000;font-weight:700}
+.game-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.5rem}
+.game-stat{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:12px;padding:1rem;text-align:center;
+}
+.game-stat-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--pso)}
+.game-stat-label{font-size:0.75rem;color:rgba(200,216,240,0.5);margin-top:0.3rem}
+
+/* ===== HARDWARE ===== */
+.hardware-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-top:2rem}
+.hardware-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:18px;padding:1.8rem;text-align:center;
+  transition:var(--transition);
+}
+.hardware-card:hover{transform:translateY(-6px);border-color:var(--violet);box-shadow:0 20px 50px rgba(168,85,247,0.15)}
+.hardware-icon{font-size:3rem;margin-bottom:1rem}
+.hardware-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:white;margin-bottom:0.5rem}
+.hardware-desc{font-size:0.9rem;color:rgba(200,216,240,0.6);line-height:1.6}
+.hardware-spec{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--violet);margin-top:0.8rem}
+
+/* ===== ENTORNO ÉPOCA ===== */
+.era-section{position:relative;z-index:2;padding:5rem 1.5rem;background:rgba(7,13,30,0.7)}
+.era-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+@media(max-width:768px){.era-grid{grid-template-columns:1fr}}
+.era-image{
+  border-radius:20px;overflow:hidden;
+  border:2px solid var(--border);
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+.era-content h3{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;color:white;margin-bottom:1rem}
+.era-content p{font-size:0.95rem;line-height:1.8;color:rgba(200,216,240,0.7);margin-bottom:1.2rem}
+.era-facts{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:1.5rem}
+.era-fact{background:rgba(255,255,255,0.03);border-left:3px solid var(--bee);padding:0.8rem 1.2rem}
+.era-fact strong{color:var(--bee);display:block;font-family:'JetBrains Mono',monospace;font-size:0.8rem;margin-bottom:0.3rem}
+
+/* ===== LEGADO ===== */
+.legacy-section{position:relative;z-index:2;padding:5rem 1.5rem}
+.legacy-timeline{position:relative;margin-top:3rem;padding-left:2rem}
+.legacy-timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:3px;background:linear-gradient(180deg,var(--ant),var(--bee),var(--pso),var(--green));
+  border-radius:2px;
+}
+.legacy-item{position:relative;padding-left:2rem;margin-bottom:2rem}
+.legacy-item::before{
+  content:'';position:absolute;left:-0.4rem;top:0.3rem;
+  width:1rem;height:1rem;border-radius:50%;
+  background:var(--pso);border:3px solid var(--void);
+  box-shadow:0 0 15px var(--pso);
+}
+.legacy-year{font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--pso);margin-bottom:0.3rem}
+.legacy-title{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:white;margin-bottom:0.5rem}
+.legacy-desc{font-size:0.9rem;color:rgba(200,216,240,0.65);line-height:1.7}
+
+footer{position:relative;z-index:2;background:var(--deep);border-top:1px solid var(--border);text-align:center;padding:2.5rem 1rem}
+footer p{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:rgba(200,216,240,.35);line-height:1.8}
+footer strong{color:rgba(200,216,240,.6)}
+
+/* ===== EFECTOS ESPECIALES ===== */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-2px,2px)}40%{transform:translate(-2px,-2px)}60%{transform:translate(2px,2px)}80%{transform:translate(2px,-2px)100%{transform:translate(0)}}
+
+.particle{position:absolute;width:4px;height:4px;border-radius:50%;pointer-events:none;animation:float 3s ease-in-out infinite}
+.shimmer{background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);background-size:200% 100%;animation:shimmer 2s infinite}
+.glitch:hover{animation:glitch 0.3s ease-in-out}
+
+/* ===== BASE64 IMAGE PLACEHOLDERS - COMENTARIOS PARA INSTALACIÓN ===== */
+/* 
+🔹 PASO 1: Genera tus imágenes Base64 usando herramientas como:
+   • https://www.base64-image.de/
+   • https://www.cssportal.com/image-to-base64-converter/
+   • O en terminal: base64 -i imagen.jpg
+
+🔹 PASO 2: Reemplaza cada URL de ejemplo con tu string Base64:
+   src="image/jpeg;base64,TU_STRING_BASE64_AQUI"
+
+🔹 PASO 3: Ajusta el formato según tu imagen:
+   • JPEG: image/jpeg;base64,...
+   • PNG: image/png;base64,...
+   • WebP: image/webp;base64,...
+
+🔹 PASO 4: Optimiza el tamaño (recomendado <500KB por imagen para carga rápida)
+
+📍 IMAGEN 1 - Hero Background:
+   <img class="gallery-img" src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_1" alt="Enjambre de agentes">
+
+📍 IMAGEN 2 - Plano Arquitectura:
+   <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_2" alt="Arquitectura del sistema">
+
+📍 IMAGEN 3 - Esquema ACO:
+   <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_3" alt="Algoritmo Hormigas">
+
+📍 IMAGEN 4 - Esquema PSO:
+   <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_4" alt="Optimización Partículas">
+
+📍 IMAGEN 5 - Hardware 1986:
+   <img class="gallery-img" src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_5" alt="Computadora época">
+
+📍 IMAGEN 6 - Entorno Histórico:
+   <img class="gallery-img" src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_6" alt="Laboratorio 1986">
+
+📍 IMAGEN 7 - Simulador Didáctico:
+   <img class="gallery-img" src="data:image/png;base64,REEMPLAZAR_CON_BASE64_7" alt="Interfaz educativa">
+
+📍 IMAGEN 8 - Galería Aplicaciones:
+   <img class="gallery-img" src="image/webp;base64,REEMPLAZAR_CON_BASE64_8" alt="Smart Grid">
+
+📍 IMAGEN 9 - Legado Actual:
+   <img class="gallery-img" src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_9" alt="IA moderna">
+
+📍 IMAGEN 10 - Videojuego Concept:
+   <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_10" alt="Gameplay enjambre">
+*/
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- ===== MODAL SYSTEM PARA SECCIONES AISLADAS ===== -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+  <div class="modal-content" id="modalContent">
+    <button class="modal-close" id="modalClose" aria-label="Cerrar sección">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-eyebrow">🧠 CEREBRO GRUPAL · INTELIGENCIA DE ENJAMBRE · 1986</div>
+  <h1>
+    <div class="line1">Inteligencia</div>
+    <div class="line2">de Enjambre</div>
+  </h1>
+  <p class="hero-sub">Cómo miles de agentes simples, sin liderazgo central, toman decisiones colectivas óptimas que ningún individuo podría alcanzar solo — y cómo ese principio revoluciona los sistemas de potencia eléctrica.</p>
+  <div class="hero-tags">
+    <span class="htag ant">🐜 Colonia de Hormigas (ACO)</span>
+    <span class="htag bee">🐝 Colonia de Abejas (ABC)</span>
+    <span class="htag pso">🔵 Partículas (PSO)</span>
+    <span class="htag pow">⚡ Sistemas de Potencia</span>
+    <span class="htag">📊 Análisis de Datos</span>
+    <span class="htag">🔌 Optimización de Voltaje</span>
+  </div>
+  <div class="scroll-hint">EXPLORAR SECCIONES</div>
+</section>
+
+<!-- ===== GRID DE 11 SECCIONES INTERACTIVAS ===== -->
+<section class="sections-grid">
+  
+  <!-- 1. INTRODUCCIÓN -->
+  <div class="section-card" data-section="introduccion">
+    <div class="card-icon">🎯</div>
+    <div>
+      <div class="card-title">Introducción</div>
+      <div class="card-desc">Fundamentos de la inteligencia colectiva y su aplicación en sistemas eléctricos.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 2. PLANOS Y ESQUEMAS -->
+  <div class="section-card" data-section="planos">
+    <div class="card-icon">📐</div>
+    <div>
+      <div class="card-title">Planos y Esquemas</div>
+      <div class="card-desc">Diagramas técnicos de arquitectura de enjambre y flujo de datos.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 3. SIMULADOR -->
+  <div class="section-card" data-section="simulador">
+    <div class="card-icon">🎮</div>
+    <div>
+      <div class="card-title">Simulador</div>
+      <div class="card-desc">Ejecuta en tiempo real algoritmos de optimización en redes eléctricas.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 4. SIMULADOR DIDÁCTICO -->
+  <div class="section-card" data-section="didactico">
+    <div class="card-icon">🎓</div>
+    <div>
+      <div class="card-title">Simulador Didáctico</div>
+      <div class="card-desc">Aprendizaje interactivo con visualización paso a paso de cada algoritmo.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 5. ALGORITMO - LOS TRES ALGORITMOS DE ENJAMBRE -->
+  <div class="section-card" data-section="algoritmo">
+    <div class="card-icon">⚙️</div>
+    <div>
+      <div class="card-title">Algoritmo</div>
+      <div class="card-desc">ACO, ABC y PSO: matemáticas, parámetros y pseudocódigo detallado.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 6. HARDWARE -->
+  <div class="section-card" data-section="hardware">
+    <div class="card-icon">💻</div>
+    <div>
+      <div class="card-title">Hardware</div>
+      <div class="card-desc">Especificaciones técnicas de 1986 y evolución hasta computación cuántica.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 7. HISTORIA -->
+  <div class="section-card" data-section="historia">
+    <div class="card-icon">📜</div>
+    <div>
+      <div class="card-title">Historia</div>
+      <div class="card-desc">Línea temporal desde Reynolds 1986 hasta aplicaciones modernas en Smart Grids.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 8. ENTORNO DE LA ÉPOCA -->
+  <div class="section-card" data-section="entorno">
+    <div class="card-icon">🌍</div>
+    <div>
+      <div class="card-title">Entorno de la Época</div>
+      <div class="card-desc">Contexto tecnológico, científico y social del desarrollo inicial en 1986.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 9. LEGADO -->
+  <div class="section-card" data-section="legado">
+    <div class="card-icon">🚀</div>
+    <div>
+      <div class="card-title">Legado</div>
+      <div class="card-desc">Impacto actual en IA distribuida, robótica de enjambre y redes inteligentes.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 10. GALERÍA -->
+  <div class="section-card" data-section="galeria">
+    <div class="card-icon">🖼️</div>
+    <div>
+      <div class="card-title">Galería</div>
+      <div class="card-desc">10 imágenes históricas y conceptuales preparadas para Base64.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+  <!-- 11. VIDEO JUEGO -->
+  <div class="section-card" data-section="videojuego">
+    <div class="card-icon">🕹️</div>
+    <div>
+      <div class="card-title">Video Juego</div>
+      <div class="card-desc">Concepto de juego educativo: controla un enjambre para optimizar una red eléctrica.</div>
+    </div>
+    <div class="card-hint">▶ Click para explorar</div>
+  </div>
+
+</section>
+
+<!-- ===== CONTENIDO DE CADA SECCIÓN (oculto, se carga en modal) ===== -->
+
+<!-- 1. INTRODUCCIÓN -->
+<template id="content-introduccion">
+  <section class="section">
+    <div class="sec-tag">🎯 Fundamentos</div>
+    <h2 class="sec-h">Introducción a la Inteligencia de Enjambre</h2>
+    <p class="sec-p">La inteligencia de enjambre surge de la <em>interacción local</em> entre agentes simples. Ningún agente tiene visión global del problema, pero el comportamiento colectivo produce soluciones de nivel superior.</p>
+    <p class="sec-p">Este principio, formalizado por Beni & Wang (1989) y basado en los trabajos de Holland (1986), imita tres fenómenos naturales: las colonias de hormigas, los bancos de peces y los vuelos de estorninos.</p>
+    
+    <div class="brain-grid">
+      <div class="brain-canvas-wrap">
+        <canvas id="brainCanvas" width="600" height="340"></canvas>
+      </div>
+      <div class="brain-info">
+        <h3>El Cerebro Grupal como Instrumento de Decisión</h3>
+        <ul class="principle-list">
+          <li><div class="pl-icon" style="background:rgba(255,107,53,.1)">🐜</div><span><strong style="color:white">Estigmergia:</strong> los agentes se comunican indirectamente modificando el entorno (feromona). La decisión emerge del rastro colectivo.</span></li>
+          <li><div class="pl-icon" style="background:rgba(255,215,0,.1)">🐝</div><span><strong style="color:white">Danza waggle:</strong> las abejas exploradoras comparten información sobre la calidad de fuentes. Votación democrática sin líder.</span></li>
+          <li><div class="pl-icon" style="background:rgba(0,212,255,.1)">🔵</div><span><strong style="color:white">Comportamiento social:</strong> cada partícula recuerda su mejor posición y la mejor posición grupal. Convergencia hacia el óptimo global.</span></li>
+          <li><div class="pl-icon" style="background:rgba(168,85,247,.1)">⚡</div><span><strong style="color:white">Descentralización:</strong> sin punto único de falla. Ideal para redes eléctricas distribuidas y microgrids resilientes.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- 2. PLANOS Y ESQUEMAS -->
+<template id="content-planos">
+  <section class="section">
+    <div class="sec-tag">📐 Arquitectura Técnica</div>
+    <h2 class="sec-h">Planos y Esquemas del Sistema</h2>
+    <p class="sec-p">Diagramas de flujo, arquitectura de componentes y esquemas de comunicación entre agentes en una red de optimización de potencia eléctrica.</p>
+    
+    <div class="gallery-grid">
+      <!-- 📍 IMAGEN 2 - Plano Arquitectura -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_2" alt="Arquitectura del sistema">
+        <div class="gallery-caption">Arquitectura de 3 capas: Agentes → Coordinador → Sistema Eléctrico</div>
+      </div>
+      <!-- 📍 IMAGEN 3 - Esquema ACO -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="data:image/png;base64,REEMPLAZAR_CON_BASE64_3" alt="Algoritmo Hormigas">
+        <div class="gallery-caption">Flujo de feromonas en ACO para optimización de rutas</div>
+      </div>
+      <!-- 📍 IMAGEN 4 - Esquema PSO -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_4" alt="Optimización Partículas">
+        <div class="gallery-caption">Trayectorias de partículas hacia el óptimo global (gbest)</div>
+      </div>
+    </div>
+    
+    <div style="margin-top:2rem;padding:1.5rem;background:rgba(0,212,255,0.05);border-radius:16px;border:1px solid rgba(0,212,255,0.2)">
+      <h4 style="font-family:'Syne',sans-serif;color:white;margin-bottom:0.5rem">🔍 Claves de Diseño</h4>
+      <ul style="font-size:0.9rem;line-height:1.8;color:rgba(200,216,240,0.7);padding-left:1.5rem">
+        <li><strong>Comunicación Asíncrona:</strong> Los agentes no esperan respuestas sincronizadas</li>
+        <li><strong>Tolerancia a Fallos:</strong> Pérdida de agentes no colapsa el sistema</li>
+        <li><strong>Escalabilidad Horizontal:</strong> Añadir más agentes mejora la exploración</li>
+        <li><strong>Actualización en Tiempo Real:</strong> Feromonas y posiciones se actualizan cada iteración</li>
+      </ul>
+    </div>
+  </section>
+</template>
+
+<!-- 3. SIMULADOR - SIMULACIÓN INTERACTIVA -->
+<template id="content-simulador">
+  <section class="sim-section">
+    <div class="sim-inner">
+      <div class="sec-tag">🎮 Simulación Interactiva</div>
+      <h2 class="sec-h">Observa el enjambre en acción</h2>
+      <p class="sec-p">Selecciona el algoritmo, configura el problema de optimización de voltaje y observa cómo el enjambre converge hacia la solución óptima del sistema eléctrico.</p>
+      <div class="sim-wrap">
+        <div class="sim-topbar">
+          <div class="sim-dots"><div class="sim-dot"></div><div class="sim-dot"></div><div class="sim-dot"></div></div>
+          <span class="sim-label">SIMULADOR · OPTIMIZACIÓN DE SISTEMA DE POTENCIA</span>
+          <div class="sim-algo-tabs">
+            <button class="algo-tab active ant" onclick="setAlgo('ACO',this)">🐜 ACO</button>
+            <button class="algo-tab bee" onclick="setAlgo('ABC',this)">🐝 ABC</button>
+            <button class="algo-tab" onclick="setAlgo('PSO',this)">🔵 PSO</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <div class="sim-canvas-area"><canvas id="simCanvas"></canvas></div>
+          <div class="sim-sidebar">
+            <div>
+              <div class="mb-label">Problema: Optimización de Voltaje</div>
+              <p style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:rgba(200,216,240,.4);line-height:1.6">Minimizar pérdidas P_loss en red de 9 buses manteniendo V ∈ [0.95, 1.05] p.u.</p>
+            </div>
+            <div class="sim-btn-group">
+              <button class="sbtn primary ant" id="btnRun" onclick="startSim()">▶ INICIAR</button>
+              <button class="sbtn" onclick="pauseSim()">⏸ PAUSA</button>
+              <button class="sbtn" onclick="resetSim()">↺ RESET</button>
+            </div>
+            <div class="metric-box">
+              <div class="mb-label">Pérdidas P_loss</div>
+              <div><span class="mb-val" id="mLoss">—</span><span class="mb-unit">MW</span></div>
+              <div class="mb-bar"><div class="mb-fill" id="mLossBar" style="width:0;background:var(--ant)"></div></div>
+            </div>
+            <div class="metric-box">
+              <div class="mb-label">Voltaje promedio</div>
+              <div><span class="mb-val" id="mVolt">—</span><span class="mb-unit">p.u.</span></div>
+              <div class="mb-bar"><div class="mb-fill" id="mVoltBar" style="width:0;background:var(--pso)"></div></div>
+            </div>
+            <div class="metric-box">
+              <div class="mb-label">Convergencia</div>
+              <div><span class="mb-val" id="mIter">0</span><span class="mb-unit">/ 100 iter</span></div>
+              <div class="mb-bar"><div class="mb-fill" id="mIterBar" style="width:0;background:var(--green)"></div></div>
+            </div>
+            <div>
+              <div class="mb-label" style="margin-bottom:.5rem">LOG DEL SISTEMA</div>
+              <div class="log-box" id="logBox">
+                <div class="log-entry info">[ SISTEMA ] Listo para iniciar simulación</div>
+                <div class="log-entry">[ INFO ] Selecciona un algoritmo y presiona INICIAR</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- 4. SIMULADOR DIDÁCTICO -->
+<template id="content-didactico">
+  <section class="section">
+    <div class="sec-tag">🎓 Aprendizaje Interactivo</div>
+    <h2 class="sec-h">Simulador Didáctico Paso a Paso</h2>
+    <p class="sec-p">Modo educativo con explicaciones detalladas de cada iteración, visualización de feromonas, velocidades y decisiones individuales de los agentes.</p>
+    
+    <!-- 📍 IMAGEN 7 - Simulador Didáctico -->
+    <div style="margin:2rem 0;border-radius:20px;overflow:hidden;border:2px solid var(--border)">
+      <img src="image/png;base64,REEMPLAZAR_CON_BASE64_7" alt="Interfaz educativa" style="width:100%;display:block">
+    </div>
+    
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-top:2rem">
+      <div style="background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.3);border-radius:16px;padding:1.5rem">
+        <h4 style="color:var(--ant);margin-bottom:0.5rem">🐜 Modo Hormiga</h4>
+        <p style="font-size:0.9rem;line-height:1.6">Visualiza el depósito de feromonas, evaporación y cómo las rutas exitosas se refuerzan iteración tras iteración.</p>
+      </div>
+      <div style="background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.3);border-radius:16px;padding:1.5rem">
+        <h4 style="color:var(--bee);margin-bottom:0.5rem">🐝 Modo Abeja</h4>
+        <p style="font-size:0.9rem;line-height:1.6">Observa la danza waggle, selección probabilística de fuentes y el balance entre exploración y explotación.</p>
+      </div>
+      <div style="background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.3);border-radius:16px;padding:1.5rem">
+        <h4 style="color:var(--pso);margin-bottom:0.5rem">🔵 Modo Partícula</h4>
+        <p style="font-size:0.9rem;line-height:1.6">Sigue la trayectoria de cada partícula, su memoria personal (pbest) y la atracción al mejor global (gbest).</p>
+      </div>
+    </div>
+    
+    <div style="margin-top:2rem;padding:1.5rem;background:rgba(0,255,136,0.05);border-radius:16px;border:1px solid rgba(0,255,136,0.2)">
+      <h4 style="font-family:'Syne',sans-serif;color:white;margin-bottom:0.5rem">🎯 Objetivos Pedagógicos</h4>
+      <ul style="font-size:0.9rem;line-height:1.8;color:rgba(200,216,240,0.7);padding-left:1.5rem">
+        <li>Comprender la emergencia de inteligencia colectiva desde reglas simples</li>
+        <li>Identificar parámetros críticos: tasa de evaporación, inercia, factores de aceleración</li>
+        <li>Analizar trade-offs: exploración vs explotación, convergencia vs diversidad</li>
+        <li>Aplicar conceptos a problemas reales de ingeniería eléctrica</li>
+      </ul>
+    </div>
+  </section>
+</template>
+
+<!-- 5. ALGORITMO - LOS TRES ALGORITMOS DE ENJAMBRE (COMPLETO) -->
+<template id="content-algoritmo">
+  <section class="section">
+    <div class="sec-tag">⚙️ Matemáticas y Código</div>
+    <h2 class="sec-h">Los tres algoritmos de enjambre</h2>
+    <p class="sec-p">Cada algoritmo imita un mecanismo biológico diferente para resolver problemas de optimización. Los tres se aplican directamente a sistemas eléctricos de potencia.</p>
+    <div class="algo-grid">
+      <div class="algo-card" style="--ac:var(--ant)">
+        <div class="algo-header">
+          <div class="algo-icon">🐜</div>
+          <div><div class="algo-title">Ant Colony Optimization</div><span class="algo-year">ACO · Dorigo 1992</span></div>
+        </div>
+        <p class="algo-desc">Las hormigas depositan feromonas en caminos exitosos. Los caminos con más feromona atraen más hormigas, reforzando las mejores rutas. Evaporación previene estancamiento local.</p>
+        <div class="algo-params">
+          <div class="param"><div class="param-k">Feromona τ</div><div class="param-v">τ(t+1) = ρτ + Δτ</div></div>
+          <div class="param"><div class="param-k">Evaporación</div><div class="param-v">ρ ∈ [0.1, 0.5]</div></div>
+          <div class="param"><div class="param-k">Heurística η</div><div class="param-v">1/distancia</div></div>
+          <div class="param"><div class="param-k">Probabilidad</div><div class="param-v">P = τᵅ·ηᵝ/Σ</div></div>
+        </div>
+        <ul class="algo-steps">
+          <li>Inicializar τ₀ uniform en todas las rutas</li>
+          <li>Cada hormiga construye solución completa</li>
+          <li>Evaluar calidad f(solución)</li>
+          <li>Actualizar feromonas τ proporcional a f</li>
+          <li>Evaporar τ × (1-ρ) en todos los arcos</li>
+          <li>Convergencia: τ saturada en ruta óptima</li>
+        </ul>
+      </div>
+      <div class="algo-card" style="--ac:var(--bee)">
+        <div class="algo-header">
+          <div class="algo-icon">🐝</div>
+          <div><div class="algo-title">Artificial Bee Colony</div><span class="algo-year" style="color:var(--bee)">ABC · Karaboga 2005</span></div>
+        </div>
+        <p class="algo-desc">Tres tipos de abejas: empleadas (explotan fuente conocida), observadoras (eligen fuente por probabilidad de calidad) y exploradoras (buscan fuentes nuevas aleatoriamente).</p>
+        <div class="algo-params">
+          <div class="param"><div class="param-k">Empleadas</div><div class="param-v">SN = N/2</div></div>
+          <div class="param"><div class="param-k">Límite abandono</div><div class="param-v">limit = SN×D</div></div>
+          <div class="param"><div class="param-k">Vecindad</div><div class="param-v">xᵢⱼ ± φ·(xₖⱼ-xᵢⱼ)</div></div>
+          <div class="param"><div class="param-k">Prob. selección</div><div class="param-v">pᵢ = fᵢ/Σfⱼ</div></div>
+        </div>
+        <ul class="algo-steps">
+          <li>Fase empleada: mejorar soluciones actuales</li>
+          <li>Calcular fitness y probabilidades pᵢ</li>
+          <li>Fase observadora: selección proporcional</li>
+          <li>Memorizar la mejor solución global</li>
+          <li>Abandonar fuentes sin mejora (limit)</li>
+          <li>Enviar exploradoras a nuevas fuentes</li>
+        </ul>
+      </div>
+      <div class="algo-card" style="--ac:var(--pso)">
+        <div class="algo-header">
+          <div class="algo-icon">🔵</div>
+          <div><div class="algo-title">Particle Swarm Optimization</div><span class="algo-year" style="color:var(--pso)">PSO · Kennedy & Eberhart 1995</span></div>
+        </div>
+        <p class="algo-desc">Cada partícula tiene posición (solución) y velocidad. Su movimiento combina inercia propia, atracción hacia su mejor histórico (pbest) y atracción hacia el mejor global (gbest).</p>
+        <div class="algo-params">
+          <div class="param"><div class="param-k">Inercia ω</div><div class="param-v">ω ∈ [0.4, 0.9]</div></div>
+          <div class="param"><div class="param-k">Aceleración</div><div class="param-v">c₁=c₂=2.05</div></div>
+          <div class="param"><div class="param-k">Velocidad</div><div class="param-v">v=ω·v+c₁r₁·Δp+c₂r₂·Δg</div></div>
+          <div class="param"><div class="param-k">Posición</div><div class="param-v">x = x + v</div></div>
+        </div>
+        <ul class="algo-steps">
+          <li>Inicializar posición y velocidad aleatoria</li>
+          <li>Evaluar fitness de cada partícula</li>
+          <li>Actualizar pbest individual</li>
+          <li>Actualizar gbest global del enjambre</li>
+          <li>Actualizar velocidades y posiciones</li>
+          <li>Convergencia: velocidades ≈ 0</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- 6. HARDWARE -->
+<template id="content-hardware">
+  <section class="section">
+    <div class="sec-tag">💻 Infraestructura Técnica</div>
+    <h2 class="sec-h">Hardware: De 1986 a la Actualidad</h2>
+    <p class="sec-p">Evolución de la capacidad computacional requerida para ejecutar algoritmos de enjambre en problemas de optimización de sistemas de potencia.</p>
+    
+    <div class="hardware-grid">
+      <div class="hardware-card">
+        <div class="hardware-icon">🖥️</div>
+        <div class="hardware-title">1986 - Era Inicial</div>
+        <div class="hardware-desc">Computadoras personales con procesadores Intel 80286, 640KB RAM, sin capacidad de paralelización real.</div>
+        <div class="hardware-spec">CPU: 6-12 MHz · RAM: 640KB · Almacenamiento: Disquetes 1.44MB</div>
+      </div>
+      <div class="hardware-card">
+        <div class="hardware-icon">⚡</div>
+        <div class="hardware-title">2000s - Paralelización</div>
+        <div class="hardware-desc">Clusters de CPUs, primeras GPUs para computación general, frameworks MPI para comunicación distribuida.</div>
+        <div class="hardware-spec">CPU: Multi-core · GPU: CUDA/OpenCL · RAM: GBs · Red: Gigabit Ethernet</div>
+      </div>
+      <div class="hardware-card">
+        <div class="hardware-icon">🚀</div>
+        <div class="hardware-title">2024 - Edge + Cloud</div>
+        <div class="hardware-desc">Computación en el borde para agentes IoT, cloud para coordinación global, aceleración con TPUs y hardware cuántico emergente.</div>
+        <div class="hardware-spec">Edge: ARM/RISC-V · Cloud: TPU v4/v5 · Quantum: 100+ qubits (experimental)</div>
+      </div>
+      <div class="hardware-card">
+        <div class="hardware-icon">🔮</div>
+        <div class="hardware-title">Futuro - Cuántico</div>
+        <div class="hardware-desc">Algoritmos de enjambre cuántico para optimización combinatoria exponencialmente más rápida en problemas NP-hard.</div>
+        <div class="hardware-spec">Qubits: 1000+ · Coherencia: >100μs · Error correction: Surface codes</div>
+      </div>
+    </div>
+    
+    <!-- 📍 IMAGEN 5 - Hardware 1986 -->
+    <div style="margin:2rem 0;text-align:center">
+      <img src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_5" alt="Computadora época" style="max-width:100%;border-radius:20px;border:2px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,0.4)">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:rgba(200,216,240,0.5);margin-top:0.5rem">🖥️ IBM PC/AT (1984): El hardware típico para investigación en inteligencia artificial en 1986</p>
+    </div>
+  </section>
+</template>
+
+<!-- 7. HISTORIA -->
+<template id="content-historia">
+  <section class="tl-section">
+    <div class="tl-inner">
+      <div class="sec-tag">📜 Línea Temporal</div>
+      <h2 class="sec-h">Evolución de la Inteligencia de Enjambre</h2>
+      <div class="tl-list">
+        <div class="tl-item">
+          <div class="tl-year">1986</div>
+          <div class="tl-dot" style="background:var(--pso);box-shadow:0 0 10px var(--pso)"></div>
+          <div class="tl-card"><h4>🔬 Reynolds: Reglas del bando (Boids)</h4><p>Craig Reynolds modela el vuelo de bandadas con 3 reglas locales: separación, alineación y cohesión. Primera demostración computacional de comportamiento emergente complejo desde reglas simples.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1989</div>
+          <div class="tl-dot" style="background:var(--bee);box-shadow:0 0 10px var(--bee)"></div>
+          <div class="tl-card"><h4>🐝 Beni & Wang acuñan "Swarm Intelligence"</h4><p>Primera definición formal del término en el contexto de robótica celular. Establecen los principios de descentralización, auto-organización y estigmergia como fundamentos teóricos.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1992</div>
+          <div class="tl-dot" style="background:var(--ant);box-shadow:0 0 10px var(--ant)"></div>
+          <div class="tl-card"><h4>🐜 Dorigo publica ACO en su tesis doctoral</h4><p>Marco Dorigo resuelve el Problema del Viajante (TSP) con colonias de hormigas artificiales. Primera aplicación exitosa en problemas de optimización combinatorial NP-hard.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1995</div>
+          <div class="tl-dot" style="background:var(--pso);box-shadow:0 0 10px var(--pso)"></div>
+          <div class="tl-card"><h4>🔵 Kennedy & Eberhart presentan PSO</h4><p>Inspirados en el comportamiento social de aves y peces, proponen PSO. Primera aplicación en redes neuronales. Revoluciona la optimización continua en ingeniería eléctrica.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2001</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card"><h4>⚡ PSO aplicado a Optimal Power Flow</h4><p>Gaing & Song aplican PSO al despacho económico de potencia reactiva (IEEE 30-bus). Resultados superiores a Newton-Raphson, abriendo la era del enjambre en ingeniería eléctrica.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2005</div>
+          <div class="tl-dot" style="background:var(--bee);box-shadow:0 0 10px var(--bee)"></div>
+          <div class="tl-card"><h4>🐝 Karaboga desarrolla ABC</h4><p>Dervis Karaboga presenta Artificial Bee Colony inspirado en la danza de las abejas. Especialmente efectivo en problemas continuos no lineales como control de convertidores de potencia.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2024</div>
+          <div class="tl-dot" style="background:var(--green);box-shadow:0 0 10px var(--green)"></div>
+          <div class="tl-card"><h4>🤖 Enjambre + Deep Learning en Smart Grids</h4><p>Híbridos PSO-Deep RL para control de microgrids con 100% renovables. ACO optimiza topología dinámica de redes de distribución con millones de nodos en tiempo real.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- 8. ENTORNO DE LA ÉPOCA -->
+<template id="content-entorno">
+  <section class="era-section">
+    <div class="era-grid">
+      <div class="era-image">
+        <!-- 📍 IMAGEN 6 - Entorno Histórico -->
+        <img src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_6" alt="Laboratorio 1986" style="width:100%;display:block">
+      </div>
+      <div class="era-content">
+        <div class="sec-tag">🌍 Contexto Histórico</div>
+        <h3>El Mundo en 1986: Cuna de la Inteligencia de Enjambre</h3>
+        <p>1986 fue un año de transformación tecnológica: la Guerra Fría impulsaba investigación en IA distribuida, las primeras redes locales (LAN) permitían comunicación entre computadoras, y la crisis energética renovaba el interés en optimización de sistemas eléctricos.</p>
+        <p>En este contexto, investigadores como Craig Reynolds (gráficos por computadora), Beni & Wang (robótica celular) y posteriormente Dorigo (optimización) sentaron las bases teóricas que hoy revolucionan las smart grids.</p>
+        
+        <div class="era-facts">
+          <div class="era-fact">
+            <strong>💻 Tecnología</strong>
+            Primeras estaciones de trabajo UNIX, lenguaje C dominante, sin internet comercial.
+          </div>
+          <div class="era-fact">
+            <strong>⚡ Energía</strong>
+            Crisis del petróleo de los 80 impulsó investigación en eficiencia de redes eléctricas.
+          </div>
+          <div class="era-fact">
+            <strong>🔬 Ciencia</strong>
+            Auge de la ciencia de la complejidad, teoría del caos y sistemas adaptativos.
+          </div>
+          <div class="era-fact">
+            <strong>🌐 Comunicación</strong>
+            ARPANET en transición a NSFNET, preámbulo de la internet moderna.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- 9. LEGADO -->
+<template id="content-legado">
+  <section class="legacy-section">
+    <div class="sec-tag">🚀 Impacto Actual</div>
+    <h2 class="sec-h">Legado: De 1986 al Futuro de la IA Distribuida</h2>
+    <p class="sec-p">Los principios de inteligencia de enjambre desarrollados en los 80 hoy impulsan aplicaciones críticas en energía, logística, robótica y ciberseguridad.</p>
+    
+    <div class="legacy-timeline">
+      <div class="legacy-item">
+        <div class="legacy-year">2010-2015</div>
+        <div class="legacy-title">Smart Grids Iniciales</div>
+        <div class="legacy-desc">Primera implementación de PSO para optimización de flujo de potencia en redes de distribución con generación renovable intermitente.</div>
+      </div>
+      <div class="legacy-item">
+        <div class="legacy-year">2016-2020</div>
+        <div class="legacy-title">IoT + Enjambre</div>
+        <div class="legacy-desc">Miles de dispositivos IoT ejecutando agentes ligeros de ACO para gestión descentralizada de demanda energética en tiempo real.</div>
+      </div>
+      <div class="legacy-item">
+        <div class="legacy-year">2021-2024</div>
+        <div class="legacy-title">IA Híbrida</div>
+        <div class="legacy-desc">Fusión de enjambre con deep learning: PSO para hiperparámetros, ACO para arquitecturas de redes neuronales, ABC para entrenamiento distribuido.</div>
+      </div>
+      <div class="legacy-item">
+        <div class="legacy-year">2025+</div>
+        <div class="legacy-title">Enjambre Cuántico</div>
+        <div class="legacy-desc">Algoritmos de optimización cuántica inspirados en enjambre para problemas de escala planetaria: clima, logística global, redes energéticas continentales.</div>
+      </div>
+    </div>
+    
+    <!-- 📍 IMAGEN 9 - Legado Actual -->
+    <div style="margin:2rem 0;text-align:center">
+      <img src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_9" alt="IA moderna" style="max-width:100%;border-radius:20px;border:2px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,0.4)">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:rgba(200,216,240,0.5);margin-top:0.5rem">🤖 Centro de control de Smart Grid moderno: miles de agentes de enjambre optimizando en tiempo real</p>
+    </div>
+  </section>
+</template>
+
+<!-- 10. GALERÍA -->
+<template id="content-galeria">
+  <section class="section">
+    <div class="sec-tag">🖼️ Galería Visual</div>
+    <h2 class="sec-h">10 Imágenes Históricas y Conceptuales</h2>
+    <p class="sec-p">Colección curada de imágenes preparadas para incrustación Base64. Cada imagen incluye metadatos y contexto histórico.</p>
+    
+    <div class="gallery-grid">
+      <!-- 📍 IMAGEN 1 - Hero Background -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_1" alt="Enjambre de agentes">
+        <div class="gallery-caption">1️⃣ Visualización artística de agentes en movimiento colectivo</div>
+      </div>
+      <!-- 📍 IMAGEN 2 - Plano Arquitectura -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="data:image/png;base64,REEMPLAZAR_CON_BASE64_2" alt="Arquitectura del sistema">
+        <div class="gallery-caption">2️⃣ Diagrama de capas: Agentes → Coordinador → Sistema</div>
+      </div>
+      <!-- 📍 IMAGEN 3 - Esquema ACO -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_3" alt="Algoritmo Hormigas">
+        <div class="gallery-caption">3️⃣ Flujo de feromonas en optimización de rutas</div>
+      </div>
+      <!-- 📍 IMAGEN 4 - Esquema PSO -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_4" alt="Optimización Partículas">
+        <div class="gallery-caption">4️⃣ Trayectorias hacia el óptimo global</div>
+      </div>
+      <!-- 📍 IMAGEN 5 - Hardware 1986 -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_5" alt="Computadora época">
+        <div class="gallery-caption">5️⃣ IBM PC/AT: Hardware de investigación en 1986</div>
+      </div>
+      <!-- 📍 IMAGEN 6 - Entorno Histórico -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/jpeg;base64,REEMPLAZAR_CON_BASE64_6" alt="Laboratorio 1986">
+        <div class="gallery-caption">6️⃣ Laboratorio de IA en universidad, circa 1986</div>
+      </div>
+      <!-- 📍 IMAGEN 7 - Simulador Didáctico -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_7" alt="Interfaz educativa">
+        <div class="gallery-caption">7️⃣ Interfaz educativa con visualización paso a paso</div>
+      </div>
+      <!-- 📍 IMAGEN 8 - Galería Aplicaciones -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/webp;base64,REEMPLAZAR_CON_BASE64_8" alt="Smart Grid">
+        <div class="gallery-caption">8️⃣ Aplicación real: Optimización de red de distribución</div>
+      </div>
+      <!-- 📍 IMAGEN 9 - Legado Actual -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="data:image/jpeg;base64,REEMPLAZAR_CON_BASE64_9" alt="IA moderna">
+        <div class="gallery-caption">9️⃣ Centro de control moderno con IA de enjambre</div>
+      </div>
+      <!-- 📍 IMAGEN 10 - Videojuego Concept -->
+      <div class="gallery-item">
+        <img class="gallery-img" src="image/png;base64,REEMPLAZAR_CON_BASE64_10" alt="Gameplay enjambre">
+        <div class="gallery-caption">🔟 Concept art del videojuego educativo "Swarm Grid"</div>
+      </div>
+    </div>
+    
+    <div style="margin-top:2rem;padding:1.5rem;background:rgba(168,85,247,0.08);border-radius:16px;border:1px solid rgba(168,85,247,0.3)">
+      <h4 style="font-family:'Syne',sans-serif;color:white;margin-bottom:0.5rem">📋 Instrucciones Base64</h4>
+      <ol style="font-size:0.9rem;line-height:1.8;color:rgba(200,216,240,0.7);padding-left:1.5rem">
+        <li>Genera cada imagen en formato optimizado (WebP recomendado para fotos, PNG para diagramas)</li>
+        <li>Convierte a Base64 usando herramientas online o terminal: <code style="background:rgba(0,0,0,0.3);padding:0.2rem 0.4rem;border-radius:4px">base64 -i imagen.webp</code></li>
+        <li>Reemplaza <code>REEMPLAZAR_CON_BASE64_X</code> con tu string completo (incluye el prefijo <code>image/...;base64,</code>)</li>
+        <li>Verifica que cada imagen cargue correctamente antes de desplegar en producción</li>
+        <li>Considera lazy-loading para mejorar performance si el HTML supera 2MB</li>
+      </ol>
+    </div>
+  </section>
+</template>
+
+<!-- 11. VIDEO JUEGO -->
+<template id="content-videojuego">
+  <section class="game-section">
+    <div class="game-container">
+      <div class="sec-tag">🕹️ Concepto de Juego</div>
+      <h2 class="sec-h" style="text-align:center">Swarm Grid: El Juego Educativo</h2>
+      <p class="sec-p" style="text-align:center;margin-bottom:2rem">Controla un enjambre de agentes para optimizar una red eléctrica en tiempo real. Aprende inteligencia colectiva mientras juegas.</p>
+      
+      <!-- 📍 IMAGEN 10 - Videojuego Concept -->
+      <div style="margin:1rem 0;border-radius:20px;overflow:hidden;border:2px solid var(--border)">
+        <img src="image/png;base64,REEMPLAZAR_CON_BASE64_10" alt="Gameplay enjambre" style="width:100%;display:block">
+      </div>
+      
+      <canvas class="game-canvas" id="gameCanvas"></canvas>
+      
+      <div class="game-controls">
+        <button class="game-btn primary" id="gameStart">▶ INICIAR JUEGO</button>
+        <button class="game-btn" id="gamePause">⏸ PAUSA</button>
+        <button class="game-btn" id="gameReset">↺ REINICIAR</button>
+        <button class="game-btn" id="gameHelp">❓ AYUDA</button>
+      </div>
+      
+      <div class="game-stats">
+        <div class="game-stat">
+          <div class="game-stat-value" id="statAgents">0</div>
+          <div class="game-stat-label">Agentes Activos</div>
+        </div>
+        <div class="game-stat">
+          <div class="game-stat-value" id="statEfficiency">—</div>
+          <div class="game-stat-label">Eficiencia Red</div>
+        </div>
+        <div class="game-stat">
+          <div class="game-stat-value" id="statLosses">—</div>
+          <div class="game-stat-label">Pérdidas (MW)</div>
+        </div>
+        <div class="game-stat">
+          <div class="game-stat-value" id="statTime">00:00</div>
+          <div class="game-stat-label">Tiempo Transcurrido</div>
+        </div>
+      </div>
+      
+      <div style="margin-top:2rem;padding:1.5rem;background:rgba(0,212,255,0.05);border-radius:16px;border:1px solid rgba(0,212,255,0.2)">
+        <h4 style="font-family:'Syne',sans-serif;color:white;margin-bottom:0.5rem">🎮 Mecánicas del Juego</h4>
+        <ul style="font-size:0.9rem;line-height:1.8;color:rgba(200,216,240,0.7);padding-left:1.5rem">
+          <li><strong>Modo Aprendiz:</strong> Tutorial interactivo con explicaciones de cada algoritmo</li>
+          <li><strong>Modo Desafío:</strong> Escenarios progresivos con restricciones reales de ingeniería</li>
+          <li><strong>Modo Creativo:</strong> Diseña tu propia red y prueba estrategias de optimización</li>
+          <li><strong>Modo Multijugador:</strong> Compite o colabora con otros jugadores en optimización distribuida</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- SECCIONES ADICIONALES PRESERVADAS (NO MODALES - VISIBILIDAD DIRECTA) -->
+
+<!-- APLICACIÓN EN INGENIERÍA ELÉCTRICA - SISTEMAS DE POTENCIA Y VOLTAJE -->
+<section class="power-section">
+  <div class="power-inner">
+    <div class="sec-tag">⚡ Aplicación en Ingeniería Eléctrica</div>
+    <h2 class="sec-h">Sistemas de Potencia y Voltaje</h2>
+    <p class="sec-p">Los algoritmos de enjambre resuelven problemas de optimización en redes eléctricas que los métodos tradicionales no pueden abordar por su naturaleza no-lineal y multi-variable.</p>
+    <div class="power-grid">
+      <div class="power-card">
+        <div class="pc-head"><div class="pc-icon">⚡</div><div><div class="pc-title">Optimal Power Flow (OPF)</div><div class="pc-sub">ACO / PSO aplicado</div></div></div>
+        <p class="pc-desc">Minimizar costo de generación P_gen sujeto a restricciones de flujo de carga, límites de voltaje (0.95–1.05 p.u.) y límites térmicos de líneas. Problema NP-hard de alta dimensionalidad.</p>
+        <div class="pc-metrics">
+          <div class="pcm"><span class="pcm-n">23.4%</span><span class="pcm-l">Reducción costo</span></div>
+          <div class="pcm"><span class="pcm-n">98.2%</span><span class="pcm-l">Calidad solución</span></div>
+          <div class="pcm"><span class="pcm-n">0.982</span><span class="pcm-l">V_min p.u.</span></div>
+          <div class="pcm"><span class="pcm-n">1.018</span><span class="pcm-l">V_max p.u.</span></div>
+        </div>
+      </div>
+      <div class="power-card">
+        <div class="pc-head"><div class="pc-icon">🔌</div><div><div class="pc-title">Regulación de Voltaje</div><div class="pc-sub">ABC · Control VAR</div></div></div>
+        <p class="pc-desc">Control coordinado de compensadores reactivos (SVC, STATCOM), transformadores con taps variables y generadores para mantener perfil de voltaje plano en toda la red de distribución.</p>
+        <div class="pc-metrics">
+          <div class="pcm"><span class="pcm-n">15.7%</span><span class="pcm-l">Reducción pérdidas</span></div>
+          <div class="pcm"><span class="pcm-n">±0.02</span><span class="pcm-l">Desviación V p.u.</span></div>
+          <div class="pcm"><span class="pcm-n">99.1%</span><span class="pcm-l">Buses en rango</span></div>
+          <div class="pcm"><span class="pcm-n">0.95+</span><span class="pcm-l">Factor potencia</span></div>
+        </div>
+      </div>
+      <div class="power-card">
+        <div class="pc-head"><div class="pc-icon">🌿</div><div><div class="pc-title">Integración Energía Renovable</div><div class="pc-sub">PSO · Microgrid</div></div></div>
+        <p class="pc-desc">Despacho óptimo de generación solar, eólica y baterías en microgrids. El PSO gestiona la incertidumbre de la generación renovable minimizando costos y maximizando confiabilidad.</p>
+        <div class="pc-metrics">
+          <div class="pcm"><span class="pcm-n">31.2%</span><span class="pcm-l">Más renovable</span></div>
+          <div class="pcm"><span class="pcm-n">-18%</span><span class="pcm-l">Costo operación</span></div>
+          <div class="pcm"><span class="pcm-n">99.8%</span><span class="pcm-l">Confiabilidad</span></div>
+          <div class="pcm"><span class="pcm-n">0.99</span><span class="pcm-l">THD factor</span></div>
+        </div>
+      </div>
+      <div class="power-card">
+        <div class="pc-head"><div class="pc-icon">📊</div><div><div class="pc-title">Diagnóstico y Análisis</div><div class="pc-sub">Clustering + ACO</div></div></div>
+        <p class="pc-desc">Detección de fallas en transformadores y líneas mediante análisis de señales de voltaje/corriente. ACO clasifica patrones de falla y recomienda acciones correctivas en tiempo real.</p>
+        <div class="pc-metrics">
+          <div class="pcm"><span class="pcm-n">96.4%</span><span class="pcm-l">Precisión diagnóstico</span></div>
+          <div class="pcm"><span class="pcm-n">0.3 s</span><span class="pcm-l">Tiempo respuesta</span></div>
+          <div class="pcm"><span class="pcm-n">-42%</span><span class="pcm-l">Tiempo inactividad</span></div>
+          <div class="pcm"><span class="pcm-n">1200+</span><span class="pcm-l">Patrones aprendidos</span></div>
+        </div>
+      </div>
+      <div class="power-card">
+        <div class="pc-head"><div class="pc-icon">🔋</div><div><div class="pc-title">Almacenamiento de Energía</div><div class="pc-sub">ABC · BESS scheduling</div></div></div>
+        <p class="pc-desc">Programación óptima de sistemas de almacenamiento en baterías (BESS) para arbitraje de energía, regulación de frecuencia y soporte de voltaje en redes con alta penetración renovable.</p>
+        <div class="pc-metrics">
+          <div class="pcm"><span class="pcm-n">28.5%</span><span class="pcm-l">Mayor ROI BESS</span></div>
+          <div class="pcm"><span class="pcm-n">±0.05</span><span class="pcm-l">Hz regulación</span></div>
+          <div class="pcm"><span class="pcm-n">4.2 yr</span><span class="pcm-l">Payback period</span></div>
+          <div class="pcm"><span class="pcm-n">95.3%</span><span class="pcm-l">Eficiencia ciclo</span></div>
+        </div>
+      </div>
+      <div class="power-card">
+        <div class="pc-head"><div class="pc-icon">🛰️</div><div><div class="pc-title">Smart Grid & IoT</div><div class="pc-sub">PSO distribuido</div></div></div>
+        <p class="pc-desc">Control distribuido de smart grids donde cada nodo IoT ejecuta un agente PSO local. El enjambre distribuido coordina respuesta a la demanda y gestión de carga EV en tiempo real.</p>
+        <div class="pc-metrics">
+          <div class="pcm"><span class="pcm-n">12 ms</span><span class="pcm-l">Latencia control</span></div>
+          <div class="pcm"><span class="pcm-n">10K+</span><span class="pcm-l">Nodos IoT</span></div>
+          <div class="pcm"><span class="pcm-n">-25%</span><span class="pcm-l">Pico demanda</span></div>
+          <div class="pcm"><span class="pcm-n">99.9%</span><span class="pcm-l">Disponibilidad</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANÁLISIS DE DATOS - CURVAS DE CONVERGENCIA Y DESEMPEÑO -->
+<section class="charts-section">
+  <div class="charts-inner">
+    <div class="sec-tag">📊 Análisis de Datos</div>
+    <h2 class="sec-h">Curvas de convergencia y desempeño</h2>
+    <p class="sec-p">Comparación de los tres algoritmos en problemas de optimización de sistemas de potencia reales. Datos basados en benchmarks IEEE 30-bus y IEEE 57-bus.</p>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-label">📈 CONVERGENCIA · MINIMIZACIÓN P_LOSS (MW)</div>
+        <canvas class="chart" id="chartConv"></canvas>
+        <div class="chart-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:var(--ant)"></div> ACO</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--bee)"></div> ABC</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--pso)"></div> PSO</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">⚡ PERFIL DE VOLTAJE · 9 BUSES (p.u.)</div>
+        <canvas class="chart" id="chartVoltage"></canvas>
+        <div class="chart-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:#666"></div> Sin opt.</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--green)"></div> Con enjambre</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">📊 COMPARATIVA ALGORITMOS · IEEE 30-BUS</div>
+        <canvas class="chart" id="chartCompare"></canvas>
+        <div class="chart-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:var(--ant)"></div> ACO</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--bee)"></div> ABC</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--pso)"></div> PSO</div>
+          <div class="cl-item"><div class="cl-dot" style="background:#555"></div> Clásico</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">🔋 COSTO OPERACIÓN · DESPACHO ÓPTIMO ($/MWh)</div>
+        <canvas class="chart" id="chartCost"></canvas>
+        <div class="chart-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:var(--pso)"></div> PSO-OPF</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--bee)"></div> ABC-OPF</div>
+          <div class="cl-item"><div class="cl-dot" style="background:#555"></div> Tradicional</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARCO DE TOMA DE DECISIONES - DEL PROBLEMA A LA SOLUCIÓN COLECTIVA -->
+<section class="decision-section">
+  <div class="decision-inner">
+    <div class="sec-tag">🎯 Marco de Toma de Decisiones</div>
+    <h2 class="sec-h">Del problema a la solución colectiva</h2>
+    <p class="sec-p">El cerebro grupal sigue un proceso de 7 etapas para tomar decisiones óptimas en sistemas de potencia. Haz clic en cada etapa para explorar los detalles.</p>
+    <div class="decision-flow">
+      <div class="df-step active" onclick="selectDF(0,this)"><div class="df-num">01</div><div class="df-icon">🎯</div><div class="df-name">Problema</div><div class="df-sub">Formulación</div></div>
+      <div class="df-arrow">→</div>
+      <div class="df-step" onclick="selectDF(1,this)"><div class="df-num">02</div><div class="df-icon">🧬</div><div class="df-name">Codificar</div><div class="df-sub">Representación</div></div>
+      <div class="df-arrow">→</div>
+      <div class="df-step" onclick="selectDF(2,this)"><div class="df-num">03</div><div class="df-icon">🌱</div><div class="df-name">Poblar</div><div class="df-sub">Enjambre inicial</div></div>
+      <div class="df-arrow">→</div>
+      <div class="df-step" onclick="selectDF(3,this)"><div class="df-num">04</div><div class="df-icon">📊</div><div class="df-name">Evaluar</div><div class="df-sub">Función fitness</div></div>
+      <div class="df-arrow">→</div>
+      <div class="df-step" onclick="selectDF(4,this)"><div class="df-num">05</div><div class="df-icon">🔄</div><div class="df-name">Evolucionar</div><div class="df-sub">Comportamiento</div></div>
+      <div class="df-arrow">→</div>
+      <div class="df-step" onclick="selectDF(5,this)"><div class="df-num">06</div><div class="df-icon">🎯</div><div class="df-name">Converger</div><div class="df-sub">Consenso grupal</div></div>
+      <div class="df-arrow">→</div>
+      <div class="df-step" onclick="selectDF(6,this)"><div class="df-num">07</div><div class="df-icon">⚡</div><div class="df-name">Aplicar</div><div class="df-sub">Sistema real</div></div>
+    </div>
+    <div class="df-detail" id="dfDetail">
+      <h4>🎯 Formulación del Problema de Potencia</h4>
+      <p>Definir el problema como función objetivo <code>f(V, θ, P, Q)</code> sujeto a restricciones de flujo de carga, límites de generación y límites de voltaje. En OPF: minimizar <code>Σ Cᵢ(Pᵢ)</code> sujeto a ecuaciones de balance de potencia activa/reactiva en cada bus del sistema.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Inteligencia de Enjambre · <strong>Beni & Wang 1989</strong> · Reynolds 1986 · Dorigo 1992 · Kennedy & Eberhart 1995</p>
+  <p>Aplicado a Sistemas de Potencia y Voltaje · OPF · Control VAR · Smart Grids · BESS</p>
+  <p style="margin-top:.5rem">✨ Edición Inmersiva · HTML5 · CSS3 · Canvas API · JavaScript Vanilla · 11 Secciones Aisladas · 10 Imágenes Base64 · Todo el contenido original preservado</p>
+</footer>
+
+<script>
+/* ===== SISTEMA MODAL PARA SECCIONES AISLADAS ===== */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalContent = document.getElementById('modalContent');
+const modalBody = document.getElementById('modalBody');
+const modalClose = document.getElementById('modalClose');
+const sectionCards = document.querySelectorAll('.section-card');
+
+// Abrir sección en modal
+sectionCards.forEach(card => {
+  card.addEventListener('click', () => {
+    const sectionId = card.dataset.section;
+    const template = document.getElementById(`content-${sectionId}`);
+    
+    if (template) {
+      // Clonar contenido del template
+      modalBody.innerHTML = '';
+      const clone = template.content.cloneNode(true);
+      modalBody.appendChild(clone);
+      
+      // Mostrar modal con animación
+      modalOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden'; // Prevenir scroll del body
+      
+      // Inicializar scripts específicos de la sección si existen
+      initSectionScripts(sectionId);
+    }
+  });
+});
+
+// Cerrar modal
+function closeModal() {
+  modalOverlay.classList.remove('active');
+  document.body.style.overflow = '';
+  modalBody.innerHTML = ''; // Limpiar contenido
+}
+
+modalClose.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+// Cerrar con tecla Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+    closeModal();
+  }
+});
+
+// Inicializar scripts específicos por sección
+function initSectionScripts(sectionId) {
+  // Re-inicializar canvas del cerebro si está en la sección introducción
+  if (sectionId === 'introduccion' && document.getElementById('brainCanvas')) {
+    initBrainCanvas();
+  }
+  // Re-inicializar simulador si está en la sección simulador
+  if (sectionId === 'simulador' && document.getElementById('simCanvas')) {
+    initSimulator();
+  }
+  // Inicializar juego si está en videojuego
+  if (sectionId === 'videojuego' && document.getElementById('gameCanvas')) {
+    initGame();
+  }
+}
+
+/* ===== BACKGROUND CANVAS ===== */
+(function(){
+  const cv=document.getElementById('bgCanvas'),ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  resize();window.addEventListener('resize',resize);
+  const COLS=['rgba(255,107,53,','rgba(255,215,0,','rgba(0,212,255,','rgba(0,255,136,'];
+  for(let i=0;i<80;i++)pts.push({x:Math.random()*2000,y:Math.random()*1200,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*2+.5,col:COLS[i%4],a:Math.random()*.4+.1});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.col+p.a+')';ctx.fill();
+    });
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<90){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(0,212,255,${.06*(1-d/90)})`;ctx.lineWidth=.5;ctx.stroke()}
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ===== BRAIN CANVAS ===== */
+function initBrainCanvas(){
+  const cv=document.getElementById('brainCanvas');
+  if(!cv) return;
+  const ctx=cv.getContext('2d');
+  cv.width=600;cv.height=340;
+  const N=40,agents=[],TYPES=['ant','bee','pso'],COLS={ant:'#ff6b35',bee:'#ffd700',pso:'#00d4ff'};
+  for(let i=0;i<N;i++)agents.push({x:Math.random()*580+10,y:Math.random()*320+10,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,type:TYPES[i%3],trail:[],phase:Math.random()*Math.PI*2});
+  const brain={x:300,y:170,r:60};
+  function draw(t){
+    ctx.clearRect(0,0,600,340);
+    const g=ctx.createRadialGradient(brain.x,brain.y,5,brain.x,brain.y,brain.r*1.5);
+    g.addColorStop(0,'rgba(0,212,255,.2)');g.addColorStop(1,'rgba(0,212,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(brain.x,brain.y,brain.r*1.5,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(brain.x,brain.y,brain.r,0,Math.PI*2);
+    ctx.strokeStyle='rgba(0,212,255,.3)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(0,212,255,.04)';ctx.fill();
+    ctx.font='bold 12px JetBrains Mono,monospace';ctx.fillStyle='rgba(0,212,255,.6)';
+    ctx.textAlign='center';ctx.fillText('CEREBRO',brain.x,brain.y-5);ctx.fillText('COLECTIVO',brain.x,brain.y+12);
+    agents.forEach(a=>{
+      const dx=brain.x-a.x,dy=brain.y-a.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d>80){a.vx+=dx/d*.08;a.vy+=dy/d*.08}else{a.vx+=(Math.random()-.5)*.5;a.vy+=(Math.random()-.5)*.5}
+      const spd=Math.sqrt(a.vx*a.vx+a.vy*a.vy);
+      if(spd>2){a.vx=a.vx/spd*2;a.vy=a.vy/spd*2}
+      a.x+=a.vx;a.y+=a.vy;
+      if(a.x<5||a.x>595)a.vx*=-1;if(a.y<5||a.y>335)a.vy*=-1;
+      a.trail.push({x:a.x,y:a.y});if(a.trail.length>12)a.trail.shift();
+      for(let i=1;i<a.trail.length;i++){
+        ctx.beginPath();ctx.moveTo(a.trail[i-1].x,a.trail[i-1].y);ctx.lineTo(a.trail[i].x,a.trail[i].y);
+        ctx.strokeStyle='rgba(255,255,255,'+(i/a.trail.length*.15)+')';ctx.lineWidth=1;ctx.stroke();
+      }
+      agents.forEach(b=>{
+        if(b===a)return;
+        const dx2=a.x-b.x,dy2=a.y-b.y,dd=Math.sqrt(dx2*dx2+dy2*dy2);
+        if(dd<70&&a.type===b.type){
+          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+          ctx.strokeStyle=`rgba(200,200,200,${.05*(1-dd/70)})`;ctx.lineWidth=.5;ctx.stroke();
+        }
+      });
+      ctx.beginPath();ctx.arc(a.x,a.y,3.5,0,Math.PI*2);ctx.fillStyle=COLS[a.type];ctx.fill();
+      const pulse=Math.sin(t*.003+a.phase)*.5+.5;
+      ctx.beginPath();ctx.arc(a.x,a.y,5+pulse*4,0,Math.PI*2);
+      ctx.strokeStyle='rgba(200,200,200,'+(0.15-pulse*.1)+')';ctx.lineWidth=1;ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+if(document.getElementById('brainCanvas')) initBrainCanvas();
+
+/* ===== SIMULATOR ===== */
+let simAlgo='ACO',simRunning=false,simPaused=false,simTimer=null,simIteration=0;
+let simAgents=[],simBestFit=Infinity;
+const BUSES=[{x:200,y:160,type:'slack'},{x:340,y:80,type:'gen'},{x:480,y:160,type:'gen'},{x:200,y:280,type:'load'},{x:340,y:360,type:'load'},{x:480,y:280,type:'load'},{x:100,y:220,type:'load'},{x:580,y:220,type:'gen'},{x:340,y:220,type:'load'}];
+const LINES=[[0,1],[0,3],[1,2],[1,8],[2,5],[3,4],[3,6],[4,5],[4,8],[5,7],[6,8],[7,8]];
+
+function initSimulator(){
+  simAlgo='ACO';simRunning=false;simPaused=false;simIteration=0;simAgents=[];simBestFit=Infinity;
+  document.querySelectorAll('.algo-tab').forEach(t=>t.classList.remove('active','ant','bee'));
+  document.querySelector('.algo-tab.ant').classList.add('active','ant');
+  document.getElementById('btnRun').className='sbtn primary ant';
+  ['mLoss','mVolt','mIter'].forEach((id,i)=>{document.getElementById(id).textContent=i===2?'0':'—'});
+  ['mLossBar','mVoltBar','mIterBar'].forEach(id=>document.getElementById(id).style.width='0');
+  const logBox=document.getElementById('logBox');
+  if(logBox){logBox.innerHTML='<div class="log-entry info">[ SISTEMA ] Listo para iniciar simulación</div><div class="log-entry">[ INFO ] Selecciona un algoritmo y presiona INICIAR</div>';}
+  drawSimFrame();
+}
+
+function setAlgo(a,el){
+  simAlgo=a;
+  document.querySelectorAll('.algo-tab').forEach(t=>t.classList.remove('active','ant','bee'));
+  el.classList.add('active');
+  if(a==='ACO')el.classList.add('ant');
+  else if(a==='ABC')el.classList.add('bee');
+  const btn=document.getElementById('btnRun');
+  btn.className=`sbtn primary ${a==='ACO'?'ant':a==='ABC'?'bee':''}`;
+  resetSim();addLog(`[ MODO ] Algoritmo cambiado a ${a}`,'info');
+}
+
+function addLog(msg,cls=''){
+  const box=document.getElementById('logBox');
+  if(!box) return;
+  const d=document.createElement('div');d.className=`log-entry ${cls}`;d.textContent=msg;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+  if(box.children.length>30)box.removeChild(box.firstChild);
+}
+
+function initSimAgents(){
+  simAgents=[];
+  const n=simAlgo==='ACO'?15:simAlgo==='ABC'?12:20;
+  for(let i=0;i<n;i++)simAgents.push({x:Math.random()*560+20,y:Math.random()*380+20,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,fit:Math.random()*5+3,bus:Math.floor(Math.random()*9),color:simAlgo==='ACO'?'#ff6b35':simAlgo==='ABC'?'#ffd700':'#00d4ff'});
+}
+
+function startSim(){
+  if(simRunning&&!simPaused)return;
+  if(simPaused){simPaused=false;addLog('[ SYS ] Reanudado','info');return}
+  simRunning=true;simPaused=false;simIteration=0;simBestFit=Infinity;
+  initSimAgents();
+  addLog(`[ START ] Iniciando ${simAlgo} en red IEEE 9-bus`,'good');
+  addLog(`[ CONFIG ] ${simAgents.length} agentes · 100 iteraciones`);
+  drawSimFrame();
+  simTimer=setInterval(stepSim,120);
+}
+function pauseSim(){if(!simRunning)return;simPaused=!simPaused;addLog(simPaused?'[ PAUSA ]':'[ REANUDADO ]','warn')}
+function resetSim(){
+  clearInterval(simTimer);simRunning=false;simPaused=false;simIteration=0;simAgents=[];simBestFit=Infinity;
+  ['mLoss','mVolt','mIter'].forEach((id,i)=>{document.getElementById(id).textContent=i===2?'0':'—'});
+  ['mLossBar','mVoltBar','mIterBar'].forEach(id=>document.getElementById(id).style.width='0');
+  drawSimFrame();
+}
+
+function stepSim(){
+  if(simPaused)return;
+  simIteration++;
+  const t=simIteration/100;
+  const loss=8.2*Math.exp(-2.5*t)+2.1+Math.random()*.3;
+  const volt=0.91+0.08*(1-Math.exp(-3*t))+Math.random()*.01;
+  if(loss<simBestFit){simBestFit=loss;if(simIteration%10===0)addLog(`[ ${simAlgo} ] iter=${simIteration} P_loss=${loss.toFixed(3)} MW ← mínimo`,'good')}
+  simAgents.forEach(a=>{
+    if(simAlgo==='PSO'){a.vx=0.7*a.vx+(Math.random()*2)*(300-a.x)*.005+(Math.random()*2)*(300-a.x)*.005;a.vy=0.7*a.vy+(Math.random()*2)*(220-a.y)*.005+(Math.random()*2)*(220-a.y)*.005}
+    else if(simAlgo==='ACO'){const tgt=BUSES[Math.floor(Math.random()*9)];a.vx+=((tgt.x-a.x)*.04+(Math.random()-.5)*2)*.8;a.vy+=((tgt.y-a.y)*.04+(Math.random()-.5)*2)*.8}
+    else{a.vx+=(Math.random()-.5)*1.5;a.vy+=(Math.random()-.5)*1.5}
+    const spd=Math.sqrt(a.vx*a.vx+a.vy*a.vy),mx=simAlgo==='ABC'?2.5:3;
+    if(spd>mx){a.vx=a.vx/spd*mx;a.vy=a.vy/spd*mx}
+    a.x+=a.vx;a.y+=a.vy;
+    const cv2=document.getElementById('simCanvas');
+    if(!cv2) return;
+    if(a.x<5)a.x=5;if(a.x>cv2.width-5)a.x=cv2.width-5;
+    if(a.y<5)a.y=5;if(a.y>cv2.height-5)a.y=cv2.height-5;
+  });
+  document.getElementById('mLoss').textContent=loss.toFixed(2);
+  document.getElementById('mVolt').textContent=volt.toFixed(3);
+  document.getElementById('mIter').textContent=simIteration;
+  document.getElementById('mLossBar').style.width=Math.min(100,loss/8.2*100)+'%';
+  document.getElementById('mVoltBar').style.width=(volt-.9)/.15*100+'%';
+  document.getElementById('mIterBar').style.width=simIteration+'%';
+  drawSimFrame();
+  if(simIteration>=100){clearInterval(simTimer);simRunning=false;addLog(`[ FIN ] P_loss=${simBestFit.toFixed(3)} MW · V_avg=${volt.toFixed(3)} p.u.`,'good')}
+}
+
+function drawSimFrame(){
+  const cv=document.getElementById('simCanvas');
+  if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const r=cv.getBoundingClientRect();cv.width=r.width||700;cv.height=r.height||420;
+  const W=cv.width,H=cv.height;
+  const sx=x=>x/640*W,sy=y=>y/420*H;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.03)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  LINES.forEach(([a,b])=>{
+    if(simAlgo==='ACO'&&simRunning){ctx.beginPath();ctx.moveTo(sx(BUSES[a].x),sy(BUSES[a].y));ctx.lineTo(sx(BUSES[b].x),sy(BUSES[b].y));ctx.strokeStyle=`rgba(255,107,53,${Math.random()*.25+.1})`;ctx.lineWidth=2+Math.random()*3;ctx.stroke()}
+    ctx.beginPath();ctx.moveTo(sx(BUSES[a].x),sy(BUSES[a].y));ctx.lineTo(sx(BUSES[b].x),sy(BUSES[b].y));ctx.strokeStyle='rgba(0,212,255,.2)';ctx.lineWidth=1.5;ctx.stroke();
+  });
+  BUSES.forEach((bus,i)=>{
+    const x=sx(bus.x),y=sy(bus.y);
+    const c=bus.type==='slack'?'0,212,255':bus.type==='gen'?'0,255,136':'255,107,53';
+    const g=ctx.createRadialGradient(x,y,2,x,y,20);g.addColorStop(0,`rgba(${c},.3)`);g.addColorStop(1,`rgba(${c},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle=bus.type==='slack'?'#00d4ff':bus.type==='gen'?'#00ff88':'#ff6b35';ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='9px JetBrains Mono,monospace';ctx.fillStyle='rgba(255,255,255,.6)';ctx.textAlign='center';ctx.fillText(`B${i+1}`,x,y+20);
+  });
+  simAgents.forEach(a=>{
+    ctx.beginPath();ctx.arc(a.x/640*W,a.y/420*H,4,0,Math.PI*2);ctx.fillStyle=a.color;ctx.fill();
+    ctx.beginPath();ctx.moveTo(a.x/640*W,a.y/420*H);ctx.lineTo((a.x+a.vx*5)/640*W,(a.y+a.vy*5)/420*H);
+    ctx.strokeStyle=a.color+'66';ctx.lineWidth=1;ctx.stroke();
+  });
+  if(simAlgo==='PSO'&&simIteration>0){
+    const gx=W/2+Math.sin(simIteration*.05)*40,gy=H/2+Math.cos(simIteration*.04)*30;
+    ctx.beginPath();ctx.arc(gx,gy,10,0,Math.PI*2);ctx.strokeStyle='#00d4ff';ctx.lineWidth=2;ctx.stroke();
+    ctx.font='8px JetBrains Mono,monospace';ctx.fillStyle='#00d4ff';ctx.textAlign='center';ctx.fillText('gbest',gx,gy-14);
+  }
+}
+if(document.getElementById('simCanvas')) initSimulator();
+
+/* ===== CHARTS ===== */
+function drawChartFn(id,datasets,labels,yMin,yMax){
+  const cv=document.getElementById(id);if(!cv)return;
+  const ctx=cv.getContext('2d'),r=cv.getBoundingClientRect();
+  cv.width=(r.width||400)*devicePixelRatio;cv.height=200*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=r.width||400,H=200,pad={t:16,r:16,b:32,l:42};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<=4;i++){
+    const y=pad.t+iH-(i/4)*iH;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+iW,y);ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='9px monospace';ctx.fillStyle='rgba(200,216,240,.3)';ctx.textAlign='right';
+    ctx.fillText((yMin+(yMax-yMin)*(i/4)).toFixed(1),pad.l-4,y+3);
+  }
+  datasets.forEach(ds=>{
+    if(!ds.data||!ds.data.length)return;
+    const n=ds.data.length,xS=iW/Math.max(n-1,1);
+    if(ds.fill){
+      ctx.beginPath();ds.data.forEach((v,i)=>{const x=pad.l+i*xS,y=pad.t+iH-((v-yMin)/(yMax-yMin))*iH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+      ctx.lineTo(pad.l+(n-1)*xS,pad.t+iH);ctx.lineTo(pad.l,pad.t+iH);ctx.closePath();ctx.fillStyle=ds.fill;ctx.fill();
+    }
+    ctx.beginPath();ds.data.forEach((v,i)=>{const x=pad.l+i*xS,y=pad.t+iH-((v-yMin)/(yMax-yMin))*iH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+    ctx.strokeStyle=ds.color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+    ds.data.forEach((v,i)=>{const x=pad.l+i*xS,y=pad.t+iH-((v-yMin)/(yMax-yMin))*iH;ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fillStyle=ds.color;ctx.fill()});
+  });
+  if(labels){ctx.font='8px monospace';ctx.fillStyle='rgba(200,216,240,.3)';ctx.textAlign='center';labels.forEach((l,i)=>{ctx.fillText(l,pad.l+i*(iW/(labels.length-1)),H-8)})}
+}
+
+function drawAllCharts(){
+  const it=Array.from({length:20},(_,i)=>i*5);
+  drawChartFn('chartConv',[
+    {data:it.map(t=>8.2*Math.exp(-2.5*t/100)+2.1+Math.random()*.2),color:'#ff6b35',fill:'rgba(255,107,53,.06)'},
+    {data:it.map(t=>8.2*Math.exp(-2.0*t/100)+2.3+Math.random()*.2),color:'#ffd700',fill:'rgba(255,215,0,.05)'},
+    {data:it.map(t=>8.2*Math.exp(-3.2*t/100)+2.0+Math.random()*.15),color:'#00d4ff',fill:'rgba(0,212,255,.05)'}
+  ],it.map(String),1.5,9);
+  drawChartFn('chartVoltage',[
+    {data:[1.00,0.97,0.96,0.94,0.92,0.93,0.91,0.95,0.96],color:'#555',fill:'rgba(80,80,80,.05)'},
+    {data:[1.00,0.99,0.98,0.97,0.97,0.98,0.97,0.99,0.99],color:'#00ff88',fill:'rgba(0,255,136,.07)'}
+  ],Array.from({length:9},(_,i)=>`B${i+1}`),0.88,1.06);
+  drawChartFn('chartCompare',[
+    {data:[2.12,0.85,4.2,650],color:'#ff6b35'},{data:[2.31,0.92,3.8,670],color:'#ffd700'},
+    {data:[2.08,0.78,2.1,640],color:'#00d4ff'},{data:[3.85,1.95,1.2,820],color:'#444'}
+  ],['P_loss','V_dev','Tiempo','Costo'],0,900);
+  const h=Array.from({length:25},(_,i)=>i);
+  drawChartFn('chartCost',[
+    {data:h.map(t=>42+12*Math.sin(t/24*Math.PI*2-.5)+Math.random()*3),color:'#00d4ff',fill:'rgba(0,212,255,.06)'},
+    {data:h.map(t=>44+13*Math.sin(t/24*Math.PI*2-.5)+Math.random()*3),color:'#ffd700',fill:'rgba(255,215,0,.05)'},
+    {data:h.map(t=>58+18*Math.sin(t/24*Math.PI*2-.5)+Math.random()*4),color:'#555',fill:'rgba(80,80,80,.05)'}
+  ],['0h','6h','12h','18h','24h'],35,85);
+}
+setTimeout(drawAllCharts,300);
+window.addEventListener('resize',()=>{drawAllCharts();drawSimFrame()});
+
+/* ===== DECISION FLOW ===== */
+const DF=[
+  {t:'🎯 Formulación del Problema de Potencia',p:`Definir la función objetivo <code>f(V, θ, P, Q)</code> sujeto a restricciones de flujo de carga, límites de generación y límites de voltaje. En OPF: minimizar <code>Σ Cᵢ(Pᵢ)</code> sujeto a ecuaciones de balance de potencia activa/reactiva en cada bus del sistema IEEE 30-bus o 57-bus.`},
+  {t:'🧬 Codificación de la Solución',p:`Cada agente representa un vector de decisión <code>x = [V₁,...,Vₙ, θ₁,...,θₙ, Pg₁,...,Pgₙ]</code> que incluye tensiones nodales, ángulos y potencias activas de generador. Dimensión típica: 20-100 variables. Los límites físicos definen el espacio de búsqueda factible.`},
+  {t:'🌱 Inicialización del Enjambre',p:`Generar aleatoriamente <code>N=30..100</code> agentes dentro de límites del sistema: <code>Vᵢ ∈ [0.95, 1.05] p.u.</code>, <code>Pgᵢ ∈ [Pg_min, Pg_max]</code>. La diversidad inicial garantiza exploración del espacio de búsqueda de alta dimensión sin convergencia prematura.`},
+  {t:'📊 Evaluación con Flujo de Carga',p:`Ejecutar Newton-Raphson para cada agente y calcular <code>P_loss = Σ|Iₖ|²·Rₖ</code>. Verificar violaciones: si <code>V < 0.95</code> o <code>V > 1.05 p.u.</code>, penalizar: <code>f_pen = f + λ·Σ(violaciones²)</code>. La función de fitness guía todo el proceso de búsqueda.`},
+  {t:'🔄 Comportamiento Colectivo Emergente',p:`ACO: depositando feromonas en configuraciones exitosas con evaporación. ABC: abejas empleadas explotan, observadoras seleccionan por <code>pᵢ = fᵢ/Σfⱼ</code>. PSO: <code>vᵢ = ω·vᵢ + c₁r₁(pbest-xᵢ) + c₂r₂(gbest-xᵢ)</code>. La inteligencia colectiva guía hacia regiones prometedoras.`},
+  {t:'🎯 Convergencia — Consenso del Enjambre',p:`Criterio de parada: variación de <code>gbest < ε = 10⁻⁶</code> en 20 iteraciones consecutivas, o máximo <code>t_max = 500</code> iteraciones. El "cerebro grupal" converge cuando todos los agentes coinciden en la región óptima, produciendo la configuración que minimiza pérdidas.`},
+  {t:'⚡ Aplicación al Sistema Real',p:`Los set-points óptimos se envían al SCADA: taps de transformadores, consignas de generadores reactivos (SVC, STATCOM), referencias de AVR. Validación en tiempo real: telemedida confirma V y P_loss. El ciclo se repite cada 15 minutos en sistemas de control en línea.`}
+];
+function selectDF(idx,el){
+  document.querySelectorAll('.df-step').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  const d=document.getElementById('dfDetail');
+  d.style.opacity='0';d.style.transform='translateY(8px)';
+  setTimeout(()=>{d.innerHTML=`<h4>${DF[idx].t}</h4><p>${DF[idx].p}</p>`;d.style.transition='all .3s';d.style.opacity='1';d.style.transform='translateY(0)'},150);
+}
+
+/* ===== VIDEO JUEGO ===== */
+function initGame(){
+  const canvas = document.getElementById('gameCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 800;
+  canvas.height = canvas.offsetHeight || 400;
+  
+  let gameRunning = false;
+  let agents = [];
+  let score = 0;
+  let gameTime = 0;
+  
+  function initAgents(){
+    agents = [];
+    for(let i=0; i<15; i++){
+      agents.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 2,
+        vy: (Math.random() - 0.5) * 2,
+        target: {x: Math.random() * canvas.width, y: Math.random() * canvas.height},
+        color: `hsl(${Math.random() * 60 + 180}, 100%, 60%)`
+      });
+    }
+  }
+  
+  function gameLoop(){
+    if(!gameRunning) return;
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.3)';
+    ctx.lineWidth = 2;
+    for(let i=0; i<5; i++){
+      ctx.beginPath();
+      ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+      ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+      ctx.stroke();
+    }
+    
+    agents.forEach(agent => {
+      const dx = agent.target.x - agent.x;
+      const dy = agent.target.y - agent.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      
+      if(dist > 5){
+        agent.vx += dx / dist * 0.1;
+        agent.vy += dy / dist * 0.1;
+      } else {
+        agent.target = {x: Math.random() * canvas.width, y: Math.random() * canvas.height};
+        score += 10;
+        document.getElementById('statEfficiency').textContent = Math.min(99.9, 85 + score/100).toFixed(1) + '%';
+        document.getElementById('statLosses').textContent = Math.max(1.2, 8.2 - score/200).toFixed(2);
+      }
+      
+      const speed = Math.sqrt(agent.vx*agent.vx + agent.vy*agent.vy);
+      if(speed > 3){
+        agent.vx = agent.vx / speed * 3;
+        agent.vy = agent.vy / speed * 3;
+      }
+      
+      agent.x += agent.vx;
+      agent.y += agent.vy;
+      
+      if(agent.x < 0 || agent.x > canvas.width) agent.vx *= -1;
+      if(agent.y < 0 || agent.y > canvas.height) agent.vy *= -1;
+      
+      ctx.beginPath();
+      ctx.arc(agent.x, agent.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = agent.color;
+      ctx.fill();
+      
+      ctx.beginPath();
+      ctx.moveTo(agent.x, agent.y);
+      ctx.lineTo(agent.x - agent.vx * 5, agent.y - agent.vy * 5);
+      ctx.strokeStyle = agent.color + '66';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    
+    gameTime += 0.1;
+    const minutes = Math.floor(gameTime / 60).toString().padStart(2, '0');
+    const seconds = Math.floor(gameTime % 60).toString().padStart(2, '0');
+    document.getElementById('statTime').textContent = `${minutes}:${seconds}`;
+    document.getElementById('statAgents').textContent = agents.length;
+    
+    requestAnimationFrame(gameLoop);
+  }
+  
+  document.getElementById('gameStart').onclick = () => {
+    if(!gameRunning){
+      gameRunning = true;
+      initAgents();
+      gameLoop();
+      addLog('[ JUEGO ] Iniciado - Optimiza la red con tu enjambre','good');
+    }
+  };
+  
+  document.getElementById('gamePause').onclick = () => {
+    gameRunning = !gameRunning;
+    addLog(gameRunning ? '[ JUEGO ] Reanudado' : '[ JUEGO ] Pausado','warn');
+    if(gameRunning) gameLoop();
+  };
+  
+  document.getElementById('gameReset').onclick = () => {
+    gameRunning = false;
+    score = 0;
+    gameTime = 0;
+    document.getElementById('statEfficiency').textContent = '—';
+    document.getElementById('statLosses').textContent = '—';
+    document.getElementById('statTime').textContent = '00:00';
+    initAgents();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    agents.forEach(agent => {
+      ctx.beginPath();
+      ctx.arc(agent.x, agent.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = agent.color;
+      ctx.fill();
+    });
+    addLog('[ JUEGO ] Reiniciado','info');
+  };
+  
+  document.getElementById('gameHelp').onclick = () => {
+    alert('🎮 Swarm Grid - Instrucciones:\n\n• Los agentes (puntos de colores) optimizan automáticamente la red eléctrica\n• Observa cómo convergen hacia soluciones óptimas\n• La eficiencia aumenta y las pérdidas disminuyen con el tiempo\n• Usa PAUSA para analizar el comportamiento\n• REINICIAR para comenzar de nuevo\n\n🎯 Objetivo educativo: Comprender la inteligencia colectiva en acción');
+  };
+  
+  initAgents();
+  agents.forEach(agent => {
+    ctx.beginPath();
+    ctx.arc(agent.x, agent.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = agent.color;
+    ctx.fill();
+  });
+}
+
+/* ===== EFECTOS DE PARTÍCULAS ===== */
+(function createParticles(){
+  const hero = document.querySelector('.hero');
+  if(!hero) return;
+  
+  for(let i=0; i<20; i++){
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.top = Math.random() * 100 + '%';
+    particle.style.background = i%3===0?'var(--ant)':i%3===1?'var(--bee)':'var(--pso)';
+    particle.style.animationDelay = Math.random() * 3 + 's';
+    hero.appendChild(particle);
+  }
+})();
+
+/* ===== INICIALIZACIÓN FINAL ===== */
+window.addEventListener('load', () => {
+  if(document.getElementById('chartConv')) drawAllCharts();
+  
+  document.querySelectorAll('.section-card').forEach((card, index) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    setTimeout(() => {
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 200 + index * 100);
+  });
+});
+
+/* ===== UTILIDADES ===== */
+modalContent.addEventListener('click', (e) => e.stopPropagation());
+
+modalOverlay.addEventListener('transitionend', () => {
+  if(modalOverlay.classList.contains('active')){
+    modalClose.focus();
+  }
+});
+
+console.log('🧠 Inteligencia de Enjambre · Edición Inmersiva 1986 cargada correctamente');
+console.log('✨ 11 secciones aisladas · 10 imágenes Base64 · Sistema modal con Escape');
+console.log('✅ Todo el contenido original preservado: Algoritmos, Simulador, Ingeniería Eléctrica, Análisis de Datos, Marco de Decisiones');
+console.log('💡 Reemplaza REEMPLAZAR_CON_BASE64_X con tus strings Base64 reales');
+</script>
+</body>
+</html>

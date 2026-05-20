@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Caballero Mecánico de Leonardo da Vinci - Plano Técnico</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Courier+Prime:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1510;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(160, 82, 45, 0.1) 0%, transparent 50%);
+            color: #d4c4a8;
+            font-family: 'Courier Prime', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 3px double #8b6914;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header::before, header::after {
+            content: "⚙";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em;
+            color: #8b6914;
+            animation: rotate 10s linear infinite;
+        }
+
+        header::before { left: 10%; }
+        header::after { right: 10%; }
+
+        @keyframes rotate {
+            from { transform: translateY(-50%) rotate(0deg); }
+            to { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5em;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            font-style: italic;
+            color: #8b7355;
+            font-size: 1.1em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: linear-gradient(135deg, #2a2520 0%, #1a1510 100%);
+            border: 2px solid #4a3c28;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #8b6914, transparent);
+        }
+
+        .panel-title {
+            font-family: 'Cinzel', serif;
+            color: #ffd700;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #4a3c28;
+            padding-bottom: 10px;
+        }
+
+        .mechanism-svg {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.1));
+        }
+
+        .gear {
+            transform-origin: center;
+            animation: spin 20s linear infinite;
+        }
+
+        .gear-reverse {
+            animation: spin 20s linear infinite reverse;
+        }
+
+        .gear-slow {
+            animation: spin 40s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .piston {
+            animation: pistonMove 4s ease-in-out infinite;
+        }
+
+        @keyframes pistonMove {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .arm-move {
+            animation: armSwing 6s ease-in-out infinite;
+            transform-origin: 50% 30%;
+        }
+
+        @keyframes armSwing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .leg-move {
+            animation: legStep 4s ease-in-out infinite;
+            transform-origin: 50% 20%;
+        }
+
+        @keyframes legStep {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        .neck-rotate {
+            animation: neckTurn 8s ease-in-out infinite;
+            transform-origin: 50% 80%;
+        }
+
+        @keyframes neckTurn {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+        }
+
+        .mouth-open {
+            animation: mouthTalk 2s ease-in-out infinite;
+            transform-origin: 50% 0%;
+        }
+
+        @keyframes mouthTalk {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.3); }
+        }
+
+        .spec-list {
+            list-style: none;
+        }
+
+        .spec-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #3a3020;
+            display: flex;
+            align-items: start;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .spec-list li:hover {
+            background: rgba(139, 105, 20, 0.1);
+            padding-left: 10px;
+        }
+
+        .spec-list li::before {
+            content: "▸";
+            color: #8b6914;
+            font-weight: bold;
+        }
+
+        .highlight {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .mechanism-detail {
+            background: #1a1510;
+            border-left: 3px solid #8b6914;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .interactive-controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #3a3020, #2a2520);
+            border: 2px solid #8b6914;
+            color: #ffd700;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .control-btn:hover::before {
+            left: 100%;
+        }
+
+        .control-btn:hover {
+            background: #4a3c28;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 105, 20, 0.3);
+        }
+
+        .control-btn.active {
+            background: #8b6914;
+            color: #1a1510;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #333;
+            margin-right: 8px;
+            box-shadow: 0 0 5px currentColor;
+        }
+
+        .status-active {
+            background: #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85em;
+            padding: 8px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 4px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #666;
+            border-radius: 3px;
+        }
+
+        .schematic-container {
+            position: relative;
+            background: 
+                linear-gradient(45deg, transparent 48%, rgba(139,105,20,0.03) 50%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(139,105,20,0.03) 50%, transparent 52%);
+            background-size: 20px 20px;
+            border: 1px solid #3a3020;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .annotations {
+            position: absolute;
+            font-size: 0.8em;
+            color: #8b6914;
+            background: rgba(26, 21, 16, 0.9);
+            padding: 5px 10px;
+            border: 1px solid #4a3c28;
+            border-radius: 4px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .schematic-container:hover .annotations {
+            opacity: 1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 3px double #8b6914;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .da-vinci-signature {
+            font-family: 'Cinzel', serif;
+            font-style: italic;
+            color: #8b6914;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+
+        /* Modal for detailed view */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #2a2520;
+            border: 3px solid #8b6914;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            color: #8b6914;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙ EL CABALLERO MECÁNICO ⚙</h1>
+            <p class="subtitle">Automata Programmabile di Leonardo da Vinci | c. 1495</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Panel: Technical Specs -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📐</span>
+                    <span>ESPECIFICACIONES TÉCNICAS</span>
+                </div>
+                <ul class="spec-list">
+                    <li>
+                        <span><span class="highlight">Sistema Motriz:</span> Eje principal accionado por muelles de acero templado y contrapesos.</span>
+                    </li>
+                    <li>
+                        <span><span class="highlight">Programación:</span> Piezas dentadas intercambiables (cambio de rutinas mecánicas).</span>
+                    </li>
+                    <li>
+                        <span><span class="highlight">Articulaciones:</span> Rodamientos de bronce con juntas cardánicas en hombros y caderas.</span>
+                    </li>
+                    <li>
+                        <span><span class="highlight">Mandíbula:</span> Mecanismo de leva con tambor giratorio para fonación sincronizada.</span>
+                    </li>
+                    <li>
+                        <span><span class="highlight">Materiales:</span> Acero al carbono, latón, madera de nogal (chasis interno), cuero tratado.</span>
+                    </li>
+                    <li>
+                        <span><span class="highlight">Autonomía:</span> Aproximadamente 15-20 minutos por carga completa de los muelles.</span>
+                    </li>
+                </ul>
+
+                <div class="mechanism-detail">
+                    <strong style="color: #ffd700;">Nota del Ingeniero:</strong><br>
+                    El sistema de "programación" consiste en discos perforados con patrones específicos que guían los árboles de levas, permitiendo secuencias de movimiento predefinidas: saludo, levantamiento de visor, rotación cervical y pasos básicos.
+                </div>
+
+                <div class="interactive-controls">
+                    <button class="control-btn" onclick="toggleAnimation('all')">
+                        <span class="status-indicator" id="status-all"></span>
+                        Activar Todo
+                    </button>
+                    <button class="control-btn" onclick="toggleXRay()">
+                        <span class="status-indicator" id="status-xray"></span>
+                        Rayos X
+                    </button>
+                </div>
+            </div>
+
+            <!-- Center Panel: Main Schematic -->
+            <div class="panel" style="grid-column: span 1;">
+                <div class="panel-title">
+                    <span>🤖</span>
+                    <span>VISTA FRONTAL ESQUEMÁTICA</span>
+                </div>
+                
+                <div class="schematic-container">
+                    <svg class="mechanism-svg" viewBox="0 0 400 600" id="mainSchematic">
+                        <!-- Definitions -->
+                        <defs>
+                            <linearGradient id="armorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#4a4a4a;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#2a2a2a;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#1a1a1a;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#d4af37;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#b8860b;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#8b6914;stop-opacity:1" />
+                            </linearGradient>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                            <pattern id="gearPattern" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+                                <circle cx="5" cy="5" r="2" fill="#8b6914" opacity="0.3"/>
+                            </pattern>
+                        </defs>
+
+                        <!-- Background Grid -->
+                        <g opacity="0.1" stroke="#8b6914" stroke-width="0.5">
+                            <line x1="0" y1="100" x2="400" y2="100"/>
+                            <line x1="0" y1="200" x2="400" y2="200"/>
+                            <line x1="0" y1="300" x2="400" y2="300"/>
+                            <line x1="0" y1="400" x2="400" y2="400"/>
+                            <line x1="0" y1="500" x2="400" y2="500"/>
+                            <line x1="100" y1="0" x2="100" y2="600"/>
+                            <line x1="200" y1="0" x2="200" y2="600"/>
+                            <line x1="300" y1="0" x2="300" y2="600"/>
+                        </g>
+
+                        <!-- Main Body Structure -->
+                        <g id="bodyStructure" stroke="#666" stroke-width="2" fill="none">
+                            <!-- Spine -->
+                            <line x1="200" y1="150" x2="200" y2="400" stroke="#8b6914" stroke-width="3"/>
+                            <!-- Rib Cage -->
+                            <ellipse cx="200" cy="250" rx="60" ry="80" fill="url(#armorGrad)" opacity="0.3"/>
+                            <!-- Pelvis -->
+                            <path d="M 160 380 Q 200 420 240 380" stroke="#8b6914" stroke-width="3" fill="none"/>
+                        </g>
+
+                        <!-- Left Arm Mechanism -->
+                        <g id="leftArm" class="arm-move" style="transform-origin: 140px 180px;">
+                            <rect x="110" y="180" width="30" height="80" rx="5" fill="url(#armorGrad)" stroke="#555"/>
+                            <!-- Shoulder Joint -->
+                            <circle cx="140" cy="180" r="15" fill="url(#brassGrad)" stroke="#8b6914" stroke-width="2"/>
+                            <!-- Upper Arm -->
+                            <rect x="115" y="195" width="20" height="60" fill="url(#armorGrad)" opacity="0.8"/>
+                            <!-- Elbow -->
+                            <circle cx="125" cy="260" r="12" fill="url(#brassGrad)"/>
+                            <!-- Forearm -->
+                            <rect x="113" y="260" width="24" height="70" fill="url(#armorGrad)" opacity="0.8"/>
+                            <!-- Hand -->
+                            <path d="M 115 330 L 125 350 L 135 330" fill="none" stroke="#8b6914" stroke-width="3"/>
+                        </g>
+
+                        <!-- Right Arm Mechanism -->
+                        <g id="rightArm" class="arm-move" style="transform-origin: 260px 180px; animation-delay: 3s;">
+                            <rect x="260" y="180" width="30" height="80" rx="5" fill="url(#armorGrad)" stroke="#555"/>
+                            <circle cx="260" cy="180" r="15" fill="url(#brassGrad)" stroke="#8b6914" stroke-width="2"/>
+                            <rect x="265" y="195" width="20" height="60" fill="url(#armorGrad)" opacity="0.8"/>
+                            <circle cx="275" cy="260" r="12" fill="url(#brassGrad)"/>
+                            <rect x="263" y="260" width="24" height="70" fill="url(#armorGrad)" opacity="0.8"/>
+                            <path d="M 265 330 L 275 350 L 285 330" fill="none" stroke="#8b6914" stroke-width="3"/>
+                        </g>
+
+                        <!-- Neck Mechanism -->
+                        <g id="neck" class="neck-rotate" style="transform-origin: 200px 150px;">
+                            <rect x="185" y="130" width="30" height="40" rx="10" fill="url(#armorGrad)" stroke="#666"/>
+                            <circle cx="200" cy="150" r="20" fill="url(#brassGrad)" opacity="0.8"/>
+                            <!-- Helmet -->
+                            <path d="M 170 130 Q 200 80 230 130 L 230 140 L 170 140 Z" fill="url(#armorGrad)" stroke="#555"/>
+                            <line x1="200" y1="100" x2="200" y2="80" stroke="#8b6914" stroke-width="2"/>
+                            <!-- Visor -->
+                            <rect x="180" y="115" width="40" height="15" fill="#1a1a1a" stroke="#8b6914"/>
+                        </g>
+
+                        <!-- Jaw/Mouth Mechanism -->
+                        <g id="jaw" class="mouth-open" style="transform-origin: 200px 145px;">
+                            <path d="M 185 145 L 215 145 L 210 155 L 190 155 Z" fill="#333" stroke="#8b6914"/>
+                        </g>
+
+                        <!-- Internal Gears (Hidden by default, shown in X-Ray) -->
+                        <g id="internalGears" opacity="0" style="transition: opacity 0.5s;">
+                            <!-- Main Drive Gear -->
+                            <g class="gear" style="transform-origin: 200px 300px;">
+                                <circle cx="200" cy="300" r="40" fill="none" stroke="#8b6914" stroke-width="2"/>
+                                <circle cx="200" cy="300" r="35" fill="none" stroke="#8b6914" stroke-width="1" stroke-dasharray="5,5"/>
+                                <line x1="200" y1="260" x2="200" y2="340" stroke="#8b6914" stroke-width="2"/>
+                                <line x1="160" y1="300" x2="240" y2="300" stroke="#8b6914" stroke-width="2"/>
+                                <line x1="172" y1="272" x2="228" y2="328" stroke="#8b6914" stroke-width="2"/>
+                                <line x1="228" y1="272" x2="172" y2="328" stroke="#8b6914" stroke-width="2"/>
+                            </g>
+                            
+                            <!-- Secondary Gear -->
+                            <g class="gear-reverse" style="transform-origin: 140px 260px;">
+                                <circle cx="140" cy="260" r="25" fill="none" stroke="#cd853f" stroke-width="2"/>
+                                <line x1="140" y1="235" x2="140" y2="285" stroke="#cd853f" stroke-width="2"/>
+                                <line x1="115" y1="260" x2="165" y2="260" stroke="#cd853f" stroke-width="2"/>
+                            </g>
+
+                            <g class="gear-reverse" style="transform-origin: 260px 260px;">
+                                <circle cx="260" cy="260" r="25" fill="none" stroke="#cd853f" stroke-width="2"/>
+                                <line x1="260" y1="235" x2="260" y2="285" stroke="#cd853f" stroke-width="2"/>
+                                <line x1="235" y1="260" x2="285" y2="260" stroke="#cd853f" stroke-width="2"/>
+                            </g>
+
+                            <!-- Cam Shaft -->
+                            <g class="gear-slow" style="transform-origin: 200px 200px;">
+                                <ellipse cx="200" cy="200" rx="10" ry="30" fill="none" stroke="#ffd700" stroke-width="2"/>
+                                <circle cx="200" cy="200" r="5" fill="#ffd700"/>
+                            </g>
+
+                            <!-- Speaking Drum -->
+                            <g style="transform-origin: 200px 160px;">
+                                <rect x="190" y="150" width="20" height="30" rx="5" fill="none" stroke="#8b6914" stroke-width="1" stroke-dasharray="2,2"/>
+                                <text x="215" y="165" fill="#8b6914" font-size="8">TAMBOR</text>
+                            </g>
+
+                            <!-- Springs -->
+                            <path d="M 180 400 Q 190 410 180 420 Q 170 430 180 440" fill="none" stroke="#c0c0c0" stroke-width="2"/>
+                            <path d="M 220 400 Q 210 410 220 420 Q 230 430 220 440" fill="none" stroke="#c0c0c0" stroke-width="2"/>
+                        </g>
+
+                        <!-- Legs -->
+                        <g id="leftLeg" class="leg-move" style="transform-origin: 170px 400px;">
+                            <rect x="155" y="400" width="30" height="100" rx="5" fill="url(#armorGrad)" stroke="#555"/>
+                            <circle cx="170" cy="400" r="15" fill="url(#brassGrad)"/>
+                            <rect x="160" y="500" width="20" height="60" fill="url(#armorGrad)"/>
+                            <path d="M 155 560 L 185 560 L 190 580 L 150 580 Z" fill="#2a2a2a" stroke="#555"/>
+                        </g>
+
+                        <g id="rightLeg" class="leg-move" style="transform-origin: 230px 400px; animation-delay: 2s;">
+                            <rect x="215" y="400" width="30" height="100" rx="5" fill="url(#armorGrad)" stroke="#555"/>
+                            <circle cx="230" cy="400" r="15" fill="url(#brassGrad)"/>
+                            <rect x="220" y="500" width="20" height="60" fill="url(#armorGrad)"/>
+                            <path d="M 215 560 L 245 560 L 250 580 L 210 580 Z" fill="#2a2a2a" stroke="#555"/>
+                        </g>
+
+                        <!-- Annotations Lines -->
+                        <g stroke="#8b6914" stroke-width="1" fill="none" opacity="0.6">
+                            <line x1="140" y1="180" x2="80" y2="150"/>
+                            <line x1="260" y1="180" x2="320" y2="150"/>
+                            <line x1="200" y1="100" x2="200" y2="50"/>
+                            <line x1="200" y1="300" x2="320" y2="350"/>
+                        </g>
+
+                        <!-- Labels -->
+                        <g font-family="Courier Prime" font-size="10" fill="#8b6914">
+                            <text x="60" y="145">Articulación</text>
+                            <text x="60" y="155">de Hombro</text>
+                            
+                            <text x="330" y="145">Árbol de Levas</text>
+                            <text x="330" y="155">Programable</text>
+                            
+                            <text x="210" y="45">Mecanismo</text>
+                            <text x="210" y="55">de Cuello</text>
+                            
+                            <text x="330" y="345">Engranaje</text>
+                            <text x="330" y="355">Principal</text>
+                        </g>
+
+                        <!-- Decorative Frame -->
+                        <rect x="10" y="10" width="380" height="580" fill="none" stroke="#8b6914" stroke-width="1" opacity="0.3"/>
+                        <circle cx="20" cy="20" r="5" fill="#8b6914" opacity="0.5"/>
+                        <circle cx="380" cy="20" r="5" fill="#8b6914" opacity="0.5"/>
+                        <circle cx="20" cy="580" r="5" fill="#8b6914" opacity="0.5"/>
+                        <circle cx="380" cy="580" r="5" fill="#8b6914" opacity="0.5"/>
+                    </svg>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: url(#brassGrad);"></div>
+                        <span>Juntas de Bronce</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: url(#armorGrad);"></div>
+                        <span>Placas de Acero</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffd700;"></div>
+                        <span>Ejes de Transmisión</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #8b6914;"></div>
+                        <span>Engranajes de Latón</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Mechanism Description -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>⚙️</span>
+                    <span>SISTEMAS MECÁNICOS</span>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #ffd700; margin-bottom: 10px; font-family: 'Cinzel', serif;">1. Sistema de Programación</h3>
+                    <p style="font-size: 0.9em; line-height: 1.6; margin-bottom: 15px;">
+                        Los <span class="highlight">discos perforados</span> intercambiables montados sobre el eje principal actúan como la "memoria" del autómata. Cada perforación desencadena una acción específica mediante el desplazamiento de árboles de levas.
+                    </p>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #ffd700; margin-bottom: 10px; font-family: 'Cinzel', serif;">2. Mecanismo de Locomoción</h3>
+                    <p style="font-size: 0.9em; line-height: 1.6; margin-bottom: 15px;">
+                        Las piernas operan mediante un sistema de <span class="highlight">bielas y manivelas</span> conectadas al engranaje principal. La flexión de rodillas se logra mediante resortes antagonistas que compensan el peso.
+                    </p>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #ffd700; margin-bottom: 10px; font-family: 'Cinzel', serif;">3. Sistema Fonador</h3>
+                    <p style="font-size: 0.9em; line-height: 1.6; margin-bottom: 15px;">
+                        Al abrirse la mandíbula mediante una leva, un <span class="highlight">tambor giratorio</span> con protuberancias golpea una lámina de metal, generando sonidos rítmicos que simulan el habla.
+                    </p>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #ffd700; margin-bottom: 10px; font-family: 'Cinzel', serif;">4. Transmisión de Brazos</h3>
+                    <p style="font-size: 0.9em; line-height: 1.6;">
+                        Los brazos utilizan <span class="highlight">juntas cardánicas</span> de tres grados de libertad. Los cables de tripa (catgut) transmiten el torque desde los actuadores centrales hasta las muñecas.
+                    </p>
+                </div>
+
+                <div class="mechanism-detail">
+                    <strong>Ref. Codex Atlanticus f.579r:</strong><br>
+                    "Il cavallo meccanico che si muove per arte di fiere e ruote dentate, con memoria di legno perforato..."
+                </div>
+
+                <button class="control-btn" style="width: 100%; margin-top: 15px;" onclick="showDetailModal()">
+                    Ver Detalle de Engranajes
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Detailed Views -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 40px;">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🎭</span>
+                    <span>VISTA LATERAL - SISTEMA DE CUELLO</span>
+                </div>
+                <svg viewBox="0 0 300 200" class="mechanism-svg">
+                    <defs>
+                        <linearGradient id="neckGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#4a4a4a" />
+                            <stop offset="50%" style="stop-color:#666" />
+                            <stop offset="100%" style="stop-color:#4a4a4a" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- Neck Structure -->
+                    <rect x="130" y="50" width="40" height="100" fill="url(#neckGrad)" stroke="#333" rx="5"/>
+                    
+                    <!-- Vertebrae -->
+                    <g stroke="#8b6914" stroke-width="2">
+                        <ellipse cx="150" cy="70" rx="22" ry="8" fill="none"/>
+                        <ellipse cx="150" cy="90" rx="22" ry="8" fill="none"/>
+                        <ellipse cx="150" cy="110" rx="22" ry="8" fill="none"/>
+                        <ellipse cx="150" cy="130" rx="22" ry="8" fill="none"/>
+                    </g>
+                    
+                    <!-- Rotation Mechanism -->
+                    <circle cx="150" cy="100" r="15" fill="none" stroke="#ffd700" stroke-width="2" class="gear" style="animation-duration: 10s;"/>
+                    
+                    <!-- Pulleys -->
+                    <circle cx="110" cy="60" r="8" fill="#8b6914" stroke="#333"/>
+                    <circle cx="190" cy="60" r="8" fill="#8b6914" stroke="#333"/>
+                    
+                    <!-- Cables -->
+                    <path d="M 110 60 Q 130 40 150 50" fill="none" stroke="#c0c0c0" stroke-width="1"/>
+                    <path d="M 190 60 Q 170 40 150 50" fill="none" stroke="#c0c0c0" stroke-width="1"/>
+                    
+                    <!-- Head -->
+                    <path d="M 120 50 L 130 20 L 170 20 L 180 50 Z" fill="url(#neckGrad)" stroke="#333"/>
+                    
+                    <!-- Labels -->
+                    <text x="200" y="100" fill="#8b6914" font-size="10">Eje de Rotación</text>
+                    <text x="40" y="60" fill="#8b6914" font-size="10">Poleas</text>
+                    <line x1="100" y1="60" x2="118" y2="60" stroke="#8b6914" stroke-width="0.5"/>
+                </svg>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🔧</span>
+                    <span>DIAGRAMA DE ENGRANAJES PROGRAMABLES</span>
+                </div>
+                <svg viewBox="0 0 300 200" class="mechanism-svg">
+                    <!-- Main programming wheel -->
+                    <g transform="translate(150, 100)">
+                        <circle r="60" fill="none" stroke="#8b6914" stroke-width="2"/>
+                        <circle r="55" fill="none" stroke="#8b6914" stroke-width="1" stroke-dasharray="4,4"/>
+                        
+                        <!-- Holes representing programming -->
+                        <g fill="#1a1510" stroke="#ffd700" stroke-width="1">
+                            <circle cx="-40" cy="-20" r="4"/>
+                            <circle cx="-20" cy="-40" r="4"/>
+                            <circle cx="0" cy="-45" r="4"/>
+                            <circle cx="20" cy="-40" r="4"/>
+                            <circle cx="40" cy="-20" r="4"/>
+                            <circle cx="45" cy="0" r="4"/>
+                            <circle cx="40" cy="20" r="4"/>
+                            <circle cx="20" cy="40" r="4"/>
+                            <circle cx="0" cy="45" r="4"/>
+                            <circle cx="-20" cy="40" r="4"/>
+                            <circle cx="-40" cy="20" r="4"/>
+                            <circle cx="-45" cy="0" r="4"/>
+                        </g>
+                        
+                        <!-- Center -->
+                        <circle r="10" fill="#8b6914"/>
+                        <line x1="-60" y1="0" x2="60" y2="0" stroke="#8b6914" stroke-width="1" opacity="0.5"/>
+                        <line x1="0" y1="-60" x2="0" y2="60" stroke="#8b6914" stroke-width="1" opacity="0.5"/>
+                        
+                        <!-- Rotation animation -->
+                        <animateTransform attributeName="transform" type="rotate" from="0 150 100" to="360 150 100" dur="20s" repeatCount="indefinite"/>
+                    </g>
+                    
+                    <!-- Reading needle -->
+                    <line x1="210" y1="100" x2="230" y2="100" stroke="#ffd700" stroke-width="2"/>
+                    <circle cx="230" cy="100" r="3" fill="#ff0000"/>
+                    
+                    <text x="240" y="105" fill="#8b6914" font-size="10">Sensor</text>
+                    
+                    <!-- Legend -->
+                    <text x="20" y="180" fill="#8b6914" font-size="9">Disco perforado - Cada agujero = 1 instrucción</text>
+                </svg>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span>🗣️</span>
+                    <span>MECANISMO DE ARTICULACIÓN VOCAL</span>
+                </div>
+                <svg viewBox="0 0 300 200" class="mechanism-svg">
+                    <!-- Jaw -->
+                    <g id="jawDetail" style="transform-origin: 150px 80px;">
+                        <path d="M 100 80 L 200 80 L 190 120 L 110 120 Z" fill="#4a4a4a" stroke="#666" class="mouth-open"/>
+                        
+                        <!-- Drum -->
+                        <g transform="translate(150, 100)">
+                            <rect x="-15" y="-20" width="30" height="40" rx="5" fill="none" stroke="#8b6914" stroke-width="1"/>
+                            <line x1="-15" y1="-10" x2="15" y2="-10" stroke="#8b6914" opacity="0.5"/>
+                            <line x1="-15" y1="0" x2="15" y2="0" stroke="#8b6914" opacity="0.5"/>
+                            <line x1="-15" y1="10" x2="15" y2="10" stroke="#8b6914" opacity="0.5"/>
+                            
+                            <!-- Drum rotation -->
+                            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2s" repeatCount="indefinite"/>
+                        </g>
+                        
+                        <!-- Striking mechanism -->
+                        <line x1="120" y1="90" x2="135" y2="100" stroke="#c0c0c0" stroke-width="2"/>
+                        <circle cx="120" cy="90" r="3" fill="#ffd700"/>
+                        
+                        <!-- Sound waves -->
+                        <g opacity="0.5">
+                            <path d="M 220 90 Q 240 80 240 100 Q 240 120 220 110" fill="none" stroke="#ffd700" stroke-width="1">
+                                <animate attributeName="opacity" values="0;1;0" dur="1s" repeatCount="indefinite"/>
+                            </path>
+                            <path d="M 230 85 Q 255 70 255 100 Q 255 130 230 115" fill="none" stroke="#ffd700" stroke-width="1">
+                                <animate attributeName="opacity" values="0;1;0" dur="1s" begin="0.3s" repeatCount="indefinite"/>
+                            </path>
+                        </g>
+                    </g>
+                    
+                    <text x="100" y="160" fill="#8b6914" font-size="10">Tambor rotativo con pestillos</text>
+                    <text x="100" y="175" fill="#8b6914" font-size="10">Genera vibración al contacto</text>
+                </svg>
+            </div>
+        </div>
+
+        <footer>
+            <p>Diseñado según los códices de Leonardo da Vinci (Codex Atlanticus, Forster Codices)</p>
+            <p class="da-vinci-signature">"La meccanica è il paradiso delle scienze matematiche"</p>
+            <p style="margin-top: 20px; font-size: 0.8em; color: #444;">
+                Nota: Esta reconstrucción se basa en interpretaciones modernas de los diseños renacentistas.
+                La fecha estimada de construcción original: 1495-1500.
+            </p>
+        </footer>
+    </div>
+
+    <!-- Modal for detailed gear view -->
+    <div id="detailModal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 style="font-family: 'Cinzel', serif; color: #ffd700; margin-bottom: 20px;">Detalle del Sistema de Engranajes</h2>
+            
+            <svg viewBox="0 0 400 300" style="width: 100%; margin-bottom: 20px;">
+                <defs>
+                    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#8b6914"/>
+                    </marker>
+                </defs>
+                
+                <!-- Main gear -->
+                <g transform="translate(200, 150)">
+                    <circle r="80" fill="none" stroke="#8b6914" stroke-width="3"/>
+                    <circle r="70" fill="none" stroke="#8b6914" stroke-width="1"/>
+                    
+                    <!-- Teeth -->
+                    <g stroke="#8b6914" stroke-width="2">
+                        <line x1="0" y1="-80" x2="0" y2="-95"/>
+                        <line x1="56" y1="-56" x2="67" y2="-67"/>
+                        <line x1="80" y1="0" x2="95" y2="0"/>
+                        <line x1="56" y1="56" x2="67" y2="67"/>
+                        <line x1="0" y1="80" x2="0" y2="95"/>
+                        <line x1="-56" y1="56" x2="-67" y2="67"/>
+                        <line x1="-80" y1="0" x2="-95" y2="0"/>
+                        <line x1="-56" y1="-56" x2="-67" y2="-67"/>
+                    </g>
+                    
+                    <!-- Spokes -->
+                    <g stroke="#ffd700" stroke-width="2">
+                        <line x1="0" y1="-70" x2="0" y2="70"/>
+                        <line x1="-70" y1="0" x2="70" y2="0"/>
+                        <line x1="-49" y1="-49" x2="49" y2="49"/>
+                        <line x1="49" y1="-49" x2="-49" y2="49"/>
+                    </g>
+                    
+                    <circle r="10" fill="#8b6914"/>
+                    <text x="-5" y="4" fill="#1a1510" font-size="10" font-weight="bold">A</text>
+                </g>
+                
+                <!-- Secondary gear -->
+                <g transform="translate(80, 150)">
+                    <circle r="40" fill="none" stroke="#cd853f" stroke-width="2"/>
+                    <line x1="0" y1="-40" x2="0" y2="40" stroke="#cd853f" stroke-width="2"/>
+                    <line x1="-40" y1="0" x2="40" y2="0" stroke="#cd853f" stroke-width="2"/>
+                    <circle r="8" fill="#cd853f"/>
+                    <text x="-4" y="3" fill="#1a1510" font-size="8" font-weight="bold">B</text>
+                </g>
+                
+                <!-- Arrows -->
+                <path d="M 120 150 L 110 140" fill="none" stroke="#8b6914" stroke-width="1" marker-end="url(#arrow)"/>
+                <path d="M 280 150 L 290 140" fill="none" stroke="#8b6914" stroke-width="1" marker-end="url(#arrow)"/>
+                
+                <!-- Labels -->
+                <text x="200" y="280" text-anchor="middle" fill="#8b6914" font-size="12">Engranaje Principal (A) - 40 dientes</text>
+                <text x="80" y="220" text-anchor="middle" fill="#cd853f" font-size="12">Engranaje Secundario (B) - 20 dientes</text>
+                <text x="200" y="20" text-anchor="middle" fill="#ffd700" font-size="11">Relación de transmisión: 2:1</text>
+            </svg>
+            
+            <p style="line-height: 1.6; font-size: 0.9em;">
+                El sistema utiliza una combinación de engranajes rectos de latón con relaciones calculadas para reducir la velocidad de los muelles mientras aumenta el torque. La relación 2:1 entre el engranaje principal (A) y el secundario (B) permite movimientos suaves y controlados de las extremidades.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let isAnimating = true;
+        let isXRay = false;
+
+        function toggleAnimation(part) {
+            const indicators = document.querySelectorAll('.status-indicator');
+            const gears = document.querySelectorAll('.gear, .gear-reverse, .gear-slow');
+            const limbs = document.querySelectorAll('.arm-move, .leg-move, .neck-rotate, .mouth-open');
+            
+            if (part === 'all') {
+                isAnimating = !isAnimating;
+                
+                indicators.forEach(ind => {
+                    if (ind.id === 'status-all') {
+                        ind.classList.toggle('status-active', isAnimating);
+                    }
+                });
+                
+                const state = isAnimating ? 'running' : 'paused';
+                gears.forEach(gear => gear.style.animationPlayState = state);
+                limbs.forEach(limb => limb.style.animationPlayState = state);
+            }
+        }
+
+        function toggleXRay() {
+            isXRay = !isXRay;
+            const internalGears = document.getElementById('internalGears');
+            const indicator = document.getElementById('status-xray');
+            const bodyStructure = document.getElementById('bodyStructure');
+            const arms = document.querySelectorAll('#leftArm rect, #rightArm rect');
+            const legs = document.querySelectorAll('#leftLeg rect, #rightLeg rect');
+            
+            if (isXRay) {
+                internalGears.style.opacity = '1';
+                indicator.classList.add('status-active');
+                bodyStructure.style.opacity = '0.3';
+                arms.forEach(arm => arm.style.opacity = '0.3');
+                legs.forEach(leg => leg.style.opacity = '0.3');
+            } else {
+                internalGears.style.opacity = '0';
+                indicator.classList.remove('status-active');
+                bodyStructure.style.opacity = '1';
+                arms.forEach(arm => arm.style.opacity = '0.8');
+                legs.forEach(leg => leg.style.opacity = '1');
+            }
+        }
+
+        function showDetailModal() {
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'detailModal' || event.target.className === 'close-modal') {
+                document.getElementById('detailModal').style.display = 'none';
+            }
+        }
+
+        // Add hover effects to schematic parts
+        document.addEventListener('DOMContentLoaded', function() {
+            const parts = ['leftArm', 'rightArm', 'neck', 'leftLeg', 'rightLeg', 'jaw'];
+            
+            parts.forEach(partId => {
+                const element = document.getElementById(partId);
+                if (element) {
+                    element.style.cursor = 'pointer';
+                    element.addEventListener('mouseenter', function() {
+                        this.style.filter = 'brightness(1.3) drop-shadow(0 0 5px #ffd700)';
+                    });
+                    element.addEventListener('mouseleave', function() {
+                        this.style.filter = '';
+                    });
+                    element.addEventListener('click', function() {
+                        showPartDetail(partId);
+                    });
+                }
+            });
+        });
+
+        function showPartDetail(partId) {
+            const details = {
+                'leftArm': 'Brazo Izquierdo: Articulación de 3 grados de libertad con transmisión por cable.',
+                'rightArm': 'Brazo Derecho: Espejo del izquierdo, con sincronización invertida.',
+                'neck': 'Cuello: Mecanismo de rotación axial con 90° de libertad.',
+                'leftLeg': 'Pierna Izquierda: Sistema de caminado con compensación de peso.',
+                'rightLeg': 'Pierna Derecha: Fase alternada con la izquierda para estabilidad.',
+                'jaw': 'Mandíbula: Activación por leva con sonido de tambor sincronizado.'
+            };
+            
+            alert(details[partId] || 'Detalle no disponible');
+        }
+
+        // Initialize
+        document.getElementById('status-all').classList.add('status-active');
+    </script>
+</body>
+</html>

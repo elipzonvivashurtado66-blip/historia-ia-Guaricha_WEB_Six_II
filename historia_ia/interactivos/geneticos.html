@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algoritmos Genéticos · Holland 1975 · Archivo Histórico Interactivo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --dna-blue:   #1a4a8a;
+  --dna-teal:   #0d7a6e;
+  --dna-green:  #2a8a3a;
+  --dna-red:    #c0392b;
+  --dna-gold:   #d4a017;
+  --bg:         #f5f0e8;
+  --bg2:        #eae4d6;
+  --ink:        #1a1a2e;
+  --ink2:       #2d3561;
+  --glass:      rgba(255,255,255,0.7);
+  --shadow:     0 8px 32px rgba(26,74,138,0.15);
+  --night:      #0a0e1a;
+  --night2:     #12182e;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--night);
+  color: var(--ink);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ══ NOISE OVERLAY ══ */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9999;
+  pointer-events: none;
+  opacity: .03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+
+/* ══ HOME DASHBOARD ══ */
+#home-view {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a0e1a 0%, #12182e 50%, #0d1f3c 100%);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.5rem;
+}
+#home-view::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 20% 80%, rgba(26,74,138,.25) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(13,122,110,.2) 0%, transparent 50%);
+  animation: bgShift 12s ease-in-out infinite;
+}
+@keyframes bgShift { 0%,100%{opacity:.8} 50%{opacity:1} }
+
+.home-header {
+  position: relative; z-index: 2;
+  text-align: center; margin-bottom: 3rem;
+}
+.home-badge {
+  display: inline-flex; align-items: center; gap: .6rem;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 40px;
+  padding: .5rem 1.4rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .72rem; letter-spacing: .2em; color: rgba(255,255,255,.7);
+  margin-bottom: 1.2rem;
+  backdrop-filter: blur(10px);
+}
+.home-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 5vw, 4.2rem);
+  font-weight: 900; color: white;
+  line-height: 1.05; letter-spacing: -.02em;
+  margin-bottom: .6rem;
+}
+.home-title em {
+  font-style: italic;
+  background: linear-gradient(90deg, #7ec8e3, #a8e6cf, #ffd700);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.home-sub {
+  color: rgba(255,255,255,.55);
+  font-size: 1.05rem; max-width: 520px; margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ══ GRID CARDS ══ */
+.sec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.2rem;
+  max-width: 1200px; width: 100%;
+  position: relative; z-index: 2;
+}
+.sec-card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 20px;
+  padding: 1.8rem 1.6rem;
+  cursor: pointer;
+  transition: all .4s cubic-bezier(.25,.46,.45,.94);
+  backdrop-filter: blur(16px);
+  position: relative; overflow: hidden;
+}
+.sec-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(26,74,138,.15), transparent 60%);
+  opacity: 0; transition: opacity .4s;
+}
+.sec-card:hover::before { opacity: 1; }
+.sec-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  border-color: rgba(255,255,255,.25);
+  box-shadow: 0 20px 60px rgba(0,0,0,.4), 0 0 40px rgba(26,74,138,.2);
+}
+.sec-card-icon {
+  font-size: 2rem; margin-bottom: .8rem;
+  display: block; filter: grayscale(.3);
+  transition: filter .3s;
+}
+.sec-card:hover .sec-card-icon { filter: grayscale(0); }
+.sec-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem; color: white;
+  margin-bottom: .4rem; font-weight: 700;
+}
+.sec-card p {
+  font-size: .82rem; color: rgba(255,255,255,.5);
+  line-height: 1.6;
+}
+.sec-card-num {
+  position: absolute; top: 1rem; right: 1.2rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem; color: rgba(255,255,255,.2);
+  font-weight: 700;
+}
+
+/* ══ FULLSCREEN SECTIONS ══ */
+.fullscreen-section {
+  position: fixed; inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  overflow-y: auto;
+  display: none;
+  opacity: 0;
+  transform: scale(.96) translateY(20px);
+  transition: opacity .5s ease, transform .5s cubic-bezier(.22,1,.36,1);
+}
+.fullscreen-section.active {
+  display: block;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* ══ CLOSE BUTTON ══ */
+.close-sec {
+  position: fixed; top: 1.2rem; right: 1.2rem;
+  z-index: 2000;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: rgba(26,74,138,.9);
+  color: white;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: none;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+  transition: all .3s;
+}
+.close-sec:hover {
+  background: var(--dna-red);
+  transform: rotate(90deg) scale(1.1);
+}
+.fullscreen-section.active ~ .close-sec,
+.fullscreen-section.active + .close-sec,
+.fullscreen-section.active .close-sec { display: flex; }
+
+/* ══ INTERNAL HERO MINI ══ */
+.mini-hero {
+  background: linear-gradient(135deg, var(--dna-blue) 0%, var(--ink2) 60%, var(--dna-teal) 100%);
+  color: white; padding: 4rem 2rem 3rem;
+  text-align: center; position: relative; overflow: hidden;
+}
+.mini-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(255,255,255,.04) 38px, rgba(255,255,255,.04) 40px);
+}
+.mini-hero h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 900; position: relative; z-index: 1;
+}
+.mini-hero h2 em {
+  font-style: italic;
+  background: linear-gradient(90deg, #7ec8e3, #a8e6cf);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* ══ CONTAINER ══ */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* ══ SECTION LABELS ══ */
+.sec-label {
+  font-family: 'Space Mono', monospace;
+  font-size: .68rem; letter-spacing: .25em;
+  text-transform: uppercase; color: var(--dna-teal);
+  margin-bottom: .5rem;
+}
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 700; color: var(--ink); margin-bottom: .6rem;
+}
+.sec-desc {
+  color: #4a5568; font-size: .95rem;
+  line-height: 1.7; max-width: 640px;
+}
+
+/* ══ CONCEPT CARDS (reused) ══ */
+.concepts { padding: 3rem 0; }
+.concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.2rem; margin-top: 2rem;
+}
+.concept-card {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 20px; padding: 1.8rem;
+  box-shadow: var(--shadow);
+  transition: transform .3s, box-shadow .3s;
+  cursor: default; position: relative; overflow: hidden;
+}
+.concept-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+  background: var(--card-accent, var(--dna-blue));
+}
+.concept-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 48px rgba(26,74,138,.22);
+}
+.concept-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 1rem;
+  background: var(--icon-bg, rgba(26,74,138,.1));
+}
+.concept-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem; font-weight: 700;
+  margin-bottom: .5rem; color: var(--ink);
+}
+.concept-card p { font-size: .88rem; color: #4a5568; line-height: 1.65; }
+.concept-tag {
+  display: inline-block; margin-top: .8rem;
+  font-family: 'Space Mono', monospace;
+  font-size: .62rem; letter-spacing: .12em;
+  padding: .25rem .7rem; border-radius: 20px;
+  background: var(--tag-bg, rgba(26,74,138,.08));
+  color: var(--tag-col, var(--dna-blue));
+}
+
+/* ══ SIMULATOR ══ */
+.simulator { padding: 3rem 0; background: var(--bg2); }
+.sim-wrapper {
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 28px; box-shadow: var(--shadow);
+  overflow: hidden; margin-top: 2rem;
+}
+.sim-header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 2rem;
+  background: linear-gradient(135deg, var(--dna-blue), var(--ink2));
+  color: white; flex-wrap: wrap; gap: 1rem;
+}
+.sim-title { font-family: 'Space Mono', monospace; font-size: .85rem; letter-spacing: .1em; }
+.sim-gen {
+  font-family: 'Space Mono', monospace; font-size: .75rem;
+  background: rgba(255,255,255,.15); padding: .3rem .8rem;
+  border-radius: 20px; border: 1px solid rgba(255,255,255,.2);
+}
+.sim-controls { display: flex; gap: .6rem; flex-wrap: wrap; }
+.btn {
+  font-family: 'Space Mono', monospace; font-size: .72rem;
+  letter-spacing: .08em; padding: .5rem 1.2rem;
+  border-radius: 10px; border: none; cursor: pointer;
+  transition: all .25s; font-weight: 700;
+}
+.btn-primary { background: #ffd700; color: var(--ink); }
+.btn-primary:hover { background: #ffec6e; transform: translateY(-2px); }
+.btn-secondary {
+  background: rgba(255,255,255,.15); color: white;
+  border: 1px solid rgba(255,255,255,.25);
+}
+.btn-secondary:hover { background: rgba(255,255,255,.25); }
+.btn-danger { background: rgba(192,57,43,.8); color: white; }
+.btn-danger:hover { background: #c0392b; }
+
+.sim-body { padding: 2rem; }
+.pop-label {
+  font-family: 'Space Mono', monospace; font-size: .68rem;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: #718096; margin-bottom: .8rem;
+}
+.population-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: .8rem; margin-bottom: 1.5rem;
+}
+.individual {
+  background: white; border: 2px solid #e2e8f0;
+  border-radius: 14px; padding: 1rem;
+  transition: all .3s; position: relative;
+}
+.individual.elite {
+  border-color: #ffd700; background: #fffef0;
+  box-shadow: 0 0 0 3px rgba(255,215,0,.3), 0 4px 16px rgba(212,160,23,.25);
+}
+.individual.mutated { border-color: var(--dna-red); background: #fff5f5; }
+.individual.offspring { border-color: var(--dna-teal); background: #f0fffe; animation: popIn .4s ease; }
+@keyframes popIn { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+.ind-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: .6rem;
+}
+.ind-id { font-family: 'Space Mono', monospace; font-size: .65rem; color: #a0aec0; }
+.ind-badge {
+  font-size: .6rem; padding: .15rem .5rem;
+  border-radius: 10px; font-family: 'Space Mono', monospace; font-weight: 700;
+}
+.badge-elite  { background:#ffd700; color:#1a1a2e; }
+.badge-mut    { background:#c0392b; color:white; }
+.badge-new    { background:#0d7a6e; color:white; }
+
+.chromosome { display: flex; gap: 3px; margin-bottom: .6rem; flex-wrap: wrap; }
+.gene {
+  width: 18px; height: 18px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .6rem; font-family: 'Space Mono', monospace;
+  font-weight: 700; color: white; transition: all .3s;
+}
+.gene.mut-highlight { animation: mutGlow .5s ease 3; box-shadow: 0 0 12px currentColor; }
+@keyframes mutGlow { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+.fitness-row { display: flex; align-items: center; gap: .6rem; }
+.fitness-label {
+  font-family: 'Space Mono', monospace; font-size: .6rem;
+  color: #718096; width: 38px; flex-shrink: 0;
+}
+.fitness-bar-track {
+  flex: 1; height: 8px; background: #e2e8f0;
+  border-radius: 4px; overflow: hidden;
+}
+.fitness-bar-fill {
+  height: 100%; border-radius: 4px; transition: width .6s ease;
+  background: linear-gradient(90deg, var(--dna-teal), var(--dna-green));
+}
+.fitness-val {
+  font-family: 'Space Mono', monospace; font-size: .65rem;
+  font-weight: 700; color: var(--dna-blue); width: 34px; text-align: right;
+}
+
+.step-panel {
+  background: linear-gradient(135deg, #1a1a2e, var(--ink2));
+  color: white; border-radius: 16px;
+  padding: 1.4rem 1.8rem; margin-bottom: 1.5rem;
+  display: flex; gap: 1rem; align-items: flex-start;
+}
+.step-num {
+  font-family: 'Playfair Display', serif; font-size: 2rem;
+  font-weight: 900; color: #ffd700; line-height: 1; flex-shrink: 0;
+}
+.step-content h4 {
+  font-family: 'Space Mono', monospace; font-size: .82rem;
+  letter-spacing: .08em; margin-bottom: .3rem;
+}
+.step-content p { font-size: .82rem; opacity: .75; line-height: 1.55; }
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem; padding: 1.2rem; background: var(--bg2);
+  border-radius: 14px; margin-top: 1.2rem;
+}
+.stat-box { text-align: center; }
+.stat-num {
+  font-family: 'Playfair Display', serif; font-size: 1.5rem;
+  font-weight: 700; color: var(--dna-blue); display: block;
+}
+.stat-lbl {
+  font-family: 'Space Mono', monospace; font-size: .6rem;
+  letter-spacing: .12em; color: #718096; text-transform: uppercase;
+}
+
+/* ══ CHART ══ */
+.chart-section { padding: 3rem 0; }
+.chart-wrap {
+  background: var(--glass); border: 1px solid rgba(255,255,255,.9);
+  border-radius: 24px; padding: 2rem;
+  box-shadow: var(--shadow); margin-top: 2rem;
+}
+.chart-title {
+  font-family: 'Space Mono', monospace; font-size: .75rem;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--dna-blue); margin-bottom: 1.2rem;
+}
+#fitnessChart { width: 100%; height: 220px; display: block; }
+
+/* ══ PIPELINE ══ */
+.pipeline { padding: 3rem 0; background: var(--bg2); }
+.pipeline-flow {
+  display: flex; align-items: center; gap: 0;
+  margin-top: 2rem; overflow-x: auto; padding-bottom: 1rem;
+}
+.pipe-step {
+  flex-shrink: 0; background: white;
+  border: 2px solid #e2e8f0; border-radius: 16px;
+  padding: 1.2rem 1.5rem; text-align: center;
+  min-width: 140px; transition: all .3s; cursor: pointer;
+}
+.pipe-step.active {
+  border-color: var(--dna-blue); background: var(--dna-blue);
+  color: white; box-shadow: 0 8px 24px rgba(26,74,138,.35);
+  transform: translateY(-4px);
+}
+.pipe-step.active .pipe-name { color: white; }
+.pipe-step.active .pipe-sub  { color: rgba(255,255,255,.7); }
+.pipe-icon { font-size: 1.6rem; margin-bottom: .4rem; }
+.pipe-name {
+  font-family: 'Space Mono', monospace; font-size: .72rem;
+  font-weight: 700; color: var(--ink); letter-spacing: .06em;
+}
+.pipe-sub { font-size: .7rem; color: #718096; margin-top: .2rem; }
+.pipe-arrow { font-size: 1.4rem; color: #cbd5e0; flex-shrink: 0; padding: 0 .3rem; }
+.pipe-detail {
+  background: white; border: 1px solid #e2e8f0;
+  border-radius: 16px; padding: 1.6rem 2rem;
+  margin-top: 1.5rem; min-height: 120px; transition: all .4s;
+}
+.pipe-detail h4 {
+  font-family: 'Playfair Display', serif; font-size: 1.1rem;
+  font-weight: 700; color: var(--dna-blue); margin-bottom: .5rem;
+}
+.pipe-detail p { font-size: .9rem; color: #4a5568; line-height: 1.7; }
+.pipe-detail code {
+  font-family: 'Space Mono', monospace; background: var(--bg2);
+  padding: .15rem .45rem; border-radius: 5px;
+  font-size: .82rem; color: var(--dna-red);
+}
+
+/* ══ FORMULA ══ */
+.formula-section { padding: 3rem 0; }
+.formula-box {
+  background: linear-gradient(135deg, var(--dna-blue), var(--ink2));
+  border-radius: 24px; padding: 3rem 2rem;
+  text-align: center; color: white;
+  margin-top: 2rem; position: relative; overflow: hidden;
+}
+.formula-box::before {
+  content: 'f(x)'; position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-size: 12rem; font-weight: 900;
+  color: rgba(255,255,255,.04);
+  top: -2rem; right: -1rem; pointer-events: none;
+}
+.formula-main {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700; margin-bottom: 1rem; letter-spacing: .05em;
+}
+.formula-main .var { color: #ffd700; }
+.formula-explain {
+  display: flex; justify-content: center;
+  gap: 2rem; flex-wrap: wrap; margin-top: 1.5rem;
+}
+.fe-item {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 12px; padding: .8rem 1.4rem; font-size: .85rem;
+}
+.fe-item code { font-family: 'Space Mono', monospace; color: #ffd700; font-size: .9rem; }
+
+/* ══ TIMELINE ══ */
+.timeline { padding: 3rem 0; background: var(--bg2); }
+.tl-items { margin-top: 2rem; position: relative; }
+.tl-items::before {
+  content: ''; position: absolute;
+  left: 60px; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, var(--dna-blue), var(--dna-teal));
+}
+.tl-item {
+  display: flex; gap: 1.5rem; align-items: flex-start;
+  margin-bottom: 2rem; position: relative;
+}
+.tl-year {
+  flex-shrink: 0; width: 60px;
+  font-family: 'Space Mono', monospace; font-size: .72rem;
+  font-weight: 700; color: var(--dna-blue);
+  text-align: right; padding-top: .8rem;
+}
+.tl-dot {
+  flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--dna-blue); border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--dna-blue);
+  margin-top: .9rem; z-index: 1;
+}
+.tl-card {
+  flex: 1; background: white; border: 1px solid #e2e8f0;
+  border-radius: 14px; padding: 1.1rem 1.4rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.tl-card h4 {
+  font-family: 'Playfair Display', serif; font-size: 1rem;
+  font-weight: 700; color: var(--ink); margin-bottom: .3rem;
+}
+.tl-card p { font-size: .85rem; color: #4a5568; line-height: 1.6; }
+
+/* ══ HARDWARE / ENTORNO CARDS ══ */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.info-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+  transition: transform .3s;
+}
+.info-card:hover { transform: translateY(-4px); }
+.info-card-img {
+  width: 100%; height: 180px;
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e0);
+  display: flex; align-items: center; justify-content: center;
+  color: #718096; font-size: .8rem; font-family: 'Space Mono', monospace;
+}
+.info-card-body { padding: 1.4rem; }
+.info-card-body h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; margin-bottom: .4rem; color: var(--ink);
+}
+.info-card-body p {
+  font-size: .88rem; color: #4a5568; line-height: 1.65;
+}
+
+/* ══ GALLERY ══ */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.gallery-item {
+  aspect-ratio: 4/3;
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e0);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: all .4s;
+}
+.gallery-item:hover {
+  transform: scale(1.03);
+  box-shadow: 0 12px 32px rgba(0,0,0,.2);
+}
+.gallery-item img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.gallery-caption {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,.7));
+  color: white; padding: 1.2rem 1rem .8rem;
+  font-size: .8rem; font-family: 'Space Mono', monospace;
+  transform: translateY(100%);
+  transition: transform .3s;
+}
+.gallery-item:hover .gallery-caption { transform: translateY(0); }
+
+/* ══ DIDACTIC STEPPER ══ */
+.didactic-stepper {
+  background: white;
+  border-radius: 24px;
+  padding: 2rem;
+  margin-top: 2rem;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255,255,255,.9);
+}
+.didactic-controls {
+  display: flex; gap: .8rem; margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.phase-visual {
+  background: var(--bg2);
+  border-radius: 16px;
+  padding: 1.5rem;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.phase-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem; color: var(--ink);
+}
+.phase-desc {
+  text-align: center; max-width: 600px;
+  color: #4a5568; font-size: .9rem; line-height: 1.7;
+}
+
+/* ══ LEGACY ══ */
+.legacy-highlight {
+  background: linear-gradient(135deg, var(--dna-teal), var(--dna-blue));
+  border-radius: 24px;
+  padding: 3rem 2rem;
+  color: white;
+  margin-top: 2rem;
+  text-align: center;
+}
+.legacy-highlight h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem; margin-bottom: 1rem;
+}
+.legacy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+.legacy-item {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-align: left;
+}
+.legacy-item h4 { font-family: 'Space Mono', monospace; font-size: .85rem; margin-bottom: .4rem; color: #ffd700; }
+.legacy-item p { font-size: .85rem; opacity: .85; line-height: 1.6; }
+
+/* ══ VIDEOJUEGO ══ */
+.game-section { padding: 0 0 4rem; background: var(--bg2); }
+.game-container {
+  position: relative;
+  max-width: 900px;
+  margin: 2rem auto 0;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 2px solid rgba(255,255,255,.9);
+  background: #0a0e1a;
+}
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: radial-gradient(ellipse at center, #12182e 0%, #0a0e1a 100%);
+  cursor: crosshair;
+}
+.game-ui {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.game-hud-item {
+  background: rgba(26,74,138,.85);
+  color: white;
+  padding: .4rem 1rem;
+  border-radius: 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: .75rem;
+  border: 1px solid rgba(255,255,255,.15);
+  backdrop-filter: blur(8px);
+}
+.game-hud-item .hud-val { color: #ffd700; font-weight: 700; }
+.game-overlay {
+  position: absolute; inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10,14,26,.88);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+  transition: opacity .4s;
+}
+.game-overlay.hidden { opacity: 0; pointer-events: none; }
+.game-overlay h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem; color: white;
+  margin-bottom: .5rem;
+}
+.game-overlay p {
+  color: rgba(255,255,255,.6);
+  font-size: .95rem; margin-bottom: 1.5rem;
+  max-width: 400px; text-align: center; line-height: 1.6;
+}
+.game-controls-hint {
+  display: flex; gap: 1rem; margin-top: 1rem;
+  flex-wrap: wrap; justify-content: center;
+}
+.hint-key {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px;
+  padding: .3rem .7rem;
+  color: rgba(255,255,255,.7);
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+}
+.touch-controls {
+  display: none;
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: .5rem;
+  z-index: 5;
+}
+.touch-btn {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  color: white;
+  font-size: 1.4rem;
+  display: flex; align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none;
+  touch-action: none;
+}
+@media(max-width:768px){
+  .touch-controls { display: flex; }
+  .game-overlay h3 { font-size: 1.6rem; }
+}
+
+/* ══ FOOTER ══ */
+footer {
+  background: var(--ink); color: rgba(255,255,255,.6);
+  text-align: center; padding: 2.5rem 1rem; font-size: .82rem;
+}
+footer strong { color: white; }
+
+.fade-up { opacity: 0; transform: translateY(24px); animation: fadeUp .7s ease forwards; }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+.d1{animation-delay:.1s} .d2{animation-delay:.2s} .d3{animation-delay:.3s}
+.d4{animation-delay:.4s} .d5{animation-delay:.5s} .d6{animation-delay:.6s}
+
+/* ══ BASE64 IMAGE PLACEHOLDERS ══ */
+.base64-slot {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  background: #e2e8f0;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #cbd5e0;
+  position: relative;
+}
+.base64-slot::after {
+  content: 'IMAGEN BASE64';
+  font-family: 'Space Mono', monospace;
+  font-size: .7rem;
+  color: #a0aec0;
+  letter-spacing: .15em;
+}
+
+@media(max-width:640px){
+  .home-title { font-size: 2rem; }
+  .sec-grid { grid-template-columns: 1fr; }
+  .pipe-step { min-width: 110px; padding: .9rem 1rem; }
+  .tl-items::before { left: 48px; }
+  .tl-year { width: 48px; }
+  .close-sec { top: .5rem; right: .5rem; width: 40px; height: 40px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     BOTÓN CERRAR GLOBAL (aparece cuando una sección está activa)
+     ═══════════════════════════════════════════════════════════════ -->
+<button class="close-sec" onclick="closeSection()" title="Cerrar sección (Esc)">✕</button>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     HOME DASHBOARD — GRID DE 12 RECTÁNGULOS
+     ═══════════════════════════════════════════════════════════════ -->
+<main id="home-view">
+  <div class="home-header">
+    <div class="home-badge">🧬 ARCHIVO HISTÓRICO INTERACTIVO · 1975</div>
+    <h1 class="home-title">Algoritmos<br><em>Genéticos</em></h1>
+    <p class="home-sub">La naturaleza como maestra del cómputo. Explora las 12 dimensiones del legado de John Holland.</p>
+  </div>
+
+  <div class="sec-grid">
+    <div class="sec-card" onclick="openSection('intro')">
+      <span class="sec-card-num">01</span>
+      <span class="sec-card-icon">🧬</span>
+      <h3>Introducción</h3>
+      <p>Los 5 pilares fundamentales, codificación biológica y el puente entre la evolución darwiniana y la computación.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('planos')">
+      <span class="sec-card-num">02</span>
+      <span class="sec-card-icon">📐</span>
+      <h3>Planos y Esquemas</h3>
+      <p>Diagramas de flujo, arquitectura del pipeline y representaciones esquemáticas del proceso evolutivo.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('simulador')">
+      <span class="sec-card-num">03</span>
+      <span class="sec-card-icon">⚡</span>
+      <h3>Simulador</h3>
+      <p>Evoluciona una población real en tiempo real. Optimización del problema OneMax con visualización de genes.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('didactico')">
+      <span class="sec-card-num">04</span>
+      <span class="sec-card-icon">🎓</span>
+      <h3>Simulador Didáctico</h3>
+      <p>Paso a paso: observa la selección, el cruzamiento y la mutación con explicaciones detalladas por fase.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('algoritmo')">
+      <span class="sec-card-num">05</span>
+      <span class="sec-card-icon">📊</span>
+      <h3>Algoritmo</h3>
+      <p>La base matemática: función de aptitud, Schema Theorem, pseudocódigo completo y parámetros.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('hardware')">
+      <span class="sec-card-num">06</span>
+      <span class="sec-card-icon">🖥️</span>
+      <h3>Hardware</h3>
+      <p>IBM System/360, PDP-11, memoria de núcleos de ferrita y las máquinas que ejecutaban AGs en 1975.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('historia')">
+      <span class="sec-card-num">07</span>
+      <span class="sec-card-icon">📜</span>
+      <h3>Historia</h3>
+      <p>Desde los primeros experimentos de Holland en 1962 hasta la neuroevolución de 2024.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('entorno')">
+      <span class="sec-card-num">08</span>
+      <span class="sec-card-icon">🏛️</span>
+      <h3>Entorno</h3>
+      <p>University of Michigan, Ann Arbor. El ecosistema académico que incubó la computación evolutiva.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('entorno-epoca')">
+      <span class="sec-card-num">09</span>
+      <span class="sec-card-icon">🌍</span>
+      <h3>Entorno de la Época</h3>
+      <p>1975: ARPANET, la Guerra Fría, la crisis del petróleo y el amanecer de la era informática.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('legado')">
+      <span class="sec-card-num">10</span>
+      <span class="sec-card-icon">🏆</span>
+      <h3>Legado</h3>
+      <p>Del diseño de aeronaves a la búsqueda de arquitecturas neuronales. El AG como herramienta universal.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('galeria')">
+      <span class="sec-card-num">11</span>
+      <span class="sec-card-icon">🖼️</span>
+      <h3>Galería</h3>
+      <p>Colección visual de documentos, fotografías históricas y representaciones artísticas de la evolución computacional.</p>
+    </div>
+    <div class="sec-card" onclick="openSection('videojuego')" style="--card-accent:#ffd700;">
+      <span class="sec-card-num">12</span>
+      <span class="sec-card-icon">🎮</span>
+      <h3>Video Juego</h3>
+      <p>El Laberinto de Holland. Sobrevive, evoluciona y alcanza el óptimo global en este arcade genético interactivo.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 01: INTRODUCCIÓN
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-intro">
+  <div class="mini-hero">
+    <h2>Introducción<br><em>Los Pilares del AG</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #1: Reemplazar el div siguiente con <img src="data:image/..."> -->
+  <!-- PASO 1: Genera tu Base64 y pégalo en src. Recomendado: retrato de John Holland o ilustración de ADN -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:320px;">
+      <!-- <img src="data:image/jpeg;base64,TU_BASE64_AQUI" alt="John Holland 1975" style="width:100%;height:100%;object-fit:cover;"> -->
+    </div>
+  </div>
+
+  <section class="concepts">
+    <div class="container">
+      <div class="sec-label">Fundamentos</div>
+      <h2 class="sec-title">Los 5 pilares del algoritmo</h2>
+      <p class="sec-desc">Holland tomó los mecanismos de la evolución darwiniana y los formalizó matemáticamente. Cada concepto biológico tiene un equivalente computacional preciso.</p>
+      <div class="concepts-grid">
+        <div class="concept-card fade-up d1" style="--card-accent:#1a4a8a;--icon-bg:rgba(26,74,138,.1);--tag-bg:rgba(26,74,138,.08);--tag-col:#1a4a8a;">
+          <div class="concept-icon">🧬</div>
+          <h3>Cromosoma / Individuo</h3>
+          <p>Cada solución candidata se codifica como una cadena de bits (o valores). Representa un punto en el espacio de búsqueda. La longitud del cromosoma define la precisión de la solución.</p>
+          <span class="concept-tag">REPRESENTACIÓN</span>
+        </div>
+        <div class="concept-card fade-up d2" style="--card-accent:#2a8a3a;--icon-bg:rgba(42,138,58,.1);--tag-bg:rgba(42,138,58,.08);--tag-col:#2a8a3a;">
+          <div class="concept-icon">🏆</div>
+          <h3>Función de Aptitud</h3>
+          <p>Mide qué tan "buena" es una solución para el problema dado. Es el equivalente a la presión selectiva del ambiente natural. Define completamente el problema de optimización.</p>
+          <span class="concept-tag">EVALUACIÓN f(x)</span>
+        </div>
+        <div class="concept-card fade-up d3" style="--card-accent:#0d7a6e;--icon-bg:rgba(13,122,110,.1);--tag-bg:rgba(13,122,110,.08);--tag-col:#0d7a6e;">
+          <div class="concept-icon">⚖️</div>
+          <h3>Selección Natural</h3>
+          <p>Los individuos con mayor aptitud tienen mayor probabilidad de reproducirse. Holland usó ruleta ponderada (fitness proportionate selection) para simular la selección sexual.</p>
+          <span class="concept-tag">SELECCIÓN</span>
+        </div>
+        <div class="concept-card fade-up d4" style="--card-accent:#d4a017;--icon-bg:rgba(212,160,23,.1);--tag-bg:rgba(212,160,23,.08);--tag-col:#b8860b;">
+          <div class="concept-icon">🔀</div>
+          <h3>Cruzamiento (Crossover)</h3>
+          <p>Dos padres intercambian segmentos de sus cromosomas para crear descendientes. En el crossover de punto simple, se elige un punto de corte aleatorio y se intercambian las partes posteriores.</p>
+          <span class="concept-tag">RECOMBINACIÓN</span>
+        </div>
+        <div class="concept-card fade-up d5" style="--card-accent:#c0392b;--icon-bg:rgba(192,57,43,.1);--tag-bg:rgba(192,57,43,.08);--tag-col:#c0392b;">
+          <div class="concept-icon">⚡</div>
+          <h3>Mutación</h3>
+          <p>Con baja probabilidad (≈1-5%), un gen cambia aleatoriamente. Introduce diversidad genética y previene la convergencia prematura hacia mínimos locales. Es esencial para la exploración.</p>
+          <span class="concept-tag">DIVERSIDAD</span>
+        </div>
+        <div class="concept-card fade-up d6" style="--card-accent:#6c5ce7;--icon-bg:rgba(108,92,231,.1);--tag-bg:rgba(108,92,231,.08);--tag-col:#6c5ce7;">
+          <div class="concept-icon">🔁</div>
+          <h3>Generaciones</h3>
+          <p>El ciclo selección→cruzamiento→mutación se repite hasta alcanzar convergencia (aptitud promedio estable) o un número máximo de generaciones. Cada ciclo es una "generación".</p>
+          <span class="concept-tag">ITERACIÓN</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 02: PLANOS Y ESQUEMAS
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-planos">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#2d3561,#1a4a8a,#0d7a6e);">
+    <h2>Planos y Esquemas<br><em>Arquitectura del AG</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #2: Diagrama de flujo del algoritmo genético -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot">
+      <!-- <img src="data:image/png;base64,TU_BASE64_AQUI" alt="Diagrama de flujo AG" style="width:100%;height:100%;object-fit:contain;"> -->
+    </div>
+  </div>
+
+  <section class="pipeline">
+    <div class="container">
+      <div class="sec-label">Flujo del Algoritmo</div>
+      <h2 class="sec-title">De población inicial a solución óptima</h2>
+      <p class="sec-desc">Haz clic en cada paso para ver su descripción detallada y comprender su rol en el proceso evolutivo.</p>
+      <div class="pipeline-flow" id="pipelineFlow">
+        <div class="pipe-step active" onclick="selectPipe(0)">
+          <div class="pipe-icon">🌱</div>
+          <div class="pipe-name">INICIO</div>
+          <div class="pipe-sub">Población t=0</div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" onclick="selectPipe(1)">
+          <div class="pipe-icon">📊</div>
+          <div class="pipe-name">EVALUAR</div>
+          <div class="pipe-sub">Fitness f(x)</div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" onclick="selectPipe(2)">
+          <div class="pipe-icon">⚖️</div>
+          <div class="pipe-name">SELECCIÓN</div>
+          <div class="pipe-sub">Ruleta/Torneo</div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" onclick="selectPipe(3)">
+          <div class="pipe-icon">🔀</div>
+          <div class="pipe-name">CROSSOVER</div>
+          <div class="pipe-sub">Recombinación</div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" onclick="selectPipe(4)">
+          <div class="pipe-icon">⚡</div>
+          <div class="pipe-name">MUTACIÓN</div>
+          <div class="pipe-sub">Aleatorización</div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" onclick="selectPipe(5)">
+          <div class="pipe-icon">🔄</div>
+          <div class="pipe-name">NUEVA GEN.</div>
+          <div class="pipe-sub">t = t + 1</div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" onclick="selectPipe(6)">
+          <div class="pipe-icon">🎯</div>
+          <div class="pipe-name">CONVERGENCIA</div>
+          <div class="pipe-sub">Solución óptima</div>
+        </div>
+      </div>
+      <div class="pipe-detail" id="pipeDetail">
+        <h4>🌱 Población Inicial (t = 0)</h4>
+        <p>Se genera aleatoriamente un conjunto de soluciones candidatas (individuos). El tamaño típico de población es entre <code>20</code> y <code>200</code> individuos. Cada cromosoma es una cadena de bits que codifica una solución. La diversidad inicial es crucial para explorar el espacio de búsqueda.</p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 03: SIMULADOR
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-simulador">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#0d7a6e,#1a4a8a,#2d3561);">
+    <h2>Simulador<br><em>Evolución en Vivo</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #3: Ilustración decorativa del simulador (ADN digital, arte conceptual) -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:260px;">
+      <!-- <img src="data:image/png;base64,TU_BASE64_AQUI" alt="Arte conceptual AG" style="width:100%;height:100%;object-fit:cover;"> -->
+    </div>
+  </div>
+
+  <section class="simulator">
+    <div class="container">
+      <div class="sec-label">Simulación en vivo</div>
+      <h2 class="sec-title">Evoluciona una población real</h2>
+      <p class="sec-desc">Observa cómo el algoritmo optimiza una población de cromosomas binarios. El objetivo: maximizar el número de unos en el cromosoma (problema OneMax).</p>
+      <div class="sim-wrapper">
+        <div class="sim-header">
+          <span class="sim-title">🧬 SIMULADOR AG · PROBLEMA ONEMAX</span>
+          <span class="sim-gen" id="genLabel">Generación: 0</span>
+          <div class="sim-controls">
+            <button class="btn btn-primary" onclick="stepGA()">▶ Siguiente generación</button>
+            <button class="btn btn-secondary" onclick="autoRun()">⚡ Auto (x5)</button>
+            <button class="btn btn-danger" onclick="resetGA()">↺ Reiniciar</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <div class="step-panel" id="stepPanel">
+            <div class="step-num">01</div>
+            <div class="step-content">
+              <h4>POBLACIÓN INICIAL GENERADA</h4>
+              <p>8 individuos con cromosomas binarios de 10 genes generados aleatoriamente. El color de cada gen: <b style="color:#2a8a3a">verde = 1</b>, <b style="color:#718096">gris = 0</b>. Aptitud = número de unos.</p>
+            </div>
+          </div>
+          <div class="pop-label">POBLACIÓN ACTUAL</div>
+          <div class="population-grid" id="popGrid"></div>
+          <div class="stats-bar" id="statsBar">
+            <div class="stat-box"><span class="stat-num" id="sBest">—</span><span class="stat-lbl">Mejor fitness</span></div>
+            <div class="stat-box"><span class="stat-num" id="sAvg">—</span><span class="stat-lbl">Fitness promedio</span></div>
+            <div class="stat-box"><span class="stat-num" id="sWorst">—</span><span class="stat-lbl">Peor fitness</span></div>
+            <div class="stat-box"><span class="stat-num" id="sGen">0</span><span class="stat-lbl">Generación</span></div>
+            <div class="stat-box"><span class="stat-num" id="sDiv">—</span><span class="stat-lbl">Diversidad</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chart-section">
+    <div class="container">
+      <div class="sec-label">Convergencia</div>
+      <h2 class="sec-title">Evolución del fitness por generación</h2>
+      <p class="sec-desc">Observa cómo el fitness promedio y máximo aumentan con cada generación, mostrando la curva de aprendizaje evolutivo característica.</p>
+      <div class="chart-wrap">
+        <div class="chart-title">📈 CURVA DE FITNESS — FUNCIÓN ONEMAX (MAX = 10)</div>
+        <canvas id="fitnessChart"></canvas>
+        <div style="display:flex;gap:1.5rem;margin-top:.8rem;font-size:.75rem;font-family:'Space Mono',monospace;">
+          <span style="color:#1a4a8a">● Mejor fitness</span>
+          <span style="color:#0d7a6e">● Fitness promedio</span>
+          <span style="color:#a0aec0">— Umbral óptimo (10)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 04: SIMULADOR DIDÁCTICO
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-didactico">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#6c5ce7,#1a4a8a,#0d7a6e);">
+    <h2>Simulador Didáctico<br><em>Paso a Paso</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #4: Infografía didáctica del proceso evolutivo -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:280px;">
+      <!-- <img src="data:image/png;base64,TU_BASE64_AQUI" alt="Infografía didáctica AG" style="width:100%;height:100%;object-fit:contain;"> -->
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom:4rem;">
+    <div class="sec-label">Laboratorio de Aprendizaje</div>
+    <h2 class="sec-title">Anatomía de una generación</h2>
+    <p class="sec-desc">Avanza fase por fase para comprender exactamente qué ocurre dentro del algoritmo. Cada botón ejecuta una operación genética con explicación en tiempo real.</p>
+    
+    <div class="didactic-stepper">
+      <div class="didactic-controls">
+        <button class="btn btn-secondary" onclick="didacticPrev()">← Anterior</button>
+        <button class="btn btn-primary" onclick="didacticNext()">Siguiente fase →</button>
+        <button class="btn btn-danger" onclick="didacticReset()">↺ Reiniciar</button>
+      </div>
+      <div class="phase-visual" id="phaseVisual">
+        <div class="phase-title" id="phaseTitle">Fase 1: Población Inicial</div>
+        <div class="chromosome" id="phaseChrom" style="justify-content:center;"></div>
+        <div class="phase-desc" id="phaseDesc">Generamos 4 individuos aleatorios de 8 bits. Cada cadena es un punto distinto en el espacio de búsqueda. La diversidad inicial maximiza la exploración.</div>
+      </div>
+      <div class="stats-bar" style="margin-top:1.5rem;">
+        <div class="stat-box"><span class="stat-num" id="dPhase">1/6</span><span class="stat-lbl">Fase actual</span></div>
+        <div class="stat-box"><span class="stat-num" id="dOp">—</span><span class="stat-lbl">Operación</span></div>
+        <div class="stat-box"><span class="stat-num" id="dDetail">—</span><span class="stat-lbl">Detalle</span></div>
+      </div>
+    </div>
+
+    <div class="info-grid" style="margin-top:3rem;">
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🎲 Inicialización</h4>
+          <p>La semilla aleatoria determina todo el futuro evolutivo. En 1975, Holland usaba generadores congruenciales lineales por limitaciones de hardware.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>⚖️ Selección por Ruleta</h4>
+          <p>La probabilidad de selección es exactamente <code>f(i)/Σf</code>. Los individuos débiles pueden sobrevivir por azar, imitando la deriva genética.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🔀 Crossover de 1 Punto</h4>
+          <p>El punto de corte k se elige uniformemente entre 1 y L-1. Holland demostró que los esquemas cortos y de bajo orden sobreviven con alta probabilidad.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>⚡ Mutación Bit-flip</h4>
+          <p>Con probabilidad Pm, cada bit se invierte. Es el único operador que puede reintroducir material genético perdido, garantizando ergodicidad.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 05: ALGORITMO
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-algoritmo">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#c0392b,#1a4a8a,#2d3561);">
+    <h2>El Algoritmo<br><em>Base Matemática</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #5: Diagrama de bloques del algoritmo o fórmula visual -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:300px;">
+      <!-- <img src="data:image/png;base64,TU_BASE64_AQUI" alt="Diagrama de bloques AG" style="width:100%;height:100%;object-fit:contain;"> -->
+    </div>
+  </div>
+
+  <section class="formula-section">
+    <div class="container">
+      <div class="sec-label">Base Matemática</div>
+      <h2 class="sec-title">La función de aptitud de Holland</h2>
+      <div class="formula-box">
+        <div class="formula-main">
+          <span class="var">f</span>(x) = Σ <span class="var">wᵢ</span> · <span class="var">xᵢ</span>
+        </div>
+        <p style="opacity:.7;font-size:.95rem;max-width:500px;margin:0 auto 1.5rem;">Función de aptitud lineal ponderada. La selección por ruleta asigna probabilidad proporcional al fitness de cada individuo.</p>
+        <div class="formula-explain">
+          <div class="fe-item"><code>f(x)</code> — Aptitud del cromosoma x</div>
+          <div class="fe-item"><code>wᵢ</code> — Peso del gen i-ésimo</div>
+          <div class="fe-item"><code>xᵢ</code> — Valor del gen i-ésimo</div>
+          <div class="fe-item"><code>P(sel) = f(x) / Σf</code> — Probabilidad de selección</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container" style="padding:3rem 1.5rem;">
+    <div class="sec-label">Pseudocódigo</div>
+    <h2 class="sec-title">Implementación canónica</h2>
+    <div class="pipe-detail" style="background:#1a1a2e;color:#e2e8f0;font-family:'Space Mono',monospace;font-size:.85rem;line-height:1.8;">
+<pre style="overflow-x:auto;">
+ALGORITMO GENÉTICO CANÓNICO (Holland, 1975)
+─────────────────────────────────────────────
+ENTRADA: tamaño_población N, longitud_cromosoma L,
+         P_crossover, P_mutación, t_max
+SALIDA:  mejor solución encontrada
+
+1.  t ← 0
+2.  P(t) ← GENERAR_POBLACIÓN_ALEATORIA(N, L)
+3.  REPETIR
+4.    EVALUAR_FITNESS(P(t))
+5.    P' ← ∅
+6.    MIENTRAS |P'| < N HACER
+7.      padre1 ← SELECCIÓN_RULETA(P(t))
+8.      padre2 ← SELECCIÓN_RULETA(P(t))
+9.      (h1, h2) ← CROSSOVER_1_PUNTO(padre1, padre2, Pc)
+10.     h1 ← MUTACIÓN_BIT_FLIP(h1, Pm)
+11.     h2 ← MUTACIÓN_BIT_FLIP(h2, Pm)
+12.     P' ← P' ∪ {h1, h2}
+13.   FIN MIENTRAS
+14.   P(t+1) ← P'
+15.   t ← t + 1
+16. HASTA t ≥ t_max O CONVERGENCIA(P(t))
+17. RETORNAR mejor_individuo(P(t))
+</pre>
+    </div>
+    
+    <div class="info-grid" style="margin-top:2rem;">
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>📐 Schema Theorem</h4>
+          <p>Los esquemas (patrones de bits) con fitness superior al promedio reciben un número creciente de muestras en generaciones sucesivas. Es la "brújula" matemática que explica por qué los AGs convergen.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🧱 Building Block Hypothesis</h4>
+          <p>Holland postuló que los AGs funcionan combinando "bloques de construcción" de bajo orden y alta aptitud para formar soluciones globales óptimas. Es la piedra angular del diseño de operadores.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>⚙️ Parámetros Recomendados (1975)</h4>
+          <p>Población: 50-200. Crossover: 0.6-0.95. Mutación: 0.001-0.01. Generaciones: 100-1000. Codificación: binaria de longitud fija.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 06: HARDWARE
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-hardware">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#4a5568,#2d3748,#1a202c);">
+    <h2>Hardware<br><em>La Máquina de 1975</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #6: Foto de IBM System/360, PDP-11 o sala de computación 1975 -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:320px;">
+      <!-- <img src="data:image/jpeg;base64,TU_BASE64_AQUI" alt="IBM System/360 1975" style="width:100%;height:100%;object-fit:cover;"> -->
+    </div>
+  </div>
+
+  <div class="container" style="padding:3rem 1.5rem;">
+    <div class="sec-label">Infraestructura Computacional</div>
+    <h2 class="sec-title">Computadoras que soñaban con evolución</h2>
+    <p class="sec-desc">En 1975, un algoritmo genético no corría en segundos. Corría en horas. Cada generación era un acto de fe en el hardware disponible.</p>
+    
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🖥️ IBM System/360 Model 65</h4>
+          <p>Procesador de 0.5-1 MIPS. Memoria principal de 256 KB a 1 MB. Costo: ~$2M USD. Holland y su equipo accedían a mainframes universitarios por lotes (batch processing) con tarjetas perforadas.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>💾 Memoria de Núcleos de Ferrita</h4>
+          <p>La RAM era física: anillos de ferrita magnetizados. Ciclo de acceso: 1-2 μs. Un cromosoma de 100 bits ocupaba un espacio precioso en memoria compartida entre todos los investigadores.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>📼 Cintas Magnéticas y Discos</h4>
+          <p>Almacenamiento en cintas de 9 pistas (1600 bpi) y discos removibles de 100 MB. La población de 100 individuos a menudo se guardaba en cinta entre generaciones por falta de RAM.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>⏱️ Tiempo de Ejecución Estimado</h4>
+          <p>Un AG con 50 individuos, 30 generaciones y cromosomas de 30 bits requería aproximadamente 45-90 minutos de CPU en 1975. Hoy, el mismo experimento corre en menos de 1 milisegundo.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>⌨️ Lenguajes de Programación</h4>
+          <p>FORTRAN IV, ALGOL 60 y ensamblador. Holland escribió gran parte de sus primeros experimentos en FORTRAN, aprovechando su optimización numérica para los cálculos de fitness.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🖨️ Salida en Impresora Lineal</h4>
+          <p>Los resultados se imprimían en papel continuo. No había gráficos en tiempo real. La "visualización" era una tabla ASCII de fitness por generación, leída a mano.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 07: HISTORIA
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-historia">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#d4a017,#b7791f,#1a4a8a);">
+    <h2>Historia<br><em>Línea del Tiempo</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #7: Fotografía histórica de John Holland o portada del libro 1975 -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:300px;">
+      <!-- <img src="data:image/jpeg;base64,TU_BASE64_AQUI" alt="John Holland 1975" style="width:100%;height:100%;object-fit:cover;"> -->
+    </div>
+  </div>
+
+  <section class="timeline">
+    <div class="container">
+      <div class="sec-label">Cronología</div>
+      <h2 class="sec-title">Evolución de los Algoritmos Genéticos</h2>
+      <div class="tl-items">
+        <div class="tl-item">
+          <div class="tl-year">1962</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <h4>🔬 Primeros experimentos de Holland</h4>
+            <p>Holland comienza a explorar sistemas adaptativos en la Universidad de Michigan, inspirado por los trabajos de Fisher sobre genética de poblaciones y la teoría darwiniana.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1967</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <h4>📝 Bagley formaliza el término</h4>
+            <p>J.D. Bagley, estudiante de Holland, acuña el término "algoritmo genético" en su disertación doctoral. Introduce los operadores de crossover y mutación en su forma moderna.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1975</div>
+          <div class="tl-dot" style="background:#ffd700;box-shadow:0 0 0 2px #ffd700;"></div>
+          <div class="tl-card" style="border-color:#ffd700;background:#fffef5;">
+            <h4>⭐ "Adaptation in Natural and Artificial Systems"</h4>
+            <p>Holland publica el libro fundacional de la computación evolutiva. Introduce el Teorema de los Esquemas (Schema Theorem), que explica matemáticamente por qué los AGs funcionan: los bloques de construcción con alta aptitud proliferan exponencialmente.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1989</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <h4>🚀 Goldberg democratiza los AGs</h4>
+            <p>David Goldberg publica "Genetic Algorithms in Search, Optimization, and Machine Learning", llevando los AGs a la ingeniería práctica y disparando su adopción masiva en industria e investigación.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1995</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <h4>🌐 Era de los AGs multi-objetivo</h4>
+            <p>Surge NSGA (Non-dominated Sorting Genetic Algorithm) para problemas con múltiples objetivos en conflicto. Los AGs se aplican en diseño aeroespacial, finanzas, redes neuronales y robótica.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2024</div>
+          <div class="tl-dot" style="background:#0d7a6e;box-shadow:0 0 0 2px #0d7a6e;"></div>
+          <div class="tl-card" style="border-color:#0d7a6e;background:#f0fffe;">
+            <h4>🤖 AGs en la era del Deep Learning</h4>
+            <p>Los algoritmos evolutivos y AGs hibridan con redes neuronales (neuroevolución), optimización de hiperparámetros de LLMs y diseño automático de arquitecturas (Neural Architecture Search - NAS).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 08: ENTORNO
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-entorno">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#2a8a3a,#0d7a6e,#1a4a8a);">
+    <h2>Entorno<br><em>Ann Arbor, Michigan</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #8: Universidad de Michigan, campus de Ann Arbor años 70 -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:320px;">
+      <!-- <img src="data:image/jpeg;base64,TU_BASE64_AQUI" alt="University of Michigan 1970s" style="width:100%;height:100%;object-fit:cover;"> -->
+    </div>
+  </div>
+
+  <div class="container" style="padding:3rem 1.5rem;">
+    <div class="sec-label">Ecosistema Académico</div>
+    <h2 class="sec-title">La cuna de la computación evolutiva</h2>
+    <p class="sec-desc">El Departamento de Ciencias de la Computación de la Universidad de Michigan en Ann Arbor fue el laboratorio donde la biología y la informática fundieron su destino.</p>
+    
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🏛️ University of Michigan</h4>
+          <p>Fundada en 1817. En los años 70, su programa de ciencias de la computación era pionero mundial. Holland trabajó en el departamento de Electric Engineering y Computer Science (EECS).</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🤝 Cultura Interdisciplinaria</h4>
+          <p>Holland colaboraba con biólogos, psicólogos y economistas. El "Center for the Study of Complex Systems" (aunque formalizado después) tenía sus raíces en estas conversaciones de los 70.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>📚 Biblioteca de Ingeniería</h4>
+          <p>La colección de teoría de autómatas, lógica y sistemas adaptativos era una de las más completas de Estados Unidos. Allí Holland encontró los trabajos de von Neumann sobre autómatas autorreplicantes.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>👥 Comunidad de Estudiantes</h4>
+          <p>Holland formó una escuela de pensamiento. Estudiantes como Goldberg, De Jong y Booker expandieron los AGs hacia dominios que el propio Holland no había anticipado.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 09: ENTORNO DE LA ÉPOCA
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-entorno-epoca">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#744210,#975a16,#d4a017);">
+    <h2>Entorno de la Época<br><em>El Mundo en 1975</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #9: Sala de computación de los años 70, tarjetas perforadas, cintas -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:320px;">
+      <!-- <img src="data:image/jpeg;base64,TU_BASE64_AQUI" alt="Sala de computación 1975" style="width:100%;height:100%;object-fit:cover;"> -->
+    </div>
+  </div>
+
+  <div class="container" style="padding:3rem 1.5rem;">
+    <div class="sec-label">Contexto Histórico</div>
+    <h2 class="sec-title">1975: Un año de inflexión global</h2>
+    <p class="sec-desc">Mientras Holland escribía su libro, el mundo cambiaba irreversiblemente. La informática dejaba de ser un nicho académico para convertirse en fuerza transformadora.</p>
+    
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🌐 ARPANET</h4>
+          <p>La red precursora de Internet tenía 57 nodos en 1975. El primer email se había enviado 4 años antes. La comunicación entre universidades aceleraba el intercambio de ideas como la de Holland.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🖥️ Altair 8800</h4>
+          <p>La portada de Popular Electronics en enero de 1975 mostraba el primer computadora personal. Bill Gates y Paul Allen fundarían Microsoft ese mismo año. La computación personal nacía.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>⛽ Crisis del Petróleo</h4>
+          <p>La crisis energética de 1973-75 impulsó la optimización de sistemas complejos. Los algoritmos de búsqueda, incluidos los AGs, se volvieron relevantes para la ingeniería de procesos y logística.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🚀 Guerra Fría y Ciencia</h4>
+          <p>La DARPA financiaba masivamente investigación en IA y sistemas adaptativos. Los AGs encajaban perfectamente en la agenda de sistemas autónomos, robótica y optimización de defensa.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🧠 Inteligencia Artificial Simbólica</h4>
+          <p>Los años 70 fueron duros para la IA (el "invierno de la IA"). Holland ofreció una alternativa: en lugar de programar reglas, evolucionar soluciones. Un enfoque radicalmente diferente.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🎸 Cultura y Contracultura</h4>
+          <p>La música, el arte y la ciencia convergían en una búsqueda de sistemas emergentes. La idea de que la complejidad podía surgir de reglas simples resonaba en todos los campos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 10: LEGADO
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-legado">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#1a4a8a,#6c5ce7,#d4a017);">
+    <h2>Legado<br><em>El Futuro que Holland Creó</em></h2>
+  </div>
+  
+  <!-- IMAGEN BASE64 #10: Visualización moderna de neuroevolución, NAS o AG aplicado -->
+  <div class="container" style="margin-top:2rem;">
+    <div class="base64-slot" style="max-height:300px;">
+      <!-- <img src="data:image/png;base64,TU_BASE64_AQUI" alt="Neuroevolución moderna" style="width:100%;height:100%;object-fit:cover;"> -->
+    </div>
+  </div>
+
+  <div class="container" style="padding:3rem 1.5rem;">
+    <div class="sec-label">Impacto Actual</div>
+    <h2 class="sec-title">De Ann Arbor al mundo</h2>
+    <p class="sec-desc">Lo que comenzó como una idea en un mainframe universitario de 1975 ahora impulsa tecnologías que cambian la civilización.</p>
+    
+    <div class="legacy-highlight">
+      <h3>"Los AGs no son una técnica más. Son un paradigma."</h3>
+      <p style="opacity:.8;max-width:600px;margin:0 auto;">Cada vez que una red neuronal se optimiza sola, cada vez que un diseño aeroespacial supera lo humanamente concebible, el espíritu de Holland está presente.</p>
+    </div>
+    
+    <div class="legacy-grid">
+      <div class="legacy-item">
+        <h4>🧠 Neural Architecture Search</h4>
+        <p>Google, Microsoft y OpenAI usan AGs para diseñar arquitecturas de redes neuronales que superan a las creadas por humanos. EfficientNet, AmoebaNet: descendientes directos de Holland.</p>
+      </div>
+      <div class="legacy-item">
+        <h4>🤖 Neuroevolución</h4>
+        <p>NEAT, HyperNEAT y otros algoritmos evolucionan tanto la topología como los pesos de redes neuronales. Robots que aprenden a caminar sin ser programados.</p>
+      </div>
+      <div class="legacy-item">
+        <h4>✈️ Diseño Aeroespacial</h4>
+        <p>NASA y Boeing optimizan alas, turbinas y trayectorias orbitales con AGs. Soluciones que violan intuiciones ingenieriles tradicionales pero funcionan mejor.</p>
+      </div>
+      <div class="legacy-item">
+        <h4>💰 Finanzas Cuantitativas</h4>
+        <p>Hedge funds usan AGs para evolucionar estrategias de trading, portfolios y modelos de riesgo. La selección natural aplicada al capital.</p>
+      </div>
+      <div class="legacy-item">
+        <h4>💊 Descubrimiento de Fármacos</h4>
+        <p>Evolución de moléculas con propiedades deseadas. Los AGs exploran espacios químicos imposibles de recorrer por fuerza bruta.</p>
+      </div>
+      <div class="legacy-item">
+        <h4>🎨 Arte y Creatividad</h4>
+        <p>Arte generativo, diseño de moda, arquitectura paramétrica. Los AGs son co-creadores en disciplinas que Holland nunca imaginó.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 11: GALERÍA
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-galeria">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#2d3561,#6c5ce7,#d4a017);">
+    <h2>Galería<br><em>Archivo Visual</em></h2>
+  </div>
+
+  <div class="container" style="padding:3rem 1.5rem;">
+    <div class="sec-label">Colección</div>
+    <h2 class="sec-title">Imágenes del legado</h2>
+    <p class="sec-desc">Documentos históricos, fotografías de época y visualizaciones artísticas de la evolución computacional.</p>
+    
+    <div class="gallery-grid">
+      <!-- AQUÍ EL USUARIO PUEDE AGREGAR MÁS IMÁGENES BASE64 REEMPLAZANDO LOS DIVS -->
+      <div class="gallery-item">
+        <!-- <img src="data:image/jpeg;base64,TU_BASE64_GALERIA_1" alt="Documento histórico"> -->
+        <div class="gallery-caption">Documento original, 1975</div>
+      </div>
+      <div class="gallery-item">
+        <!-- <img src="data:image/jpeg;base64,TU_BASE64_GALERIA_2" alt="Primera simulación"> -->
+        <div class="gallery-caption">Primera simulación impresa</div>
+      </div>
+      <div class="gallery-item">
+        <!-- <img src="data:image/jpeg;base64,TU_BASE64_GALERIA_3" alt="Conferencia"> -->
+        <div class="gallery-caption">Conferencia Holland, 1985</div>
+      </div>
+      <div class="gallery-item">
+        <!-- <img src="data:image/jpeg;base64,TU_BASE64_GALERIA_4" alt="Evolución visual"> -->
+        <div class="gallery-caption">Visualización de convergencia</div>
+      </div>
+      <div class="gallery-item">
+        <!-- <img src="data:image/jpeg;base64,TU_BASE64_GALERIA_5" alt="Hardware"> -->
+        <div class="gallery-caption">IBM System/360 en operación</div>
+      </div>
+      <div class="gallery-item">
+        <!-- <img src="data:image/jpeg;base64,TU_BASE64_GALERIA_6" alt="Libro"> -->
+        <div class="gallery-caption">Primera edición del libro</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECCIÓN 12: VIDEO JUEGO — EL LABERINTO DE HOLLAND
+     ═══════════════════════════════════════════════════════════════ -->
+<section class="fullscreen-section" id="section-videojuego">
+  <div class="mini-hero" style="background:linear-gradient(135deg,#c0392b,#d4a017,#1a4a8a);">
+    <h2>Video Juego<br><em>El Laberinto de Holland</em></h2>
+  </div>
+
+  <div class="container" style="padding: 2rem 1.5rem 4rem;">
+    <div class="sec-label">Arcade Genético Interactivo</div>
+    <h2 class="sec-title">Evoluciona o desaparece</h2>
+    <p class="sec-desc">Eres un individuo élite en el espacio de búsqueda. Atrapa genes beneficiosos (1), evita mutaciones dañinas (0), activa power-ups de crossover y alcanza el óptimo global antes de que la presión selectiva te elimine.</p>
+
+    <div class="game-container" id="gameContainer">
+      <canvas id="gameCanvas" width="900" height="600"></canvas>
+      
+      <div class="game-ui">
+        <div class="game-hud-item">GEN <span class="hud-val" id="hudGen">1</span></div>
+        <div class="game-hud-item">FITNESS <span class="hud-val" id="hudFitness">0/10</span></div>
+        <div class="game-hud-item">PUNTUACIÓN <span class="hud-val" id="hudScore">0</span></div>
+        <div class="game-hud-item">MEJOR <span class="hud-val" id="hudBest">0</span></div>
+      </div>
+
+      <div class="game-overlay" id="gameOverlay">
+        <h3>🎮 El Laberinto de Holland</h3>
+        <p>Eres el individuo élite. Tu misión: recolecta 10 genes (1) para completar tu cromosoma y avanzar de generación. Evita las mutaciones (0). Usa flechas o WASD.</p>
+        <button class="btn btn-primary" onclick="startGame()" style="font-size:.9rem;padding:.7rem 2rem;">▶ INICIAR EVOLUCIÓN</button>
+        <div class="game-controls-hint">
+          <span class="hint-key">⬆⬇⬅➡ Mover</span>
+          <span class="hint-key">P Pausa</span>
+          <span class="hint-key">R Reiniciar</span>
+        </div>
+      </div>
+
+      <div class="game-overlay hidden" id="gameOverOverlay">
+        <h3 id="goTitle">💀 Extinción</h3>
+        <p id="goMsg">La presión selectiva fue demasiado intensa.</p>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;">
+          <button class="btn btn-primary" onclick="startGame()">↺ Nueva Evolución</button>
+          <button class="btn btn-secondary" onclick="closeSection()">🏠 Salir</button>
+        </div>
+      </div>
+
+      <div class="touch-controls">
+        <div class="touch-btn" ontouchstart="gameInput('up')" onmousedown="gameInput('up')">⬆</div>
+        <div style="display:flex;gap:.5rem;">
+          <div class="touch-btn" ontouchstart="gameInput('left')" onmousedown="gameInput('left')">⬅</div>
+          <div class="touch-btn" ontouchstart="gameInput('down')" onmousedown="gameInput('down')">⬇</div>
+          <div class="touch-btn" ontouchstart="gameInput('right')" onmousedown="gameInput('right')">➡</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-grid" style="margin-top:2rem;">
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🟩 Gen Beneficioso (1)</h4>
+          <p>Aumenta tu fitness en 1. Acumula 10 para completar el cromosoma y pasar de generación. Cada generación aumenta la dificultad.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🟥 Mutación Dañina (0)</h4>
+          <p>Te resta 1 gen acumulado. Si chocas con 3 mutaciones seguidas sin genes, quedas eliminado. Representa la convergencia prematura.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🟡 Crossover (Escudo)</h4>
+          <p>Power-up dorado. Te protege de una mutación durante 5 segundos. Representa el operador de recombinación protectora.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-body">
+          <h4>🏆 Élite Global</h4>
+          <p>Cada generación completada otorga 100 puntos × multiplicador. El multiplicador aumenta con cada generación. ¡Supera tu récord!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Algoritmos Genéticos · <strong>John H. Holland · 1975</strong> · Universidad de Michigan</p>
+  <p style="margin-top:.5rem">Experiencia didáctica interactiva · HTML5 + CSS3 + JavaScript Vanilla</p>
+  <p style="margin-top:.3rem;font-size:.75rem">Basado en: <em>Adaptation in Natural and Artificial Systems</em> (1975) · MIT Press</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   NAVEGACIÓN ENTRE SECCIONES
+   ═══════════════════════════════════════════════════════════════ */
+const sections = ['intro','planos','simulador','didactico','algoritmo','hardware','historia','entorno','entorno-epoca','legado','galeria','videojuego'];
+
+function openSection(id) {
+  document.getElementById('home-view').style.display = 'none';
+  document.querySelectorAll('.fullscreen-section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('section-' + id);
+  if(sec) {
+    sec.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    window.scrollTo(0,0);
+    if(id === 'videojuego') resizeGameCanvas();
+  }
+}
+
+function closeSection() {
+  document.querySelectorAll('.fullscreen-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('home-view').style.display = 'flex';
+  document.body.style.overflow = '';
+  window.scrollTo(0,0);
+  if(gameLoopId) {
+    cancelAnimationFrame(gameLoopId);
+    gameLoopId = null;
+    gameState = 'menu';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeSection();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   PIPELINE DATA (Planos y Esquemas)
+   ═══════════════════════════════════════════════════════════════ */
+const PIPE_DATA = [
+  {title:'🌱 Población Inicial (t = 0)',
+   text:`Se genera aleatoriamente un conjunto de soluciones candidatas (individuos). El tamaño típico de población es entre <code>20</code> y <code>200</code> individuos. Cada cromosoma es una cadena de bits que codifica una solución. La diversidad inicial es crucial para explorar el espacio de búsqueda.`},
+  {title:'📊 Evaluación de Aptitud — f(x)',
+   text:`Cada individuo se evalúa con la función de aptitud <code>f(x) = Σ wᵢ · xᵢ</code>. Esta función traduce el cromosoma en un número que indica qué tan buena es esa solución. Sin una buena función de aptitud, el AG no puede distinguir soluciones mejores de peores. Es el "criterio de selección natural" del problema.`},
+  {title:'⚖️ Selección Natural — Ruleta Ponderada',
+   text:`Los individuos con mayor aptitud tienen mayor probabilidad de ser seleccionados como padres. La ruleta ponderada asigna a cada individuo un segmento proporcional a su fitness: <code>P(i) = f(i) / Σf(j)</code>. Alternativas: selección por torneo (Tournament Selection), ranking, truncamiento (μ/λ).`},
+  {title:'🔀 Cruzamiento (Crossover) — Recombinación Genética',
+   text:`Dos padres seleccionados intercambian segmentos de sus cromosomas. En crossover de <code>un punto</code>: se elige un punto aleatorio k, hijo1 = [padre1[0..k] + padre2[k..n]]. En crossover de <code>dos puntos</code>: se eligen k1 y k2. El parámetro <code>Pc</code> (probabilidad de crossover) típicamente es 0.6–0.9.`},
+  {title:'⚡ Mutación — Introducción de Diversidad',
+   text:`Con probabilidad <code>Pm</code> (típicamente 0.001–0.05), cada gen puede cambiar aleatoriamente. En codificación binaria: flip de bit (0→1 o 1→0). La mutación previene la convergencia prematura hacia mínimos locales y garantiza que el AG pueda alcanzar cualquier punto del espacio de búsqueda (completitud).`},
+  {title:'🔄 Nueva Generación (t = t + 1)',
+   text:`Los descendientes reemplazan (total o parcialmente) a la generación anterior. Estrategia <code>generacional</code>: reemplazo completo. Estrategia <code>elitista</code>: el mejor individuo siempre pasa a la siguiente generación, garantizando que la mejor solución nunca se pierda. La nueva generación vuelve al paso de evaluación.`},
+  {title:'🎯 Convergencia — Solución Óptima o Sub-óptima',
+   text:`El AG termina cuando: (1) se alcanza el número máximo de generaciones <code>t_max</code>, (2) la aptitud promedio no mejora en N generaciones (estancamiento), o (3) se encuentra una solución con fitness ≥ umbral objetivo. El resultado es el individuo de mayor fitness en la población final.`}
+];
+
+function selectPipe(idx) {
+  document.querySelectorAll('.pipe-step').forEach((s,i) => s.classList.toggle('active', i===idx));
+  const d = document.getElementById('pipeDetail');
+  d.style.opacity='0'; d.style.transform='translateY(8px)';
+  setTimeout(()=>{
+    d.innerHTML=`<h4>${PIPE_DATA[idx].title}</h4><p>${PIPE_DATA[idx].text}</p>`;
+    d.style.transition='all .35s ease';
+    d.style.opacity='1'; d.style.transform='translateY(0)';
+  },150);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GENETIC ALGORITHM (Simulador Principal)
+   ═══════════════════════════════════════════════════════════════ */
+const CHROM_LEN=10, POP_SIZE=8, P_CROSSOVER=0.8, P_MUTATION=0.05;
+let population=[], generation=0, fitnessHistory={best:[],avg:[]}, autoTimer=null;
+const GENE_COLORS=['#a0aec0','#2a8a3a'];
+
+function randomChrom(){ return Array.from({length:CHROM_LEN},()=>Math.random()<.5?1:0); }
+function fitness(c){ return c.reduce((s,g)=>s+g,0); }
+function initPopulation(){ population=Array.from({length:POP_SIZE},()=>({chrom:randomChrom(),state:'normal',mutatedGenes:[]})); }
+
+function selectParent(pop,totalFit){
+  let r=Math.random()*totalFit, cumul=0;
+  for(const ind of pop){ cumul+=fitness(ind.chrom); if(cumul>=r)return ind; }
+  return pop[pop.length-1];
+}
+function crossover(a,b){
+  if(Math.random()>P_CROSSOVER)return[a.slice(),b.slice()];
+  const k=1+Math.floor(Math.random()*(CHROM_LEN-2));
+  return[[...a.slice(0,k),...b.slice(k)],[...b.slice(0,k),...a.slice(k)]];
+}
+function mutate(c){
+  let m=c.slice(),ch=[];
+  for(let i=0;i<c.length;i++){if(Math.random()<P_MUTATION){m[i]=1-m[i];ch.push(i);}}
+  return{chrom:m,changed:ch};
+}
+
+function stepGA(){
+  if(generation===0){renderPop('Población inicial generada aleatoriamente.',1);return;}
+  const fits=population.map(p=>fitness(p.chrom));
+  const totalFit=fits.reduce((s,f)=>s+f,0);
+  const best=Math.max(...fits);
+  const eliteIdx=fits.indexOf(best);
+  const elite={chrom:population[eliteIdx].chrom.slice(),state:'elite',mutatedGenes:[]};
+  const newPop=[elite];
+  while(newPop.length<POP_SIZE){
+    const pa=selectParent(population,totalFit);
+    const pb=selectParent(population,totalFit);
+    const[c1,c2]=crossover(pa.chrom,pb.chrom);
+    const m1=mutate(c1),m2=mutate(c2);
+    newPop.push({chrom:m1.chrom,state:m1.changed.length?'mutated':'offspring',mutatedGenes:m1.changed});
+    if(newPop.length<POP_SIZE)newPop.push({chrom:m2.chrom,state:m2.changed.length?'mutated':'offspring',mutatedGenes:m2.changed});
+  }
+  population=newPop.slice(0,POP_SIZE);
+  generation++;
+  const nf=population.map(p=>fitness(p.chrom));
+  const nb=Math.max(...nf);
+  const na=(nf.reduce((s,f)=>s+f,0)/POP_SIZE).toFixed(1);
+  fitnessHistory.best.push(nb);
+  fitnessHistory.avg.push(parseFloat(na));
+  const desc=`Generación ${generation}: mejor=${nb}, promedio=${na}. ${population.filter(p=>p.state==='mutated').length} mutaciones aplicadas.`;
+  renderPop(desc,generation+1);
+  drawChart();
+  if(nb===CHROM_LEN){
+    clearInterval(autoTimer);
+    document.getElementById('stepPanel').innerHTML=`<div class="step-num">🎉</div><div class="step-content"><h4>¡CONVERGENCIA ALCANZADA!</h4><p>Solución óptima [1,1,1,1,1,1,1,1,1,1] encontrada con fitness = ${CHROM_LEN} en la generación ${generation}.</p></div>`;
+  }
+}
+
+function renderPop(desc,stepNum){
+  const grid=document.getElementById('popGrid');
+  grid.innerHTML='';
+  const fits=population.map(p=>fitness(p.chrom));
+  const maxF=Math.max(...fits),minF=Math.min(...fits);
+  const avgF=(fits.reduce((s,f)=>s+f,0)/POP_SIZE).toFixed(1);
+  const div=new Set(population.map(p=>p.chrom.join(''))).size;
+  population.forEach((ind,i)=>{
+    const f=fits[i];
+    const card=document.createElement('div');
+    card.className=`individual ${ind.state}`;
+    const badge=ind.state==='elite'?`<span class="ind-badge badge-elite">ÉLITE</span>`:
+                 ind.state==='mutated'?`<span class="ind-badge badge-mut">MUT.</span>`:
+                 ind.state==='offspring'?`<span class="ind-badge badge-new">NUEVO</span>`:'';
+    const genes=ind.chrom.map((g,gi)=>{
+      const isM=ind.mutatedGenes?.includes(gi);
+      return`<div class="gene${isM?' mut-highlight':''}" style="background:${GENE_COLORS[g]};${isM?'outline:2px solid #c0392b;':''}">${g}</div>`;
+    }).join('');
+    const pct=(f/CHROM_LEN*100).toFixed(0);
+    card.innerHTML=`
+      <div class="ind-header"><span class="ind-id">IND-${String(i+1).padStart(2,'0')}</span>${badge}</div>
+      <div class="chromosome">${genes}</div>
+      <div class="fitness-row">
+        <span class="fitness-label">FIT:</span>
+        <div class="fitness-bar-track"><div class="fitness-bar-fill" style="width:${pct}%;${f===CHROM_LEN?'background:linear-gradient(90deg,#ffd700,#ff8c00)':''}"></div></div>
+        <span class="fitness-val">${f}/10</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('genLabel').textContent=`Generación: ${generation}`;
+  document.getElementById('sGen').textContent=generation;
+  document.getElementById('sBest').textContent=maxF;
+  document.getElementById('sAvg').textContent=avgF;
+  document.getElementById('sWorst').textContent=minF;
+  document.getElementById('sDiv').textContent=div+'/'+POP_SIZE;
+  const num=String(Math.min(stepNum,7)).padStart(2,'0');
+  const titles=['POBLACIÓN INICIAL GENERADA','PRIMERA EVOLUCIÓN COMPLETADA','EVOLUCIÓN EN PROGRESO','MEJORANDO GENERACIÓN A GENERACIÓN','CONVERGENCIA ACELERÁNDOSE','OPTIMIZACIÓN AVANZADA','CASI EN EL ÓPTIMO'];
+  document.getElementById('stepPanel').innerHTML=`<div class="step-num">${num}</div><div class="step-content"><h4>${titles[Math.min(generation,titles.length-1)]}</h4><p>${desc}</p></div>`;
+}
+
+function autoRun(){
+  let count=0;
+  clearInterval(autoTimer);
+  autoTimer=setInterval(()=>{
+    stepGA();
+    if(++count>=5||Math.max(...population.map(p=>fitness(p.chrom)))===CHROM_LEN)clearInterval(autoTimer);
+  },320);
+}
+
+function resetGA(){
+  clearInterval(autoTimer);
+  generation=0;fitnessHistory={best:[],avg:[]};
+  initPopulation();
+  renderPop('Población reiniciada con 8 individuos aleatorios. Presiona "Siguiente generación" para comenzar.',1);
+  drawChart();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CANVAS CHART
+   ═══════════════════════════════════════════════════════════════ */
+function drawChart(){
+  const canvas=document.getElementById('fitnessChart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth*window.devicePixelRatio;
+  canvas.height=220*window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio,window.devicePixelRatio);
+  const W=canvas.offsetWidth,H=220;
+  const pad={top:20,right:20,bottom:32,left:36};
+  const iW=W-pad.left-pad.right,iH=H-pad.top-pad.bottom;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad.top+iH-(i/5)*iH;
+    ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+iW,y);ctx.stroke();
+    ctx.fillStyle='#a0aec0';ctx.font='10px monospace';
+    ctx.fillText(String(Math.round(i*10/5)),2,y+4);
+  }
+  ctx.strokeStyle='#e2e8f0';ctx.setLineDash([6,3]);
+  ctx.beginPath();ctx.moveTo(pad.left,pad.top);ctx.lineTo(pad.left+iW,pad.top);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#a0aec0';ctx.font='9px monospace';
+  ctx.fillText('Óptimo →',pad.left+iW-55,pad.top-4);
+  const data=fitnessHistory;
+  if(!data.best.length)return;
+  const n=data.best.length,xStep=iW/Math.max(n-1,1);
+  function drawLine(arr,color,width){
+    ctx.beginPath();
+    arr.forEach((v,i)=>{
+      const x=pad.left+i*xStep,y=pad.top+iH-(v/10)*iH;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke();
+    arr.forEach((v,i)=>{
+      const x=pad.left+i*xStep,y=pad.top+iH-(v/10)*iH;
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    });
+  }
+  ctx.beginPath();
+  data.avg.forEach((v,i)=>{
+    const x=pad.left+i*xStep,y=pad.top+iH-(v/10)*iH;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.lineTo(pad.left+(n-1)*xStep,pad.top+iH);
+  ctx.lineTo(pad.left,pad.top+iH);
+  ctx.closePath();
+  ctx.fillStyle='rgba(13,122,110,.08)';ctx.fill();
+  drawLine(data.avg,'#0d7a6e',2);
+  drawLine(data.best,'#1a4a8a',2.5);
+  ctx.fillStyle='#718096';ctx.font='9px monospace';
+  data.best.forEach((_,i)=>{
+    if(i%2===0||n<=8)ctx.fillText(`g${i+1}`,pad.left+i*xStep-8,H-8);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIMULADOR DIDÁCTICO (Fases paso a paso)
+   ═══════════════════════════════════════════════════════════════ */
+let dPhase = 0;
+const didacticPhases = [
+  {title:'Fase 1: Población Inicial', desc:'Generamos 4 individuos aleatorios de 8 bits. Cada cadena es un punto distinto en el espacio de búsqueda. La diversidad inicial maximiza la exploración.', op:'INIT', detail:'4×8 bits'},
+  {title:'Fase 2: Evaluación de Fitness', desc:'Calculamos f(x) = suma de unos para cada cromosoma. Los valores determinan qué tan "cerca" está cada individuo del óptimo global [1,1,1,1,1,1,1,1].', op:'EVAL', detail:'f(x)=Σxᵢ'},
+  {title:'Fase 3: Selección por Ruleta', desc:'Construimos una ruleta donde cada individuo ocupa un sector proporcional a su fitness. Giramos y seleccionamos 2 padres. Mejor fitness = mayor probabilidad.', op:'SELECT', detail:'P(i)=f(i)/Σf'},
+  {title:'Fase 4: Crossover de 1 Punto', desc:'Elegimos un punto de corte aleatorio k (entre 1 y 7). El hijo 1 hereda [0..k] del padre A y [k..7] del padre B. El hijo 2 hace lo inverso.', op:'CROSS', detail:'k=aleatorio'},
+  {title:'Fase 5: Mutación Bit-Flip', desc:'Recorremos cada gen del nuevo cromosoma. Con Pm=0.05, invertimos el bit. Los genes mutados se resaltan en rojo. Introduce variabilidad genética.', op:'MUTATE', detail:'Pm=0.05'},
+  {title:'Fase 6: Nueva Generación', desc:'Los descendientes reemplazan a la población anterior (estrategia generacional). El ciclo se repite. Observa cómo el fitness promedio aumenta generación tras generación.', op:'REPLACE', detail:'t = t+1'}
+];
+
+function didacticRender() {
+  const p = didacticPhases[dPhase];
+  document.getElementById('phaseTitle').textContent = p.title;
+  document.getElementById('phaseDesc').textContent = p.desc;
+  document.getElementById('dPhase').textContent = (dPhase+1)+'/'+didacticPhases.length;
+  document.getElementById('dOp').textContent = p.op;
+  document.getElementById('dDetail').textContent = p.detail;
+  
+  const chromDiv = document.getElementById('phaseChrom');
+  chromDiv.innerHTML = '';
+  const samples = [
+    [1,0,1,1,0,0,1,0],
+    [0,1,0,1,1,0,0,1],
+    [1,1,0,0,1,1,0,0],
+    [0,0,1,0,1,1,1,0]
+  ];
+  samples.forEach((c,ci) => {
+    const row = document.createElement('div');
+    row.style.display='flex'; row.style.gap='4px'; row.style.marginBottom='6px';
+    row.style.alignItems='center';
+    const label = document.createElement('span');
+    label.textContent = 'Ind '+(ci+1)+': ';
+    label.style.fontSize='.7rem'; label.style.fontFamily='Space Mono,monospace';
+    label.style.color='#718096'; label.style.width='50px';
+    row.appendChild(label);
+    c.forEach((g,gi) => {
+      const el = document.createElement('div');
+      el.className='gene';
+      el.textContent = g;
+      el.style.background = GENE_COLORS[g];
+      if(dPhase===4 && Math.random()<0.15) {
+        el.style.outline='2px solid #c0392b';
+        el.classList.add('mut-highlight');
+      }
+      if(dPhase===3 && gi>=4) {
+        el.style.opacity='0.6';
+      }
+      row.appendChild(el);
+    });
+    const fit = document.createElement('span');
+    fit.textContent = ' = ' + c.reduce((a,b)=>a+b,0);
+    fit.style.fontSize='.7rem'; fit.style.fontFamily='Space Mono,monospace';
+    fit.style.color='#1a4a8a'; fit.style.marginLeft='8px';
+    row.appendChild(fit);
+    chromDiv.appendChild(row);
+  });
+}
+
+function didacticNext(){ if(dPhase < didacticPhases.length-1){ dPhase++; didacticRender(); } }
+function didacticPrev(){ if(dPhase > 0){ dPhase--; didacticRender(); } }
+function didacticReset(){ dPhase=0; didacticRender(); }
+
+/* ═══════════════════════════════════════════════════════════════
+   VIDEOJUEGO — EL LABERINTO DE HOLLAND
+   ═══════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let gameState = 'menu'; // menu, playing, paused, gameover
+let gameLoopId = null;
+let gameGen = 1;
+let gameFitness = 0;
+let gameScore = 0;
+let gameBest = parseInt(localStorage.getItem('holland_best') || '0');
+let player = {x:450, y:300, r:14, speed:4, vx:0, vy:0, shield:0, chromosome:[]};
+let entities = [];
+let particles = [];
+let keys = {};
+let lastTime = 0;
+let spawnTimer = 0;
+let mutStreak = 0;
+
+function resizeGameCanvas() {
+  const container = document.getElementById('gameContainer');
+  if(!container) return;
+  const rect = container.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = 900 * dpr;
+  canvas.height = 600 * dpr;
+  canvas.style.width = '100%';
+  canvas.style.height = 'auto';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function startGame() {
+  gameState = 'playing';
+  gameGen = 1;
+  gameFitness = 0;
+  gameScore = 0;
+  player = {x:450, y:300, r:14, speed:4.2, vx:0, vy:0, shield:0, chromosome:[]};
+  entities = [];
+  particles = [];
+  mutStreak = 0;
+  spawnTimer = 0;
+  document.getElementById('gameOverlay').classList.add('hidden');
+  document.getElementById('gameOverOverlay').classList.add('hidden');
+  updateHUD();
+  if(gameLoopId) cancelAnimationFrame(gameLoopId);
+  lastTime = performance.now();
+  gameLoopId = requestAnimationFrame(gameLoop);
+}
+
+function gameOver(won) {
+  gameState = 'gameover';
+  if(gameScore > gameBest) {
+    gameBest = gameScore;
+    localStorage.setItem('holland_best', String(gameBest));
+  }
+  const goTitle = document.getElementById('goTitle');
+  const goMsg = document.getElementById('goMsg');
+  if(won) {
+    goTitle.textContent = '🏆 Óptimo Global Alcanzado';
+    goMsg.textContent = `¡Eres el individuo élite definitivo! Generación ${gameGen}, Fitness 10/10, Puntuación ${gameScore}.`;
+  } else {
+    goTitle.textContent = '💀 Extinción por Presión Selectiva';
+    goMsg.textContent = `Sobreviviste hasta la generación ${gameGen} con fitness ${gameFitness}/10. Puntuación final: ${gameScore}.`;
+  }
+  document.getElementById('gameOverOverlay').classList.remove('hidden');
+  updateHUD();
+}
+
+function updateHUD() {
+  document.getElementById('hudGen').textContent = gameGen;
+  document.getElementById('hudFitness').textContent = gameFitness + '/10';
+  document.getElementById('hudScore').textContent = gameScore;
+  document.getElementById('hudBest').textContent = gameBest;
+}
+
+function spawnEntity() {
+  const margin = 40;
+  const x = margin + Math.random() * (900 - margin*2);
+  const y = margin + Math.random() * (600 - margin*2);
+  const types = ['gene','mut'];
+  if(Math.random() < 0.08) types.push('shield');
+  if(Math.random() < 0.03) types.push('elite');
+  const type = types[Math.floor(Math.random() * types.length)];
+  const speed = 0.8 + Math.random() * 1.2 + (gameGen * 0.15);
+  const angle = Math.random() * Math.PI * 2;
+  
+  entities.push({
+    x, y, type,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    r: type==='elite'?10:12,
+    life: 600 + Math.random()*300,
+    pulse: 0
+  });
+}
+
+function createParticles(x, y, color, count=8) {
+  for(let i=0;i<count;i++) {
+    const a = Math.random()*Math.PI*2;
+    const s = 1 + Math.random()*3;
+    particles.push({
+      x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
+      life: 30 + Math.random()*20, color, r: 2+Math.random()*3
+    });
+  }
+}
+
+function gameLoop(time) {
+  if(gameState !== 'playing') return;
+  const dt = Math.min((time - lastTime) / 16.67, 3);
+  lastTime = time;
+  
+  // Input
+  player.vx = 0; player.vy = 0;
+  if(keys['ArrowUp'] || keys['w'] || keys['W']) player.vy = -player.speed;
+  if(keys['ArrowDown'] || keys['s'] || keys['S']) player.vy = player.speed;
+  if(keys['ArrowLeft'] || keys['a'] || keys['A']) player.vx = -player.speed;
+  if(keys['ArrowRight'] || keys['d'] || keys['D']) player.vx = player.speed;
+  
+  // Move player
+  player.x += player.vx * dt;
+  player.y += player.vy * dt;
+  player.x = Math.max(player.r, Math.min(900-player.r, player.x));
+  player.y = Math.max(player.r, Math.min(600-player.r, player.y));
+  
+  // Shield decay
+  if(player.shield > 0) player.shield -= dt/60;
+  
+  // Spawn
+  spawnTimer -= dt;
+  if(spawnTimer <= 0) {
+    spawnEntity();
+    spawnTimer = Math.max(20, 70 - gameGen*4);
+  }
+  
+  // Update entities
+  entities.forEach(e => {
+    e.x += e.vx * dt;
+    e.y += e.vy * dt;
+    e.life -= dt;
+    e.pulse += 0.05 * dt;
+    if(e.x < e.r || e.x > 900-e.r) e.vx *= -1;
+    if(e.y < e.r || e.y > 600-e.r) e.vy *= -1;
+  });
+  entities = entities.filter(e => e.life > 0);
+  
+  // Collisions
+  for(let i=entities.length-1; i>=0; i--) {
+    const e = entities[i];
+    const dx = player.x - e.x;
+    const dy = player.y - e.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist < player.r + e.r) {
+      if(e.type === 'gene') {
+        gameFitness++;
+        gameScore += 10 * gameGen;
+        createParticles(e.x, e.y, '#2a8a3a', 12);
+        player.chromosome.push(1);
+        mutStreak = 0;
+        if(gameFitness >= 10) {
+          gameScore += 100 * gameGen;
+          gameGen++;
+          gameFitness = 0;
+          player.chromosome = [];
+          createParticles(player.x, player.y, '#ffd700', 24);
+          // Clear mutations on level up
+          entities = entities.filter(en => en.type !== 'mut');
+        }
+      } else if(e.type === 'mut') {
+        if(player.shield > 0) {
+          createParticles(e.x, e.y, '#7ec8e3', 8);
+          player.shield = 0;
+        } else {
+          gameFitness = Math.max(0, gameFitness-1);
+          mutStreak++;
+          createParticles(e.x, e.y, '#c0392b', 10);
+          if(mutStreak >= 3 && gameFitness === 0) {
+            gameOver(false);
+            return;
+          }
+        }
+      } else if(e.type === 'shield') {
+        player.shield = 5;
+        gameScore += 25;
+        createParticles(e.x, e.y, '#ffd700', 15);
+      } else if(e.type === 'elite') {
+        gameScore += 50 * gameGen;
+        createParticles(e.x, e.y, '#d4a017', 20);
+      }
+      entities.splice(i,1);
+      updateHUD();
+    }
+  }
+  
+  // Update particles
+  particles.forEach(p => {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    p.vx *= 0.96;
+    p.vy *= 0.96;
+  });
+  particles = particles.filter(p => p.life > 0);
+  
+  // Draw
+  ctx.clearRect(0,0,900,600);
+  
+  // Background grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  for(let x=0; x<=900; x+=40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,600); ctx.stroke(); }
+  for(let y=0; y<=600; y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(900,y); ctx.stroke(); }
+  
+  // Particles
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life/30);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  
+  // Entities
+  entities.forEach(e => {
+    const pulse = Math.sin(e.pulse) * 2;
+    if(e.type === 'gene') {
+      ctx.fillStyle = '#2a8a3a';
+      ctx.shadowColor = '#2a8a3a';
+      ctx.shadowBlur = 12;
+      ctx.fillRect(e.x-e.r-pulse/2, e.y-e.r-pulse/2, (e.r+pulse)*2, (e.r+pulse)*2);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1', e.x, e.y);
+    } else if(e.type === 'mut') {
+      ctx.fillStyle = '#c0392b';
+      ctx.shadowColor = '#c0392b';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y-e.r-pulse);
+      ctx.lineTo(e.x+e.r+pulse, e.y+e.r+pulse);
+      ctx.lineTo(e.x-e.r-pulse, e.y+e.r+pulse);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('0', e.x, e.y+2);
+    } else if(e.type === 'shield') {
+      ctx.fillStyle = '#ffd700';
+      ctx.shadowColor = '#ffd700';
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r+pulse, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#1a1a2e';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('C', e.x, e.y);
+    } else if(e.type === 'elite') {
+      ctx.fillStyle = '#d4a017';
+      ctx.shadowColor = '#d4a017';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r+pulse, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('★', e.x, e.y);
+    }
+  });
+  
+  // Player
+  ctx.fillStyle = '#1a4a8a';
+  if(player.shield > 0) {
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r+6+Math.sin(Date.now()/100)*2, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  ctx.shadowColor = '#1a4a8a';
+  ctx.shadowBlur = 20;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.r, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  
+  // Player chromosome floating
+  const chromY = player.y - player.r - 14;
+  const chromW = Math.min(player.chromosome.length, 10) * 10 + 4;
+  const chromX = player.x - chromW/2;
+  ctx.fillStyle = 'rgba(26,74,138,0.85)';
+  ctx.beginPath();
+  ctx.roundRect(chromX, chromY-8, chromW, 16, 4);
+  ctx.fill();
+  player.chromosome.slice(-10).forEach((bit, i) => {
+    ctx.fillStyle = bit ? '#2a8a3a' : '#a0aec0';
+    ctx.fillRect(chromX + 4 + i*10, chromY-5, 8, 10);
+  });
+  
+  // Generación flash
+  if(Math.random() < 0.01) {
+    ctx.fillStyle = 'rgba(255,255,255,0.02)';
+    ctx.fillRect(0,0,900,600);
+  }
+  
+  gameLoopId = requestAnimationFrame(gameLoop);
+}
+
+function gameInput(dir) {
+  // Reset all
+  keys['ArrowUp']=keys['ArrowDown']=keys['ArrowLeft']=keys['ArrowRight']=false;
+  keys['w']=keys['s']=keys['a']=keys['d']=false;
+  if(dir==='up') keys['ArrowUp']=true;
+  if(dir==='down') keys['ArrowDown']=true;
+  if(dir==='left') keys['ArrowLeft']=true;
+  if(dir==='right') keys['ArrowRight']=true;
+}
+
+window.addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if(e.key.toLowerCase()==='p' && gameState==='playing') {
+    gameState='paused';
+    document.getElementById('gameOverlay').classList.remove('hidden');
+  } else if(e.key.toLowerCase()==='p' && gameState==='paused') {
+    gameState='playing';
+    document.getElementById('gameOverlay').classList.add('hidden');
+    lastTime = performance.now();
+    gameLoopId = requestAnimationFrame(gameLoop);
+  } else if(e.key.toLowerCase()==='r' && (gameState==='playing'||gameState==='paused'||gameState==='gameover')) {
+    startGame();
+  }
+});
+window.addEventListener('keyup', e => keys[e.key] = false);
+
+/* ═══════════════════════════════════════════════════════════════
+   INICIALIZACIÓN GLOBAL
+   ═══════════════════════════════════════════════════════════════ */
+window.addEventListener('load',()=>{
+  initPopulation();
+  renderPop('Población inicial generada aleatoriamente. Haz clic en "Siguiente generación" para comenzar la evolución.',1);
+  drawChart();
+  didacticRender();
+  resizeGameCanvas();
+  document.getElementById('hudBest').textContent = gameBest;
+});
+window.addEventListener('resize',()=>{
+  drawChart();
+  resizeGameCanvas();
+});
+</script>
+</body>
+</html>

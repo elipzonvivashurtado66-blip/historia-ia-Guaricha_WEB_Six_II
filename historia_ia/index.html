@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historia de la IA · Diagrama de Pescado Interactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+<header class="hdr">
+  <h1>Historia de la Inteligencia Artificial</h1>
+  <p>Diagrama Guricha guache(elipzon)· 1300 a.C. → 2026 &nbsp;·&nbsp;
+     Haz clic en los nodos con <span style="-webkit-text-fill-color:var(--spine);color:var(--spine);">●</span> para explorar
+     &nbsp;·&nbsp; Haz clic en <span style="-webkit-text-fill-color:var(--head);color:var(--head);">ESTADO ACTUAL IA</span> para ver video
+  </p>
+</header>
+
+<nav class="toolbar">
+  <button class="tbtn" id="bHD">● Solo con Info</button>
+  <button class="tbtn" id="bTL">≡ Línea de Tiempo</button>
+  <button class="tbtn" id="bAL">◈ Mostrar Todos</button>
+</nav>
+
+<nav class="legend">
+  <span class="leg-lbl">Filtrar:</span>
+  <div class="leg-item" data-c="0"><span class="leg-dot" style="background:rgba(255,255,255,.3)"></span>Todos</div>
+  <div class="leg-item" data-c="1"><span class="leg-dot" style="background:#ff6b35"></span>Mitos y Conceptos</div>
+  <div class="leg-item" data-c="2"><span class="leg-dot" style="background:#4ecdc4"></span>Fund. Matemáticos</div>
+  <div class="leg-item" data-c="3"><span class="leg-dot" style="background:#a29bfe"></span>Hardware y Autómatas</div>
+  <div class="leg-item" data-c="4"><span class="leg-dot" style="background:#55efc4"></span>Algoritmos y Software</div>
+  <div class="leg-item" data-c="5"><span class="leg-dot" style="background:#fdcb6e"></span>IA en la Cultura</div>
+  <div class="leg-item" data-c="6"><span class="leg-dot" style="background:#ff7675"></span>Ética, Riesgo y Futuro</div>
+</nav>
+
+<main id="canvas">
+  <noscript><p style="text-align:center;padding:2rem;color:#6ea8bb;">JavaScript requerido.</p></noscript>
+</main>
+
+<!-- Modal info + imagen -->
+<div id="ov">
+  <div class="card">
+    <button class="card-x" id="cx">×</button>
+    <span  id="badge">Cat</span>
+    <p     id="py">Año</p>
+    <h2   id="ptitle">Título</h2>
+    <div  id="pimg-wrap"></div>
+    <div  id="pbody">Descripción</div>
+  </div>
+</div>
+
+<!-- Modal VIDEO — el VideoController construye el contenido dinámicamente -->
+<div id="vid-ov"></div>
+
+<div id="tip"></div>
+
+<footer class="ftr">
+  Diagrama Ishikawa · Historia de la IA · 2026 &nbsp;·&nbsp;
+  <span>Haz clic en ● para explorar · Haz clic en ESTADO ACTUAL IA para ver video</span>
+</footer>
+
+<!-- Scripts (orden importa) -->
+<script src="db/database.js"></script>
+<script src="models/hitosData.js"></script>
+<script src="models/videosData.js"></script>
+<script src="models/interactivosData.js"></script>
+<script src="controllers/diagramController.js"></script>
+<script src="controllers/popupController.js"></script>
+<script src="controllers/videoController.js"></script>
+<script src="controllers/interactivoController.js"></script>
+<script src="routers/eventRouter.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

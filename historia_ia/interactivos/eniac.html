@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENIAC (1946) - Primer Computador Electrónico</title>
+    <style>
+        :root {
+            --vintage-bg: #f4f1e8;
+            --panel-gray: #2a2a2a;
+            --tube-glow: #ff6b35;
+            --wire-copper: #b87333;
+            --metal-silver: #c0c0c0;
+            --led-green: #00ff00;
+            --text-dark: #1a1a1a;
+            --paper-cream: #f5f5dc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, var(--vintage-bg) 0%, #e8e4d9 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 5px solid var(--wire-copper);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(255,107,53,0.8);
+            letter-spacing: 4px;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--metal-silver);
+            font-style: italic;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            border: 3px solid var(--panel-gray);
+        }
+
+        h2 {
+            color: #1a1a2e;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 4px solid var(--wire-copper);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .component-card {
+            background: linear-gradient(135deg, var(--paper-cream) 0%, #ebe8d8 100%);
+            border: 2px solid var(--panel-gray);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .component-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .component-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--wire-copper), var(--tube-glow));
+        }
+
+        .component-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .component-count {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--tube-glow);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .component-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin: 0.5rem 0;
+        }
+
+        .component-desc {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .canvas-container {
+            background: var(--panel-gray);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            border: 4px solid #444;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            background: #1a1a1a;
+            border-radius: 4px;
+        }
+
+        .controls {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--wire-copper) 0%, #8b5a2b 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            background: linear-gradient(135deg, #d48848 0%, var(--wire-copper) 100%);
+        }
+
+        button.active {
+            background: linear-gradient(135deg, var(--tube-glow) 0%, #ff4500 100%);
+            box-shadow: 0 0 20px rgba(255,107,53,0.6);
+        }
+
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border: 2px solid var(--panel-gray);
+        }
+
+        .specs-table th,
+        .specs-table td {
+            padding: 1rem;
+            border: 1px solid #999;
+            text-align: left;
+        }
+
+        .specs-table th {
+            background: var(--panel-gray);
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .specs-table tr:nth-child(even) {
+            background: var(--vintage-bg);
+        }
+
+        .specs-table tr:hover {
+            background: #e8e4d9;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-item {
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            background: linear-gradient(135deg, rgba(184,115,51,0.1) 0%, rgba(255,107,53,0.1) 100%);
+            border-left: 5px solid var(--wire-copper);
+            border-radius: 0 8px 8px 0;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '⚡';
+            position: absolute;
+            left: -18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--wire-copper);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cc 100%);
+            border: 3px solid var(--wire-copper);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .highlight-box::after {
+            content: 'IMPORTANTE';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--wire-copper);
+            color: white;
+            padding: 0.2rem 1rem;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 4px;
+        }
+
+        .panel-diagram {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .panel-unit {
+            background: var(--panel-gray);
+            border: 3px solid #555;
+            border-radius: 8px;
+            padding: 1rem;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .panel-unit.active {
+            border-color: var(--tube-glow);
+            box-shadow: 0 0 20px rgba(255,107,53,0.5);
+        }
+
+        .tube-light {
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+            margin: 2px auto;
+            transition: all 0.3s;
+        }
+
+        .tube-light.on {
+            background: var(--tube-glow);
+            box-shadow: 0 0 10px var(--tube-glow);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .panel-diagram { grid-template-columns: 1fr; }
+            .component-grid { grid-template-columns: 1fr; }
+        }
+
+        footer {
+            background: var(--panel-gray);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 5px solid var(--wire-copper);
+        }
+
+        /* NUEVOS ESTILOS PARA SECCIONES ENRIQUECIDAS */
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 3px solid var(--panel-gray);
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.02);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-caption {
+            background: linear-gradient(135deg, rgba(26,26,46,0.95) 0%, rgba(22,33,62,0.95) 100%);
+            color: white;
+            padding: 1rem;
+            font-size: 0.9rem;
+            border-top: 3px solid var(--wire-copper);
+        }
+
+        .electric-diagram {
+            background: #0a0a0a;
+            border: 3px solid var(--wire-copper);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .schematic-svg {
+            width: 100%;
+            max-width: 1000px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .operation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .operation-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px solid var(--panel-gray);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .operation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--wire-copper), var(--tube-glow));
+        }
+
+        .operation-hours {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--tube-glow);
+            text-align: center;
+            margin: 1rem 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .team-member {
+            background: white;
+            border: 2px solid var(--panel-gray);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .team-member:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border-color: var(--tube-glow);
+        }
+
+        .team-role {
+            font-size: 0.85rem;
+            color: var(--wire-copper);
+            font-weight: bold;
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cable-diagram {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--wire-copper);
+        }
+
+        .step-process {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .step-process::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--wire-copper), var(--tube-glow));
+            z-index: 0;
+        }
+
+        .step-item {
+            background: white;
+            border: 3px solid var(--panel-gray);
+            border-radius: 50%;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            margin: 1rem;
+        }
+
+        .step-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--tube-glow);
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 0 0.5rem;
+            font-weight: bold;
+        }
+
+        .vintage-photo {
+            filter: sepia(20%) contrast(1.1);
+            border: 5px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .vintage-photo:hover {
+            filter: sepia(0%) contrast(1);
+            transform: scale(1.02);
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border-left: 6px solid #ffc107;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: var(--tube-glow);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        /* ── LIGHTBOX ── */
+#lightbox {
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(0,0,0,0.88); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center; cursor:zoom-out;
+}
+#lightbox.open { display:flex; animation:fadeIn .2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+#lightbox img {
+  max-width:90vw; max-height:88vh;
+  border-radius:16px;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);
+  transform:scale(0.95);
+  animation:zoomIn .25s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes zoomIn { to{transform:scale(1)} }
+#lb-close {
+  position:fixed; top:20px; right:26px;
+  color:white; font-size:2rem; cursor:pointer;
+  background:rgba(255,255,255,.15); border:none;
+  width:46px; height:46px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+#lb-close:hover { background:rgba(255,255,255,.25); }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>ENIAC</h1>
+        <div class="subtitle">Electronic Numerical Integrator And Computer (1946)</div>
+        <div style="margin-top: 1rem; font-size: 1rem; color: #c0c0c0;">
+            Universidad de Pennsylvania · Moore School of Electrical Engineering
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Introducción -->
+        <div class="section">
+            <h2>📜 Introducción Histórica</h2>
+            <div class="highlight-box">
+                <p style="font-size: 1.1rem; line-height: 1.8;">
+                    El <strong>ENIAC</strong> fue el primer computador electrónico de propósito general, 
+                    completamente digital y Turing-completo. Construido entre 1943-1945 por <strong>John Presper Eckert</strong> 
+                    y <strong>John William Mauchly</strong>, revolucionó el mundo al demostrar que las máquinas podían 
+                    realizar cálculos complejos a velocidades imposibles para humanos.
+                </p>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>1943:</strong> Inicio del proyecto clasificado para el Ejército de EE.UU. (cálculo de trayectorias balísticas)
+                </div>
+                <div class="timeline-item">
+                    <strong>14 de Febrero 1946:</strong> Presentación pública oficial
+                </div>
+                <div class="timeline-item">
+                    <strong>1946-1955:</strong> Operación continua en Aberdeen Proving Ground
+                </div>
+                <div class="timeline-item">
+                    <strong>Legado:</strong> Sentó las bases de la computación moderna
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: Galería Histórica Real -->
+        <div class="section">
+            <h2>📸 Archivos Fotográficos Históricos</h2>
+            <p style="margin-bottom: 1.5rem; font-size: 1.05rem;">
+                Imágenes auténticas del ENIAC, sus creadores y el entorno de trabajo en la Universidad de Pennsylvania (1943-1946).
+            </p>
+            
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.seas.upenn.edu/320db62805cf0d886ba05233215201a15900da9a.jpg" alt="ENIAC Completo 1946" class="vintage-photo"class="img-full" alt="..."
+                         onclick="openLB(this.src)"
+                         style="cursor:zoom-in;" >
+                    <div class="gallery-caption">
+                        <strong>Vista Panorámica del ENIAC (1946)</strong><br>
+                        Los 40 paneles en configuración de U en el sótano de la Moore School. Se observan los tableros de acumuladores, multiplicadores y unidades de función.
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://kimi-web-img.moonshot.cn/img/spectrum.ieee.org/df2dca54d2fc118e7a188dfe2ae61980dc12949d.jpg" alt="Programadoras del ENIAC" class="vintage-photo"class="img-full" alt="..."
+                         onclick="openLB(this.src)"
+                         style="cursor:zoom-in;" >
+                    <div class="gallery-caption">
+                        <strong>Frances Bilas (izq.) y Jean Jennings (1946)</strong><br>
+                        Dos de las "ENIAC Six" preparando el computador para la demostración pública. Manejaban los interruptores y cableado de programación.
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://kimi-web-img.moonshot.cn/img/media.gettyimages.com/04d6979637775d56c9396cc80808fe3cdd2ae0bb.jpg" alt="Técnico en paneles" class="vintage-photo"class="img-full" alt="..."
+                         onclick="openLB(this.src)"
+                         style="cursor:zoom-in;" >
+                    <div class="gallery-caption">
+                        <strong>Mantenimiento de Paneles (1946)</strong><br>
+                        Un técnico del Ejército verifica los 18,000 tubos de vacío. Cada panel tenía indicadores de estado y conectores para cables patch.
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://kimi-web-img.moonshot.cn/img/minutemedia-ressh.cloudinary.com/c7eb1c27fadd05da9680fc0b0f9d13646cd76e5a.jpg" alt="Programadoras cableando" class="vintage-photo"class="img-full" alt="..."
+                         onclick="openLB(this.src)"
+                         style="cursor:zoom-in;" >
+                    <div class="gallery-caption">
+                        <strong>Programación por Cableado (1946)</strong><br>
+                        Ruth Lichterman (izq.) y Marlyn Wescoff conectando cables patch. Este proceso físico podía tomar días para configurar un nuevo programa.
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://kimi-web-img.moonshot.cn/img/blogger.googleusercontent.com/9a85e861c8890eaeccc329e53cdbef4c6f2e8950.jpg" alt="Módulo de tubos" class="vintage-photo"class="img-full" alt="..."
+                         onclick="openLB(this.src)"
+                         style="cursor:zoom-in;" >
+                    <div class="gallery-caption">
+                        <strong>Módulo de 8 Tubos de Vacío (IBM 1954)</strong><br>
+                        Similar a los usados en ENIAC. Cada tubo generaba calor intenso y tenía una vida útil de aproximadamente 3,000 horas.
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://kimi-web-img.moonshot.cn/img/media.gettyimages.com/9754f4ce70358ca81177cd8d4ceb9043e57bfc81.jpg" alt="Operadoras en paneles" class="vintage-photo"class="img-full" alt="..."
+                         onclick="openLB(this.src)"
+                         style="cursor:zoom-in;" >
+                    <div class="gallery-caption">
+                        <strong>Operación Diaria (1947)</strong><br>
+                        Las operadoras trabajaban turnos de 8 horas configurando interruptores y monitoreando el estado de los acumuladores durante cálculos balísticos.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Componentes Principales -->
+        <div class="section">
+            <h2>⚙️ Componentes del ENIAC</h2>
+            <p style="margin-bottom: 2rem; font-size: 1.1rem;">
+                El ENIAC era una bestia tecnológica: ocupaba <strong>167 m²</strong>, pesaba <strong>30 toneladas</strong> 
+                y consumía <strong>150 kW</strong> de energía. Aquí están sus componentes principales:
+            </p>
+
+            <div class="component-grid">
+                <div class="component-card">
+                    <div class="component-icon">💡</div>
+                    <div class="component-count">18,000</div>
+                    <div class="component-label">Tubos de Vacío</div>
+                    <div class="component-desc">
+                        Válvulas termoiónicas tipo 6SN7 y 6L6 que funcionaban como interruptores electrónicos. 
+                        Cada tubo generaba calor intenso (50°C ambiente) y tenía vida útil de ~3,000 horas.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">📊</div>
+                    <div class="component-count">70,000</div>
+                    <div class="component-label">Resistencias</div>
+                    <div class="component-desc">
+                        Controlaban el flujo de corriente eléctrica en los circuitos. 
+                        Principalmente de carbón y alambre bobinado, tolerancia del 5%.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔋</div>
+                    <div class="component-count">10,000</div>
+                    <div class="component-label">Condensadores</div>
+                    <div class="component-desc">
+                        Almacenaban carga eléctrica temporalmente. Esenciales para 
+                        estabilizar voltajes y filtrar señales de 24V DC.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔌</div>
+                    <div class="component-count">1,500</div>
+                    <div class="component-label">Relés Electromecánicos</div>
+                    <div class="component-desc">
+                        Interruptores controlados electromagnéticamente para 
+                        operaciones de conmutación y control de secuencias.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔘</div>
+                    <div class="component-count">6,000</div>
+                    <div class="component-label">Interruptores Manuales</div>
+                    <div class="component-desc">
+                        Permiten configurar programas manualmente mediante 
+                        switches rotatorios de 10 posiciones en los paneles de función.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔗</div>
+                    <div class="component-count">5,000,000</div>
+                    <div class="component-label">Soldaduras</div>
+                    <div class="component-desc">
+                        Conexiones manuales entre componentes. Cada soldadura 
+                        era un punto potencial de falla, requiriendo inspección constante.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">📡</div>
+                    <div class="component-count">80</div>
+                    <div class="component-label">Unidades Acumuladoras</div>
+                    <div class="component-desc">
+                        Registradores de 10 dígitos decimales que realizaban sumas y 
+                        restas a 5,000 operaciones/segundo cada uno.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">⏱️</div>
+                    <div class="component-count">1</div>
+                    <div class="component-label">Generador de Pulsos</div>
+                    <div class="component-desc">
+                        Reloj maestro de 100 kHz que sincronizaba todas las 
+                        operaciones mediante señales de sincronización.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">📇</div>
+                    <div class="component-count">1</div>
+                    <div class="component-label">Lector IBM</div>
+                    <div class="component-desc">
+                        Entrada de datos mediante tarjetas perforadas IBM 80 columnas. 
+                        Velocidad: 125 tarjetas/minuto.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🖨️</div>
+                    <div class="component-count">1</div>
+                    <div class="component-label">Perforadora IBM</div>
+                    <div class="component-desc">
+                        Salida de resultados en tarjetas perforadas IBM para 
+                        posterior procesamiento o impresión en tabuladoras.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔌</div>
+                    <div class="component-count">3,000+</div>
+                    <div class="component-label">Cables Patch</div>
+                    <div class="component-desc">
+                        Conexiones flexibles para programar el flujo de datos 
+                        entre unidades. Reconfigurables manualmente cada vez.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">⚡</div>
+                    <div class="component-count">150</div>
+                    <div class="component-label">kW Consumo</div>
+                    <div class="component-desc">
+                        Energía eléctrica requerida (equivalente a 1,500 bombillas). 
+                        Se decía que al encenderlo, las luces de Filadelfia parpadeaban.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: Planos Eléctricos Detallados -->
+        <div class="section">
+            <h2>⚡ Planos Eléctricos y Electrónicos Didácticos</h2>
+            <p style="margin-bottom: 1.5rem;">
+                Esquemas técnicos de los circuitos fundamentales del ENIAC. Estos diagramas muestran cómo los tubos de vacío y componentes pasivos creaban la lógica digital primitiva.
+            </p>
+
+            <!-- Diagrama 1: Circuito de un Acumulador -->
+            <div class="electric-diagram">
+                <h3 style="color: var(--tube-glow); margin-bottom: 1rem; text-align: center;">Figura 1: Esquema de un Acumulador de 10 Dígitos</h3>
+                <svg class="schematic-svg" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Fondo -->
+                    <rect x="0" y="0" width="800" height="400" fill="#0a0a0a"/>
+                    
+                    <!-- Marcos de décadas -->
+                    <g stroke="#444" stroke-width="2">
+                        <rect x="50" y="50" width="120" height="300" fill="none" rx="5"/>
+                        <rect x="190" y="50" width="120" height="300" fill="none" rx="5"/>
+                        <rect x="330" y="50" width="120" height="300" fill="none" rx="5"/>
+                        <rect x="470" y="50" width="120" height="300" fill="none" rx="5"/>
+                        <rect x="610" y="50" width="120" height="300" fill="none" rx="5"/>
+                    </g>
+                    
+                    <!-- Etiquetas de décadas -->
+                    <text x="110" y="40" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">10⁰ (Unidades)</text>
+                    <text x="250" y="40" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">10¹ (Decenas)</text>
+                    <text x="390" y="40" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">10² (Centenas)</text>
+                    <text x="530" y="40" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">10³ (Miles)</text>
+                    <text x="670" y="40" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">10⁴ (10miles)</text>
+                    
+                    <!-- Tubos de vacío representados por círculos -->
+                    <g fill="#333" stroke="#b87333" stroke-width="2">
+                        <circle cx="80" cy="100" r="15" class="tube"/>
+                        <circle cx="110" cy="100" r="15" class="tube"/>
+                        <circle cx="140" cy="100" r="15" class="tube"/>
+                        <circle cx="80" cy="140" r="15" class="tube"/>
+                        <circle cx="110" cy="140" r="15" class="tube"/>
+                        <circle cx="140" cy="140" r="15" class="tube"/>
+                        <circle cx="80" cy="180" r="15" class="tube"/>
+                        <circle cx="110" cy="180" r="15" class="tube"/>
+                        <circle cx="140" cy="180" r="15" class="tube"/>
+                        <circle cx="110" cy="240" r="20" class="tube"/> <!-- Tubo principal -->
+                        
+                        <!-- Repetir patrón para otras décadas (simplificado) -->
+                        <circle cx="250" cy="140" r="20" class="tube"/>
+                        <circle cx="390" cy="140" r="20" class="tube"/>
+                        <circle cx="530" cy="140" r="20" class="tube"/>
+                        <circle cx="670" cy="140" r="20" class="tube"/>
+                    </g>
+                    
+                    <!-- Conexiones entre tubos -->
+                    <g stroke="#b87333" stroke-width="1.5" fill="none">
+                        <line x1="80" y1="115" x2="80" y2="125"/>
+                        <line x1="110" y1="115" x2="110" y2="125"/>
+                        <line x1="140" y1="115" x2="140" y2="125"/>
+                        <line x1="80" y1="155" x2="80" y2="165"/>
+                        <line x1="110" y1="155" x2="110" y2="165"/>
+                        <line x1="140" y1="155" x2="140" y2="165"/>
+                        
+                        <!-- Carry lines -->
+                        <path d="M 140 240 Q 170 240 190 140" stroke="#ff6b35" stroke-width="2"/>
+                        <path d="M 280 140 Q 310 140 330 140" stroke="#ff6b35" stroke-width="2"/>
+                        <path d="M 420 140 Q 450 140 470 140" stroke="#ff6b35" stroke-width="2"/>
+                        <path d="M 560 140 Q 590 140 610 140" stroke="#ff6b35" stroke-width="2"/>
+                    </g>
+                    
+                    <!-- Resistencias -->
+                    <g stroke="#cd853f" stroke-width="3">
+                        <path d="M 60 200 L 60 210 L 55 215 L 65 220 L 55 225 L 65 230 L 55 235 L 60 240 L 60 250"/>
+                        <path d="M 160 200 L 160 210 L 155 215 L 165 220 L 155 225 L 165 230 L 155 235 L 160 240 L 160 250"/>
+                    </g>
+                    
+                    <!-- Entradas de señal -->
+                    <g stroke="#00ff00" stroke-width="2">
+                        <line x1="20" y1="100" x2="50" y2="100"/>
+                        <line x1="20" y1="140" x2="50" y2="140"/>
+                        <line x1="20" y1="180" x2="50" y2="180"/>
+                        <text x="25" y="95" fill="#00ff00" font-size="12">A</text>
+                        <text x="25" y="135" fill="#00ff00" font-size="12">B</text>
+                        <text x="25" y="175" fill="#00ff00" font-size="12">Cin</text>
+                    </g>
+                    
+                    <!-- Salidas -->
+                    <g stroke="#ff4444" stroke-width="2">
+                        <line x1="170" y1="240" x2="190" y2="240"/>
+                        <line x1="730" y1="140" x2="780" y2="140"/>
+                        <text x="740" y="135" fill="#ff4444" font-size="12">Suma</text>
+                        <text x="740" y="155" fill="#ff4444" font-size="12">Cout</text>
+                    </g>
+                    
+                    <!-- Leyenda -->
+                    <g transform="translate(50, 320)">
+                        <circle cx="10" cy="10" r="8" fill="#333" stroke="#b87333" stroke-width="2"/>
+                        <text x="25" y="15" fill="#ccc" font-size="12" font-family="monospace">Tubo de Vacío (Triodo/Pentodo)</text>
+                        
+                        <line x1="10" y1="35" x2="30" y2="35" stroke="#ff6b35" stroke-width="2"/>
+                        <text x="40" y="40" fill="#ccc" font-size="12" font-family="monospace">Carry (Acarreo de década)</text>
+                        
+                        <rect x="5" y="55" width="20" height="10" fill="none" stroke="#cd853f" stroke-width="2"/>
+                        <text x="40" y="65" fill="#ccc" font-size="12" font-family="monospace">Resistencia de carga</text>
+                    </g>
+                </svg>
+                <p style="color: #888; margin-top: 1rem; font-size: 0.9rem; text-align: center;">
+                    Cada década usaba 10 tubos para representar dígitos 0-9 más circuitos de acarreo. Total: ~550 tubos por acumulador.
+                </p>
+            </div>
+
+            <!-- Diagrama 2: Sistema de Cableado Patch -->
+            <div class="cable-diagram">
+                <h3 style="color: var(--tube-glow); margin-bottom: 1rem; text-align: center;">Figura 2: Sistema de Programación por Cableado (Patch Cables)</h3>
+                <svg viewBox="0 0 900 500" style="width:100%; max-width:1000px; height:auto;">
+                    <!-- Fondo -->
+                    <rect x="0" y="0" width="900" height="500" fill="#1a1a2e"/>
+                    
+                    <!-- Paneles verticales -->
+                    <g fill="#2a2a3a" stroke="#444" stroke-width="2">
+                        <rect x="50" y="50" width="150" height="400"/>
+                        <rect x="250" y="50" width="150" height="400"/>
+                        <rect x="450" y="50" width="150" height="400"/>
+                        <rect x="650" y="50" width="150" height="400"/>
+                    </g>
+                    
+                    <!-- Etiquetas de paneles -->
+                    <text x="125" y="30" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">CONSTANT</text>
+                    <text x="125" y="470" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">TRANSMITTER</text>
+                    
+                    <text x="325" y="30" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">ACCUMULATOR</text>
+                    <text x="325" y="470" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">A1, A2, A3...</text>
+                    
+                    <text x="525" y="30" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">MULTIPLIER</text>
+                    <text x="525" y="470" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">UNIT</text>
+                    
+                    <text x="725" y="30" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">MASTER</text>
+                    <text x="725" y="470" fill="#ff6b35" font-size="14" text-anchor="middle" font-family="monospace">PROGRAMMER</text>
+                    
+                    <!-- Jacks (conectores) -->
+                    <g fill="#b87333">
+                        <!-- Constant Transmitter -->
+                        <circle cx="100" cy="100" r="6"/>
+                        <circle cx="130" cy="100" r="6"/>
+                        <circle cx="160" cy="100" r="6"/>
+                        <circle cx="100" cy="150" r="6"/>
+                        <circle cx="130" cy="150" r="6"/>
+                        <circle cx="160" cy="150" r="6"/>
+                        
+                        <!-- Acumulador -->
+                        <circle cx="300" cy="100" r="6"/>
+                        <circle cx="330" cy="100" r="6"/>
+                        <circle cx="360" cy="100" r="6"/>
+                        <circle cx="300" cy="200" r="6"/>
+                        <circle cx="330" cy="200" r="6"/>
+                        
+                        <!-- Multiplicador -->
+                        <circle cx="500" cy="150" r="6"/>
+                        <circle cx="530" cy="150" r="6"/>
+                        <circle cx="560" cy="150" r="6"/>
+                        
+                        <!-- Master Programmer -->
+                        <circle cx="700" cy="100" r="6"/>
+                        <circle cx="730" cy="100" r="6"/>
+                        <circle cx="700" cy="300" r="6"/>
+                    </g>
+                    
+                    <!-- Cables de conexión (colores variados) -->
+                    <g fill="none" stroke-width="3" stroke-linecap="round">
+                        <!-- Cable amarillo: Constant -> Accumulator -->
+                        <path d="M 160 100 Q 230 100 300 100" stroke="#ffd700" stroke-width="4"/>
+                        
+                        <!-- Cable rojo: Accumulator -> Multiplier -->
+                        <path d="M 360 100 Q 430 125 500 150" stroke="#ff4444" stroke-width="4"/>
+                        
+                        <!-- Cable verde: Multiplier -> Master -->
+                        <path d="M 560 150 Q 630 125 700 100" stroke="#00ff00" stroke-width="4"/>
+                        
+                        <!-- Cable azul: Master -> Accumulator (control) -->
+                        <path d="M 700 300 Q 500 350 330 200" stroke="#4444ff" stroke-width="4"/>
+                        
+                        <!-- Cable naranja: Constant -> Master -->
+                        <path d="M 130 150 Q 400 250 730 100" stroke="#ff8844" stroke-width="4"/>
+                    </g>
+                    
+                    <!-- Conectores de cable (puntas) -->
+                    <g fill="#silver">
+                        <rect x="155" y="95" width="10" height="10" fill="#ffd700"/>
+                        <rect x="355" y="95" width="10" height="10" fill="#ff4444"/>
+                        <rect x="555" y="145" width="10" height="10" fill="#00ff00"/>
+                        <rect x="695" y="95" width="10" height="10" fill="#4444ff"/>
+                    </g>
+                    
+                    <!-- Señales de flujo -->
+                    <g fill="#fff" font-size="12" font-family="monospace">
+                        <text x="230" y="90" fill="#ffd700">Datos</text>
+                        <text x="430" y="120" fill="#ff4444">Multiplicando</text>
+                        <text x="630" y="110" fill="#00ff00">Resultado</text>
+                        <text x="500" y="300" fill="#4444ff">Señal Control</text>
+                    </g>
+                </svg>
+                <div style="margin-top: 1rem; padding: 1rem; background: rgba(184,115,51,0.1); border-radius: 5px;">
+                    <p style="color: #ccc; font-size: 0.9rem;">
+                        <strong>Leyenda de Conexiones:</strong> Los cables patch de colores conectaban diferentes unidades. 
+                        Cada programa requería un diagrama de cableado específico que podía tomar <strong>días</strong> en configurarse.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Diagrama 3: Fuente de Poder Simplificada -->
+            <div class="electric-diagram">
+                <h3 style="color: var(--tube-glow); margin-bottom: 1rem; text-align: center;">Figura 3: Sistema de Alimentación Eléctrica (150 kW)</h3>
+                <svg class="schematic-svg" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="0" y="0" width="800" height="300" fill="#0a0a0a"/>
+                    
+                    <!-- Línea de alimentación principal -->
+                    <line x1="50" y1="150" x2="750" y2="150" stroke="#ff6b35" stroke-width="8"/>
+                    
+                    <!-- Transformadores -->
+                    <g fill="none" stroke="#b87333" stroke-width="3">
+                        <circle cx="150" cy="150" r="30"/>
+                        <circle cx="170" cy="150" r="30"/>
+                        <line x1="120" y1="130" x2="200" y2="130"/>
+                        <line x1="120" y1="170" x2="200" y2="170"/>
+                        
+                        <circle cx="350" cy="150" r="30"/>
+                        <circle cx="370" cy="150" r="30"/>
+                        
+                        <circle cx="550" cy="150" r="30"/>
+                        <circle cx="570" cy="150" r="30"/>
+                    </g>
+                    
+                    <!-- Rectificadores -->
+                    <g fill="#444" stroke="#888" stroke-width="2">
+                        <rect x="230" y="120" width="60" height="60" rx="5"/>
+                        <rect x="430" y="120" width="60" height="60" rx="5"/>
+                        <rect x="630" y="120" width="60" height="60" rx="5"/>
+                    </g>
+                    
+                    <!-- Etiquetas de voltaje -->
+                    <text x="260" y="155" fill="#00ff00" font-size="16" text-anchor="middle" font-family="monospace">+150V</text>
+                    <text x="460" y="155" fill="#00ff00" font-size="16" text-anchor="middle" font-family="monospace">-150V</text>
+                    <text x="660" y="155" fill="#00ff00" font-size="16" text-anchor="middle" font-family="monospace">24V DC</text>
+                    
+                    <!-- Conexiones a paneles -->
+                    <line x1="290" y1="150" x2="320" y2="150" stroke="#00ff00" stroke-width="2"/>
+                    <line x1="490" y1="150" x2="520" y2="150" stroke="#00ff00" stroke-width="2"/>
+                    <line x1="690" y1="150" x2="750" y2="150" stroke="#00ff00" stroke-width="2"/>
+                    
+                    <!-- Indicadores de carga -->
+                    <g fill="#ff6b35">
+                        <rect x="200" y="220" width="80" height="20" rx="10"/>
+                        <rect x="400" y="220" width="80" height="20" rx="10"/>
+                        <rect x="600" y="220" width="80" height="20" rx="10"/>
+                    </g>
+                    
+                    <text x="240" y="260" fill="#ccc" font-size="12" text-anchor="middle">Filamentos</text>
+                    <text x="440" y="260" fill="#ccc" font-size="12" text-anchor="middle">Placas (+B)</text>
+                    <text x="640" y="260" fill="#ccc" font-size="12" text-anchor="middle">Relés</text>
+                    
+                    <!-- Entrada AC -->
+                    <text x="50" y="120" fill="#ff4444" font-size="14" font-family="monospace">480V AC 3φ</text>
+                    <path d="M 50 130 L 50 140 M 50 145 L 50 155 M 50 160 L 50 170" stroke="#ff4444" stroke-width="3"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- NUEVA SECCIÓN: Operación y Personal -->
+        <div class="section">
+            <h2>👥 Operación Didáctica: Horarios, Roles y Procesos</h2>
+            
+            <div class="warning-box">
+                <strong>⚠️ Contexto Histórico:</strong> El ENIAC operó desde 1946 hasta 1955 en el Aberdeen Proving Ground, Maryland. 
+                Inicialmente funcionaba <strong>8 horas diarias, 5 días a la semana</strong> [^16^], aunque durante picos de demanda 
+                (como cálculos para la bomba H) operaba 24/7.
+            </div>
+
+            <h3 style="margin: 2rem 0 1rem; color: var(--panel-gray);">Las "ENIAC Six": Primeras Programadoras del Mundo</h3>
+            
+            <p style="margin-bottom: 1.5rem;">
+                Contrariamente a la creencia popular, las primeras programadoras del ENIAC fueron <strong>seis mujeres matemáticas</strong> 
+                contratadas por el Ejército de EE.UU. para calcular trayectorias balísticas [^11^][^12^]. 
+                Mientras los hombres diseñaron el hardware, estas mujeres inventaron la programación.
+            </p>
+
+            <div class="team-grid">
+                <div class="team-member">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">👩‍🔬</div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Kay McNulty</div>
+                    <div class="team-role">Matemática</div>
+                    <div style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">
+                        Experta en análisis numérico. Desarrolló técnicas de debugging de hardware hasta nivel de tubo individual [^23^].
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">👩‍💻</div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Betty Snyder</div>
+                    <div class="team-role">Programadora</div>
+                    <div style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">
+                        Creó el primer sistema de "breakpoint" (punto de parada) para depuración [^23^]. Luego diseñó COBOL.
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">👩‍🔧</div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Jean Bartik</div>
+                    <div class="team-role">Ingeniera</div>
+                    <div style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">
+                        Especialista en arquitectura lógica. Implementó el procesamiento paralelo en ENIAC [^12^].
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">👩‍🏫</div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Ruth Lichterman</div>
+                    <div class="team-role">Matemática</div>
+                    <div style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">
+                        Experta en tablas de funciones y configuración de interruptores de 10 posiciones [^21^].
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">👩‍🔬</div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Frances Bilas</div>
+                    <div class="team-role">Técnica</div>
+                    <div style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">
+                        Especializada en lectores de tarjetas IBM y sistemas de E/S mecánicos [^11^].
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">👩‍💼</div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Marlyn Wescoff</div>
+                    <div class="team-role">Operadora</div>
+                    <div style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">
+                        Experta en cableado patch y configuración de tablas de funciones portátiles [^11^].
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 2.5rem 0 1rem; color: var(--panel-gray);">Horarios y Turnos de Operación</h3>
+            
+            <div class="operation-grid">
+                <div class="operation-card">
+                    <div class="operation-hours">08:00</div>
+                    <h4 style="text-align: center; color: var(--tube-glow); margin-bottom: 1rem;">Turno Diurno</h4>
+                    <ul style="font-size: 0.95rem; line-height: 1.8; padding-left: 1.2rem;">
+                        <li>Encendido sistemático de tubos (calentamiento 30 min)</li>
+                        <li>Verificación de voltajes en paneles DC</li>
+                        <li>Carga de tarjetas de programa del día</li>
+                        <li>Ejecución de problemas balísticos prioritarios</li>
+                    </ul>
+                    <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(255,107,53,0.1); border-radius: 5px; font-size: 0.85rem;">
+                        <strong>Personal:</strong> 2 programadoras + 1 técnico de mantenimiento
+                    </div>
+                </div>
+                
+                <div class="operation-card">
+                    <div class="operation-hours">16:00</div>
+                    <h4 style="text-align: center; color: var(--tube-glow); margin-bottom: 1rem;">Cambio de Turno</h4>
+                    <ul style="font-size: 0.95rem; line-height: 1.8; padding-left: 1.2rem;">
+                        <li>Registro de tubos quemados en libro de bitácora</li>
+                        <li>Verificación de resultados de la mañana</li>
+                        <li>Reconfiguración de cables para nuevo problema</li>
+                        <li>Limpieza de conectores de tarjetas IBM</li>
+                    </ul>
+                    <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(255,107,53,0.1); border-radius: 5px; font-size: 0.85rem;">
+                        <strong>Duración:</strong> 1 hora de overlap para transferencia de conocimiento
+                    </div>
+                </div>
+                
+                <div class="operation-card">
+                    <div class="operation-hours">~48h</div>
+                    <h4 style="text-align: center; color: var(--tube-glow); margin-bottom: 1rem;">Tiempo de Programación</h4>
+                    <ul style="font-size: 0.95rem; line-height: 1.8; padding-left: 1.2rem;">
+                        <li><strong>Semanas:</strong> Diseño del algoritmo en papel</li>
+                        <li><strong>Días:</strong> Configuración física de cables y switches</li>
+                        <li><strong>Horas:</strong> Verificación y debugging</li>
+                        <li>Una vez configurado: ejecución durante semanas sin cambios [^18^][^27^]</li>
+                    </ul>
+                </div>
+                
+                <div class="operation-card">
+                    <div class="operation-hours">50°C</div>
+                    <h4 style="text-align: center; color: var(--tube-glow); margin-bottom: 1rem;">Condiciones Ambientales</h4>
+                    <ul style="font-size: 0.95rem; line-height: 1.8; padding-left: 1.2rem;">
+                        <li>Temperatura sala: 50°C (120°F) durante operación [^25^]</li>
+                        <li>Ventiladores de 20 HP para enfriamiento forzado</li>
+                        <li>Humedad controlada para evitar arcos eléctricos</li>
+                        <li>Calzado especial antiestático (implementado después)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3 style="margin: 2.5rem 0 1rem; color: var(--panel-gray);">Proceso de Programación Paso a Paso</h3>
+            
+            <div class="step-process">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Análisis Matemático</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Diagrama de Flujo</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Configuración Switches</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Cableado Patch</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">5</div>
+                    <div class="step-label">Verificación</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">6</div>
+                    <div class="step-label">Ejecución</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%); border-radius: 8px; border-left: 5px solid var(--wire-copper);">
+                <h4 style="margin-bottom: 1rem;">Detalle del Proceso:</h4>
+                <ol style="line-height: 2; padding-left: 1.5rem;">
+                    <li><strong>Análisis (Semanas):</strong> Las programadoras estudiaban el problema matemático (ej. ecuaciones diferenciales de trayectoria balística) y lo descomponían en operaciones que ENIAC podía ejecutar [^11^].</li>
+                    
+                    <li><strong>Diagrama:</strong> Dibujaban diagramas de flujo mostrando qué unidades acumuladoras realizarían qué operaciones y en qué secuencia [^12^].</li>
+                    
+                    <li><strong>Switches:</strong> Configuraban ~6,000 interruptores rotatorios de 10 posiciones en las "Tablas de Función Portátiles" para establecer constantes y parámetros [^18^].</li>
+                    
+                    <li><strong>Cableado (2-3 días):</strong> Conectaban físicamente ~3,000 cables patch entre los 40 paneles para establecer el flujo de datos y control. Cada cable tenía un propósito específico: transportar dígitos, señales de control, o temporización [^27^].</li>
+                    
+                    <li><strong>Verificación:</strong> Ejecutaban "problemas de prueba" conocidos para verificar que todas las conexiones eran correctas. Si el resultado no coincidía, debían rastrear manualmente cada cable para encontrar el error [^23^].</li>
+                    
+                    <li><strong>Ejecución:</strong> Una vez verificado, ENIAC podía procesar datos durante semanas sin reconfiguración, calculando una trayectoria balística en 30 segundos vs. 20-40 horas humanas [^25^].</li>
+                </ol>
+            </div>
+
+            <h3 style="margin: 2.5rem 0 1rem; color: var(--panel-gray);">Mantenimiento y Fiabilidad</h3>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <div class="component-icon">🔥</div>
+                    <div class="component-count">1-2</div>
+                    <div class="component-label">Tubos quemados por día</div>
+                    <div class="component-desc">
+                        Con 18,000 tubos, la tasa de fallo era de 1 tubo cada 1-2 días de operación. 
+                        Las programadoras aprendieron a identificar el tubo específico fallado en ~15 minutos [^15^].
+                    </div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">🌡️</div>
+                    <div class="component-count">50°C</div>
+                    <div class="component-label">Temperatura operativa</div>
+                    <div class="component-desc">
+                        Los tubos generaban tanto calor que la sala alcanzaba 50°C. 
+                        Se usaban soplantes de 20 HP, pero el ambiente era agotador para el personal [^25^].
+                    </div>
+                </div>
+                
+                <div class="component-card">
+                    <div class="component-icon">⚡</div>
+                    <div class="component-count">160</div>
+                    <div class="component-label">kW de consumo</div>
+                    <div class="component-desc">
+                        El consumo eléctrico causaba oscilaciones en la red de Filadelfia. 
+                        Requería generador propio y transformadores masivos [^25^].
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding: 1rem; background: #fff3cd; border-left: 6px solid #ffc107; border-radius: 0 8px 8px 0;">
+                <strong>💡 Dato Didáctico:</strong> Las programadoras desarrollaron técnicas de "mantenimiento predictivo". 
+                Descubrieron que si un tubo de vacío fallaba, a menudo lo hacía durante el encendido inicial (cuando el filamento 
+                frío recibía corriente repentina). Por eso, nunca apagaban completamente ENIAC si sabían que lo necesitarían 
+                al día siguiente, ahorrando horas de diagnóstico [^15^][^25^].
+            </div>
+        </div>
+
+        <!-- Diagrama de Arquitectura (Original) -->
+        <div class="section">
+            <h2>🏗️ Arquitectura y Diagrama de Conexiones</h2>
+            <p>El ENIAC consistía en 40 paneles organizados en forma de U alrededor de la sala:</p>
+            
+            <div class="canvas-container">
+                <canvas id="architectureCanvas" width="1000" height="600"></canvas>
+                <div class="controls">
+                    <button onclick="togglePower()">⚡ Encender/Apagar</button>
+                    <button onclick="showDataFlow()">📊 Ver Flujo de Datos</button>
+                    <button onclick="resetView()">⟲ Resetear Vista</button>
+                </div>
+            </div>
+
+            <div class="panel-diagram" id="panelDiagram">
+                <!-- Generado dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Tabla de Especificaciones (Original) -->
+        <div class="section">
+            <h2>📐 Especificaciones Técnicas Detalladas</h2>
+            <table class="specs-table">
+                <thead>
+                    <tr>
+                        <th>Característica</th>
+                        <th>Especificación</th>
+                        <th>Comparación Moderna</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Dimensiones</strong></td>
+                        <td>2.4m × 0.9m × 30m (30m lineales)</td>
+                        <td>Un chip de 15mm × 15mm</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Peso</strong></td>
+                        <td>30 toneladas</td>
+                        <td>50 gramos (smartphone)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Velocidad</strong></td>
+                        <td>5,000 sumas/segundo</td>
+                        <td>100,000,000,000 ops/segundo</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Memoria</strong></td>
+                        <td>20 números de 10 dígitos</td>
+                        <td>8-16 GB RAM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Programación</strong></td>
+                        <td>Re-cableado manual (días)</td>
+                        <td>Software (milisegundos)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Confiabilidad</strong></td>
+                        <td>Falla cada 2 días (tubos)</td>
+                        <td>Años sin fallas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Costo (1946)</strong></td>
+                        <td>$487,000 USD</td>
+                        <td>~$7 millones actuales</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Precisión</strong></td>
+                        <td>10 dígitos decimales</td>
+                        <td>64 bits (~19 dígitos)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Simulación Interactiva (Original) -->
+        <div class="section">
+            <h2>🎮 Simulación Interactiva del Funcionamiento</h2>
+            <p>Experimenta cómo funcionaba el ENIAC programando una suma simple:</p>
+            
+            <div class="canvas-container">
+                <canvas id="simulationCanvas" width="900" height="500"></canvas>
+                <div class="controls">
+                    <button onclick="startCalculation()">▶ Iniciar Cálculo</button>
+                    <button onclick="resetSimulation()">⟲ Reiniciar</button>
+                    <button onclick="changeOperation()">🔄 Cambiar Operación</button>
+                </div>
+            </div>
+
+            <div id="simulationInfo" style="margin-top: 1.5rem; padding: 1rem; background: #f0f0f0; border-radius: 8px; font-family: monospace;">
+                Estado: <strong id="simStatus">Listo</strong><br>
+                Operación: <span id="simOperation">12345 + 67890</span><br>
+                Tiempo estimado: <span id="simTime">0.0002 segundos</span>
+            </div>
+        </div>
+
+        <!-- Proceso de Programación (Original) -->
+        <div class="section">
+            <h2>🔧 Proceso de Programación (Re-cableado)</h2>
+            <p>Programar el ENIAC era un trabajo físico intenso que tomaba días:</p>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>Paso 1: Análisis del Problema</strong><br>
+                    Los programadores (principalmente mujeres matemáticas) analizaban el problema y diseñaban el algoritmo paso a paso.
+                </div>
+                <div class="timeline-item">
+                    <strong>Paso 2: Configuración de Switches</strong><br>
+                    Se configuraban miles de interruptores en los paneles para establecer las operaciones aritméticas.
+                </div>
+                <div class="timeline-item">
+                    <strong>Paso 3: Conexión de Cables</strong><br>
+                    Se conectaban físicamente los cables patch entre las diferentes unidades para definir el flujo de datos.
+                </div>
+                <div class="timeline-item">
+                    <strong>Paso 4: Carga de Datos</strong><br>
+                    Los datos de entrada se perforaban en tarjetas IBM que luego eran leídas por el lector.
+                </div>
+                <div class="timeline-item">
+                    <strong>Paso 5: Ejecución y Depuración</strong><br>
+                    Se ejecutaba el programa y se monitoreaban las luces de los tubos para detectar errores.
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="programmingCanvas" width="800" height="400"></canvas>
+                <div class="controls">
+                    <button onclick="simulateProgramming()">▶ Simular Programación</button>
+                    <button onclick="resetProgramming()">⟲ Limpiar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparación Visual (Original) -->
+        <div class="section">
+            <h2>📊 Comparación: ENIAC vs Computadora Moderna</h2>
+            <div class="canvas-container">
+                <canvas id="comparisonCanvas" width="900" height="500"></canvas>
+            </div>
+        </div>
+
+        <!-- Aplicaciones Didácticas (Original) -->
+        <div class="section">
+            <h2>🎓 Aplicaciones Didácticas</h2>
+            <p>Este material puede usarse para enseñar:</p>
+            
+            <div class="component-grid">
+                <div class="component-card">
+                    <div class="component-icon">🔬</div>
+                    <div class="component-label">Historia de la Tecnología</div>
+                    <div class="component-desc">
+                        Evolución de la computación desde máquinas mecánicas hasta electrónicas.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">⚡</div>
+                    <div class="component-label">Electrónica Básica</div>
+                    <div class="component-desc">
+                        Funcionamiento de tubos de vacío, resistencias, condensadores y circuitos.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">🔢</div>
+                    <div class="component-label">Arquitectura de Computadores</div>
+                    <div class="component-desc">
+                        Conceptos de CPU, memoria, E/S, bus de datos y arquitectura von Neumann.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">💻</div>
+                    <div class="component-label">Programación</div>
+                    <div class="component-desc">
+                        Diferencia entre hardware y software, lenguajes de programación.
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">👩‍💻</div>
+                    <div class="component-label">Roles Históricos</div>
+                    <div class="component-desc">
+                        Contribución de las primeras programadoras (las "computadoras humanas").
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <div class="component-icon">📐</div>
+                    <div class="component-label">Matemáticas</div>
+                    <div class="component-desc">
+                        Cálculo numérico, trayectorias balísticas, métodos computacionales.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actividades Propuestas (Original) -->
+        <div class="section">
+            <h2>📝 Actividades Educativas Sugeridas</h2>
+            <div class="highlight-box" style="margin-top: 1rem;">
+                <h3 style="margin-bottom: 1rem;">Para el Aula:</h3>
+                <ol style="margin-left: 1.5rem; line-height: 2;">
+                    <li><strong>Construir una maqueta:</strong> Usar cartón, LEDs y cables para simular los paneles del ENIAC</li>
+                    <li><strong>Simular programación:</strong> Los estudiantes actúan como "tubos" pasando "datos" (papeles)</li>
+                    <li><strong>Calcular consumo:</strong> Comparar 150kW del ENIAC vs 0.5W de un chip moderno</li>
+                    <li><strong>Investigar:</strong> ¿Por qué fallaban tanto los tubos? (vida útil, calor, vibración)</li>
+                    <li><strong>Debate:</strong> ¿Fue el ENIAC realmente el "primer" computador? (discutir ABC, Colossus, Z3)</li>
+                    <li><strong>Proyecto:</strong> Programar un simulador simple en Scratch o Python</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">ENIAC (1946) - El Gigante que Inició la Era Digital</p>
+        <p>Universidad de Pennsylvania · Moore School of Electrical Engineering</p>
+        <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+            "El ENIAC demostró que las máquinas podían pensar... o al menos calcular muy rápido"
+        </p>
+    </footer>
+
+    <script>
+        // Variables globales
+        let powerOn = false;
+        let animationId;
+        let currentOperation = 'add';
+        let calculationStep = 0;
+
+        // Canvas contexts
+        const archCanvas = document.getElementById('architectureCanvas');
+        const archCtx = archCanvas.getContext('2d');
+        const simCanvas = document.getElementById('simulationCanvas');
+        const simCtx = simCanvas.getContext('2d');
+        const progCanvas = document.getElementById('programmingCanvas');
+        const progCtx = progCanvas.getContext('2d');
+        const compCanvas = document.getElementById('comparisonCanvas');
+        const compCtx = compCanvas.getContext('2d');
+
+        // Inicializar paneles
+        function initPanels() {
+            const panelDiagram = document.getElementById('panelDiagram');
+            const panels = [
+                'Lector IBM', 'Perforadora', 'Acumulador 1', 'Acumulador 2', 
+                'Acumulador 3', 'Acumulador 4', 'Multiplicador', 'Divisor/Raíz',
+                'Unidad Maestra', 'Programador', 'Constantes', 'Funciones'
+            ];
+            
+            panels.forEach((panel, index) => {
+                const div = document.createElement('div');
+                div.className = 'panel-unit';
+                div.id = `panel-${index}`;
+                div.innerHTML = `
+                    <div style="font-weight: bold; margin-bottom: 0.5rem;">${panel}</div>
+                    <div class="tube-light" id="tube-${index}-1"></div>
+                    <div class="tube-light" id="tube-${index}-2"></div>
+                    <div class="tube-light" id="tube-${index}-3"></div>
+                    <div style="font-size: 0.8rem; margin-top: 0.5rem; color: #999;">
+                        ${Math.floor(Math.random() * 1000 + 1000)} tubos
+                    </div>
+                `;
+                panelDiagram.appendChild(div);
+            });
+        }
+        // ── LIGHTBOX ──
+        function openLB(src) {
+        document.getElementById('lb-img').src = src;
+        document.getElementById('lightbox').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        }
+        function closeLB() {
+        document.getElementById('lightbox').classList.remove('open');
+        document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeLB();
+        });
+        // Dibujar arquitectura
+        function drawArchitecture() {
+            archCtx.clearRect(0, 0, archCanvas.width, archCanvas.height);
+            
+            // Fondo
+            archCtx.fillStyle = powerOn ? '#1a1a2e' : '#0f0f1e';
+            archCtx.fillRect(0, 0, archCanvas.width, archCanvas.height);
+            
+            // Dibujar paneles en forma de U
+            const panelWidth = 120;
+            const panelHeight = 200;
+            const startX = 50;
+            const startY = 200;
+            
+            // Paneles superiores
+            for (let i = 0; i < 8; i++) {
+                const x = startX + i * (panelWidth + 10);
+                drawPanel(archCtx, x, startY, panelWidth, panelHeight, i, powerOn);
+            }
+            
+            // Paneles laterales
+            for (let i = 0; i < 6; i++) {
+                const x = startX + i * (panelWidth + 10);
+                drawPanel(archCtx, x, startY + panelHeight + 30, panelWidth, panelHeight, i + 8, powerOn);
+            }
+            
+            // Conexiones entre paneles
+            if (powerOn) {
+                archCtx.strokeStyle = '#ff6b35';
+                archCtx.lineWidth = 2;
+                archCtx.setLineDash([5, 5]);
+                for (let i = 0; i < 13; i++) {
+                    const x1 = startX + i * (panelWidth + 10);
+                    const x2 = x1 + panelWidth + 10;
+                    archCtx.beginPath();
+                    archCtx.moveTo(x1 + panelWidth/2, startY + panelHeight);
+                    archCtx.lineTo(x2 + panelWidth/2, startY + panelHeight);
+                    archCtx.stroke();
+                }
+                archCtx.setLineDash([]);
+            }
+            
+            // Etiquetas
+            archCtx.fillStyle = '#c0c0c0';
+            archCtx.font = 'bold 16px Courier New';
+            archCtx.textAlign = 'center';
+            archCtx.fillText('VISTA SUPERIOR - SALA DEL ENIAC', archCanvas.width/2, 40);
+            archCtx.font = '12px Courier New';
+            archCtx.fillText('40 paneles organizados en forma de U', archCanvas.width/2, 60);
+            
+            if (powerOn) {
+                animationId = requestAnimationFrame(drawArchitecture);
+            }
+        }
+
+        function drawPanel(ctx, x, y, w, h, index, active) {
+            // Panel base
+            ctx.fillStyle = active ? '#2a2a3a' : '#1a1a2a';
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = active ? '#ff6b35' : '#555';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, y, w, h);
+            
+            // Tubos de vacío (representación simplificada)
+            const tubeRows = 5;
+            const tubeCols = 4;
+            const tubeSize = 8;
+            const padding = 10;
+            
+            for (let row = 0; row < tubeRows; row++) {
+                for (let col = 0; col < tubeCols; col++) {
+                    const tx = x + padding + col * (tubeSize + 5);
+                    const ty = y + padding + row * (tubeSize + 5);
+                    
+                    ctx.fillStyle = active && Math.random() > 0.7 ? '#ff6b35' : '#333';
+                    ctx.beginPath();
+                    ctx.arc(tx + tubeSize/2, ty + tubeSize/2, tubeSize/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    if (active && Math.random() > 0.9) {
+                        ctx.shadowColor = '#ff6b35';
+                        ctx.shadowBlur = 10;
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+            
+            // Etiqueta del panel
+            ctx.fillStyle = '#c0c0c0';
+            ctx.font = '10px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(`P-${index+1}`, x + w/2, y + h - 5);
+        }
+
+        // Simulación de cálculo
+        function drawSimulation() {
+            simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+            
+            // Fondo
+            simCtx.fillStyle = '#1a1a1a';
+            simCtx.fillRect(0, 0, simCanvas.width, simCanvas.height);
+            
+            // Unidades
+            const units = [
+                {x: 100, y: 200, label: 'Lector', color: '#4a90e2'},
+                {x: 300, y: 150, label: 'Acumulador 1', color: '#50c878'},
+                {x: 500, y: 250, label: 'Acumulador 2', color: '#50c878'},
+                {x: 700, y: 200, label: 'Perforadora', color: '#e74c3c'}
+            ];
+            
+            units.forEach(unit => {
+                simCtx.fillStyle = unit.color;
+                simCtx.globalAlpha = 0.3;
+                simCtx.fillRect(unit.x - 80, unit.y - 60, 160, 120);
+                simCtx.globalAlpha = 1;
+                simCtx.strokeStyle = unit.color;
+                simCtx.lineWidth = 3;
+                simCtx.strokeRect(unit.x - 80, unit.y - 60, 160, 120);
+                
+                simCtx.fillStyle = '#fff';
+                simCtx.font = 'bold 14px Courier New';
+                simCtx.textAlign = 'center';
+                simCtx.fillText(unit.label, unit.x, unit.y);
+            });
+            
+            // Datos fluyendo
+            if (calculationStep > 0) {
+                const progress = (calculationStep % 10) / 10;
+                const startX = 100;
+                const endX = 700;
+                const currentX = startX + (endX - startX) * progress;
+                
+                simCtx.strokeStyle = '#ff6b35';
+                simCtx.lineWidth = 4;
+                simCtx.setLineDash([10, 5]);
+                simCtx.beginPath();
+                simCtx.moveTo(180, 200);
+                simCtx.lineTo(currentX, 200);
+                simCtx.stroke();
+                simCtx.setLineDash([]);
+                
+                // Paquete de datos
+                simCtx.fillStyle = '#ff6b35';
+                simCtx.beginPath();
+                simCtx.arc(currentX, 200, 10, 0, Math.PI * 2);
+                simCtx.fill();
+                
+                simCtx.fillStyle = '#fff';
+                simCtx.font = '12px Courier New';
+                simCtx.fillText('DATOS', currentX, 185);
+            }
+            
+            // Tubos encendiéndose secuencialmente
+            if (calculationStep > 0) {
+                for (let i = 0; i < calculationStep; i++) {
+                    const tubeX = 300 + (i % 4) * 50;
+                    const tubeY = 100 + Math.floor(i / 4) * 30;
+                    simCtx.fillStyle = '#ff6b35';
+                    simCtx.shadowColor = '#ff6b35';
+                    simCtx.shadowBlur = 15;
+                    simCtx.beginPath();
+                    simCtx.arc(tubeX, tubeY, 8, 0, Math.PI * 2);
+                    simCtx.fill();
+                    simCtx.shadowBlur = 0;
+                }
+            }
+            
+            // Instrucciones
+            simCtx.fillStyle = '#00ff00';
+            simCtx.font = '16px Courier New';
+            simCtx.textAlign = 'left';
+            simCtx.fillText('Presiona "Iniciar Cálculo" para ver el proceso', 20, 450);
+        }
+
+        function startCalculation() {
+            calculationStep = 0;
+            const interval = setInterval(() => {
+                calculationStep++;
+                drawSimulation();
+                
+                if (calculationStep > 30) {
+                    clearInterval(interval);
+                    document.getElementById('simStatus').textContent = '✓ Cálculo completado';
+                    document.getElementById('simStatus').style.color = '#00ff00';
+                } else {
+                    document.getElementById('simStatus').textContent = `Procesando... paso ${calculationStep}/30`;
+                    document.getElementById('simStatus').style.color = '#ff6b35';
+                }
+            }, 100);
+        }
+
+        function resetSimulation() {
+            calculationStep = 0;
+            document.getElementById('simStatus').textContent = 'Listo';
+            document.getElementById('simStatus').style.color = '#000';
+            drawSimulation();
+        }
+
+        function changeOperation() {
+            const ops = [
+                '12345 + 67890',
+                '98765 - 43210',
+                '1234 × 5678',
+                '987654 ÷ 321'
+            ];
+            currentOperation = (currentOperation + 1) % ops.length;
+            document.getElementById('simOperation').textContent = ops[currentOperation];
+        }
+
+        // Programación
+        function drawProgramming() {
+            progCtx.clearRect(0, 0, progCanvas.width, progCanvas.height);
+            
+            // Panel de switches
+            progCtx.fillStyle = '#2a2a2a';
+            progCtx.fillRect(50, 50, 300, 300);
+            progCtx.strokeStyle = '#555';
+            progCtx.lineWidth = 4;
+            progCtx.strokeRect(50, 50, 300, 300);
+            
+            // Switches
+            for (let i = 0; i < 5; i++) {
+                for (let j = 0; j < 8; j++) {
+                    const x = 70 + j * 32;
+                    const y = 70 + i * 50;
+                    
+                    progCtx.fillStyle = '#444';
+                    progCtx.fillRect(x, y, 25, 35);
+                    
+                    // Palanca del switch
+                    progCtx.fillStyle = Math.random() > 0.5 ? '#00ff00' : '#ff0000';
+                    progCtx.beginPath();
+                    progCtx.arc(x + 12, y + 17, 8, 0, Math.PI * 2);
+                    progCtx.fill();
+                }
+            }
+            
+            // Cables patch
+            progCtx.strokeStyle = '#b87333';
+            progCtx.lineWidth = 3;
+            for (let i = 0; i < 10; i++) {
+                const startX = 350 + Math.random() * 100;
+                const startY = 50 + Math.random() * 300;
+                const endX = 600 + Math.random() * 150;
+                const endY = 50 + Math.random() * 300;
+                
+                progCtx.beginPath();
+                progCtx.moveTo(startX, startY);
+                progCtx.bezierCurveTo(
+                    startX + 50, startY,
+                    endX - 50, endY,
+                    endX, endY
+                );
+                progCtx.stroke();
+            }
+            
+            // Etiquetas
+            progCtx.fillStyle = '#c0c0c0';
+            progCtx.font = 'bold 16px Courier New';
+            progCtx.fillText('PANEL DE CONTROL', 200, 30);
+            progCtx.fillText('CABLES PATCH', 550, 30);
+        }
+
+        function simulateProgramming() {
+            let step = 0;
+            const interval = setInterval(() => {
+                drawProgramming();
+                step++;
+                if (step > 20) clearInterval(interval);
+            }, 200);
+        }
+
+        function resetProgramming() {
+            drawProgramming();
+        }
+
+        // Comparación
+        function drawComparison() {
+            compCtx.clearRect(0, 0, compCanvas.width, compCanvas.height);
+            
+            // ENIAC
+            compCtx.fillStyle = '#2a2a2a';
+            compCtx.fillRect(50, 100, 300, 350);
+            compCtx.strokeStyle = '#ff6b35';
+            compCtx.lineWidth = 4;
+            compCtx.strokeRect(50, 100, 300, 350);
+            
+            compCtx.fillStyle = '#fff';
+            compCtx.font = 'bold 20px Courier New';
+            compCtx.textAlign = 'center';
+            compCtx.fillText('ENIAC (1946)', 200, 80);
+            
+            // Tubos
+            for (let i = 0; i < 20; i++) {
+                const x = 70 + (i % 5) * 50;
+                const y = 120 + Math.floor(i / 5) * 60;
+                compCtx.fillStyle = '#ff6b35';
+                compCtx.beginPath();
+                compCtx.arc(x, y, 15, 0, Math.PI * 2);
+                compCtx.fill();
+            }
+            
+            compCtx.fillStyle = '#c0c0c0';
+            compCtx.font = '14px Courier New';
+            compCtx.fillText('30 toneladas', 200, 470);
+            compCtx.fillText('150 kW', 200, 490);
+            compCtx.fillText('5,000 ops/seg', 200, 510);
+            
+            // Moderna
+            compCtx.fillStyle = '#1a1a3e';
+            compCtx.fillRect(550, 200, 200, 150);
+            compCtx.strokeStyle = '#00ff00';
+            compCtx.lineWidth = 4;
+            compCtx.strokeRect(550, 200, 200, 150);
+            
+            compCtx.fillStyle = '#fff';
+            compCtx.font = 'bold 20px Courier New';
+            compCtx.fillText('Smartphone', 650, 180);
+            
+            // Chip
+            compCtx.fillStyle = '#00ff00';
+            compCtx.fillRect(600, 240, 100, 70);
+            compCtx.fillStyle = '#000';
+            compCtx.font = '12px Courier New';
+            compCtx.fillText('CPU', 650, 280);
+            
+            compCtx.fillStyle = '#c0c0c0';
+            compCtx.fillText('50 gramos', 650, 370);
+            compCtx.fillText('0.5 W', 650, 390);
+            compCtx.fillText('100B ops/seg', 650, 410);
+            
+            // Flecha comparativa
+            compCtx.strokeStyle = '#ff6b35';
+            compCtx.lineWidth = 3;
+            compCtx.setLineDash([10, 5]);
+            compCtx.beginPath();
+            compCtx.moveTo(400, 300);
+            compCtx.lineTo(530, 300);
+            compCtx.stroke();
+            compCtx.setLineDash([]);
+            
+            compCtx.fillStyle = '#ff6b35';
+            compCtx.font = 'bold 16px Courier New';
+            compCtx.fillText('70 años de evolución', 465, 290);
+        }
+
+        // Controles
+        function togglePower() {
+            powerOn = !powerOn;
+            if (powerOn) {
+                drawArchitecture();
+                // Animar paneles
+                let count = 0;
+                const interval = setInterval(() => {
+                    const panel = document.getElementById(`panel-${count % 12}`);
+                    if (panel) {
+                        panel.classList.add('active');
+                        for (let i = 1; i <= 3; i++) {
+                            const tube = document.getElementById(`tube-${count % 12}-${i}`);
+                            if (tube) tube.classList.add('on');
+                        }
+                    }
+                    count++;
+                    if (count > 30) clearInterval(interval);
+                }, 100);
+            } else {
+                cancelAnimationFrame(animationId);
+                drawArchitecture();
+                document.querySelectorAll('.panel-unit').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.tube-light').forEach(t => t.classList.remove('on'));
+            }
+        }
+
+        function showDataFlow() {
+            alert('Flujo de datos:\n1. Lector IBM carga datos\n2. Datos van a acumuladores\n3. Operaciones aritméticas\n4. Resultados a perforadora');
+        }
+
+        function resetView() {
+            powerOn = false;
+            drawArchitecture();
+            document.querySelectorAll('.panel-unit').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tube-light').forEach(t => t.classList.remove('on'));
+        }
+
+        // Inicialización
+        window.onload = function() {
+            initPanels();
+            drawArchitecture();
+            drawSimulation();
+            drawProgramming();
+            drawComparison();
+        };
+
+        // Cleanup
+        window.onbeforeunload = function() {
+            if (animationId) cancelAnimationFrame(animationId);
+        };
+        /* ── LIGHTBOX ──*/
+        function openLB(src) {
+        document.getElementById('lb-img').src = src;
+        document.getElementById('lightbox').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        }
+        function closeLB() {
+        document.getElementById('lightbox').classList.remove('open');
+        document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeLB();
+        }); 
+    </script>
+    <div id="lightbox" onclick="closeLB()">
+  <button id="lb-close" onclick="closeLB()">✕</button>
+  <img id="lb-img" src="" alt="">
+</div>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIBO ERS-110 (1999) - Proyecto Didáctico de Robótica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --aibo-silver: #C0C0C0;
+            --aibo-dark: #2A2A2A;
+            --tech-cyan: #00F0FF;
+            --tech-orange: #FF6B35;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+        
+        /* Efectos 3D */
+        .perspective-1000 { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        
+        .aibo-3d-container {
+            transform-style: preserve-3d;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotateY(0deg); }
+            50% { transform: translateY(-20px) rotateY(5deg); }
+        }
+        
+        .part-3d {
+            transition: all 0.5s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .part-3d:hover {
+            transform: translateZ(30px) scale(1.05);
+            filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.6));
+        }
+        
+        /* Grid técnico */
+        .tech-grid {
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        /* Scanner effect */
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--tech-cyan), transparent);
+            animation: scan 3s linear infinite;
+            box-shadow: 0 0 10px var(--tech-cyan);
+        }
+        
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        /* Emotion indicators */
+        .emotion-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .5; transform: scale(1.05); }
+        }
+        
+        /* Card glass effect */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Timeline */
+        .timeline-line {
+            background: linear-gradient(to bottom, var(--tech-cyan), var(--tech-orange));
+        }
+        
+        /* Simulator specific */
+        .instinct-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .emotion-active {
+            box-shadow: 0 0 20px currentColor;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navegación -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-cyan-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gray-300 to-gray-600 flex items-center justify-center border-2 border-cyan-400">
+                        <span class="font-tech text-black font-bold text-xs">AI</span>
+                    </div>
+                    <span class="font-tech text-xl tracking-wider text-cyan-400">AIBO <span class="text-white">ACADEMY</span></span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#inicio" class="hover:text-cyan-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Proyecto</a>
+                        <a href="#historia" class="hover:text-cyan-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Historia</a>
+                        <a href="#planos" class="hover:text-cyan-400 transition-colors px-3 py-2 rounded-md text-sm--medium">Anatomía</a>
+                        <a href="#hardware" class="hover:text-cyan-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Hardware</a>
+                        <a href="#simulador" class="bg-cyan-500/20 border border-cyan-400 text-cyan-400 hover:bg-cyan-500/30 px-4 py-2 rounded-full text-sm font-bold transition-all">SIMULADOR 3D</a>
+                        <a href="#legado" class="hover:text-cyan-400 transition-colors px-3 py-2 rounded-md text-sm font-medium">Legado</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECCIÓN 1: INICIO / PROYECTO -->
+    <section id="inicio" class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+        <div class="absolute inset-0 tech-grid opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="inline-block px-4 py-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 text-cyan-400 text-sm font-tech tracking-widest">
+                        PROYECTO DIDÁCTICO 1999-2026
+                    </div>
+                    <h1 class="font-tech text-5xl md:text-7xl font-black leading-tight">
+                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-gray-100 via-cyan-200 to-gray-400">AIBO</span>
+                        <span class="block text-3xl md:text-4xl text-cyan-400 mt-2">ERS-110</span>
+                    </h1>
+                    <p class="text-xl text-gray-300 leading-relaxed border-l-4 border-cyan-400 pl-6">
+                        Primera mascota robótica comercial con inteligencia artificial. 
+                        <span class="text-cyan-400 font-bold">1.6 kg</span> de tecnología de punta capaz de desarrollar 
+                        <span class="text-orange-400 font-bold">personalidad única</span> y emociones genuinas.
+                    </p>
+                    
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="glass-panel p-4 rounded-lg text-center border border-cyan-400/20">
+                            <div class="text-2xl font-tech text-cyan-400">18</div>
+                            <div class="text-xs text-gray-400">Grados de Libertad</div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-lg text-center border border-cyan-400/20">
+                            <div class="text-2xl font-tech text-orange-400">64bit</div>
+                            <div class="text-xs text-gray-400">Procesador RISC</div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-lg text-center border border-cyan-400/20">
+                            <div class="text-2xl font-tech text-purple-400">180K</div>
+                            <div class="text-xs text-gray-400">Píxeles Cámara</div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="document.getElementById('simulador').scrollIntoView({behavior: 'smooth'})" 
+                                class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-4 px-8 rounded-lg transform hover:scale-105 transition-all shadow-lg shadow-cyan-500/25 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Iniciar Simulación
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="relative perspective-1000 h-[600px] flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 rounded-full blur-3xl"></div>
+                    <div class="relative aibo-3d-container preserve-3d w-full h-full flex items-center justify-center">
+                        <img src="/mnt/kimi/upload/image.png" alt="AIBO ERS-110" class="max-w-full max-h-full object-contain drop-shadow-2xl filter brightness-110 contrast-110">
+                        <div class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-64 h-8 bg-black/40 blur-xl rounded-full"></div>
+                        
+                        <!-- Labels flotantes 3D -->
+                        <div class="absolute top-20 right-10 glass-panel px-3 py-1 rounded-full text-xs border border-cyan-400/50 animate-pulse">
+                            Visión Artificial
+                        </div>
+                        <div class="absolute bottom-32 left-10 glass-panel px-3 py-1 rounded-full text-xs border border-orange-400/50 animate-pulse delay-75">
+                            Actuadores Servo
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: HISTORIA (Timeline) -->
+    <section id="historia" class="py-20 relative bg-slate-900/50">
+        <div class="max-w-5xl mx-auto px-4">
+            <h2 class="font-tech text-4xl text-center mb-16 text-cyan-400">
+                <span class="border-b-4 border-cyan-400 pb-2">LÍNEA TEMPORAL DEL PROYECTO</span>
+            </h2>
+            
+            <div class="relative">
+                <div class="absolute left-1/2 transform -translate-x-1/2 w-1 h-full timeline-line rounded-full"></div>
+                
+                <!-- 1999 -->
+                <div class="relative flex items-center justify-between mb-12">
+                    <div class="w-5/12 text-right pr-8">
+                        <h3 class="font-tech text-2xl text-orange-400">Mayo 1999</h3>
+                        <p class="text-gray-300 mt-2">Lanzamiento del ERS-110 en Japón. Toshitada Doi lidera el proyecto. 3,000 unidades vendidas en 20 minutos.</p>
+                    </div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-6 h-6 bg-cyan-400 rounded-full border-4 border-slate-900 shadow-lg shadow-cyan-400/50 z-10"></div>
+                    </div>
+                    <div class="w-5/12"></div>
+                </div>
+
+                <!-- 2000 -->
+                <div class="relative flex items-center justify-between mb-12">
+                    <div class="w-5/12"></div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-6 h-6 bg-purple-400 rounded-full border-4 border-slate-900 shadow-lg shadow-purple-400/50 z-10"></div>
+                    </div>
+                    <div class="w-5/12 pl-8">
+                        <h3 class="font-tech text-2xl text-purple-400">2000-2001</h3>
+                        <p class="text-gray-300 mt-2">Modelos ERS-210 y ERS-220. Introducción del "AIBOware" y personalidades intercambiables via Memory Stick.</p>
+                    </div>
+                </div>
+
+                <!-- 2006 -->
+                <div class="relative flex items-center justify-between mb-12">
+                    <div class="w-5/12 text-right pr-8">
+                        <h3 class="font-tech text-2xl text-red-400">2006</h3>
+                        <p class="text-gray-300 mt-2">Sony detiene la producción. Fin de la era AIBO clásico. Comunidad de hackers mantiene vivos los robots.</p>
+                    </div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-6 h-6 bg-red-400 rounded-full border-4 border-slate-900 shadow-lg shadow-red-400/50 z-10"></div>
+                    </div>
+                    <div class="w-5/12"></div>
+                </div>
+
+                <!-- 2018 -->
+                <div class="relative flex items-center justify-between">
+                    <div class="w-5/12"></div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-6 h-6 bg-green-400 rounded-full border-4 border-slate-900 shadow-lg shadow-green-400/50 z-10 animate-pulse"></div>
+                    </div>
+                    <div class="w-5/12 pl-8">
+                        <h3 class="font-tech text-2xl text-green-400">2018</h3>
+                        <p class="text-gray-300 mt-2">Relanzamiento con modelo ERS-1000. Cloud AI y reconocimiento facial avanzado. Regreso del legado.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: PLANOS Y ANATOMÍA -->
+    <section id="planos" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="font-tech text-4xl text-center mb-4 text-cyan-400">ANATOMÍA TÉCNICA</h2>
+            <p class="text-center text-gray-400 mb-12">Diagrama de sistemas y planos didácticos del ERS-110</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Imagen técnica con hotspots -->
+                <div class="relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-lg blur opacity-25 group-hover:opacity-75 transition duration-1000"></div>
+                    <div class="relative glass-panel rounded-lg overflow-hidden border border-cyan-400/30">
+                        <img src="/mnt/kimi/upload/image(1).png" alt="Diagrama técnico AIBO" class="w-full h-auto">
+                        <div class="scanner-line"></div>
+                        
+                        <!-- Hotspots interactivos -->
+                        <div class="absolute top-[25%] left-[30%] w-6 h-6 bg-cyan-400 rounded-full animate-ping cursor-pointer" title="Sensor de Distancia"></div>
+                        <div class="absolute top-[20%] right-[35%] w-6 h-6 bg-orange-400 rounded-full animate-ping cursor-pointer animation-delay-500" title="Micrófonos Estéreo"></div>
+                        <div class="absolute bottom-[30%] left-[20%] w-6 h-6 bg-purple-400 rounded-full animate-ping cursor-pointer animation-delay-1000" title="Sensores de Pata"></div>
+                    </div>
+                </div>
+
+                <!-- Especificaciones detalladas -->
+                <div class="space-y-6">
+                    <div class="glass-panel p-6 rounded-lg border-l-4 border-cyan-400 hover:transform hover:translate-x-2 transition-transform">
+                        <h3 class="font-tech text-xl text-cyan-400 mb-2">Sistema de Visión</h3>
+                        <ul class="space-y-2 text-gray-300 text-sm">
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-cyan-400 rounded-full"></span> Cámara CCD a color 180,000 píxeles</li>
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-cyan-400 rounded-full"></span> Panel LED "Home-Force" para estados emocionales</li>
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-cyan-400 rounded-full"></span> Sensor de detección de bordes</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-lg border-l-4 border-orange-400 hover:transform hover:translate-x-2 transition-transform">
+                        <h3 class="font-tech text-xl text-orange-400 mb-2">Sistema Auditivo</h3>
+                        <ul class="space-y-2 text-gray-300 text-sm">
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-orange-400 rounded-full"></span> Micrófonos estéreo posicionales</li>
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-orange-400 rounded-full"></span> Reconocimiento de 16 ondas MIDI</li>
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-orange-400 rounded-full"></span> Altavoz integrado para vocalizaciones</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-lg border-l-4 border-purple-400 hover:transform hover:translate-x-2 transition-transform">
+                        <h3 class="font-tech text-xl text-purple-400 mb-2">Conectividad y Control</h3>
+                        <ul class="space-y-2 text-gray-300 text-sm">
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-purple-400 rounded-full"></span> IEEE 802.11b Wireless LAN</li>
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-purple-400 rounded-full"></span> Memory Stick para "Alma Digital"</li>
+                            <li class="flex items-center gap-2"><span class="w-2 h-2 bg-purple-400 rounded-full"></span> Switch inalámbrico y control de volumen</li>
+                        </ul>
+                    </div>
+
+                    <!-- Vista esquemática simple -->
+                    <div class="mt-8 p-4 bg-slate-800 rounded-lg border border-gray-700">
+                        <h4 class="text-center text-gray-400 mb-4 text-sm font-bold">VISTA ESQUEMÁTICA DE ARTICULACIONES</h4>
+                        <div class="relative h-48 w-full flex items-center justify-center">
+                            <svg viewBox="0 0 400 300" class="w-full h-full">
+                                <!-- Cuerpo simplificado -->
+                                <rect x="150" y="100" width="100" height="80" fill="#475569" stroke="#00F0FF" stroke-width="2" rx="10"/>
+                                <!-- Cabeza -->
+                                <circle cx="200" cy="70" r="30" fill="#64748b" stroke="#00F0FF" stroke-width="2"/>
+                                <!-- Patas -->
+                                <line x1="170" y1="180" x2="150" y2="250" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+                                <line x1="230" y1="180" x2="250" y2="250" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+                                <line x1="160" y1="120" x2="120" y2="160" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                                <line x1="240" y1="120" x2="280" y2="160" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                                <!-- Puntos de articulación -->
+                                <circle cx="200" cy="100" r="5" fill="#FF6B35" class="animate-pulse"/>
+                                <circle cx="150" cy="250" r="4" fill="#FF6B35"/>
+                                <circle cx="250" cy="250" r="4" fill="#FF6B35"/>
+                                <circle cx="120" cy="160" r="4" fill="#FF6B35"/>
+                                <circle cx="280" cy="160" r="4" fill="#FF6B35"/>
+                                <text x="210" y="105" fill="#FF6B35" font-size="10">Cuello (3)</text>
+                                <text x="260" y="255" fill="#FF6B35" font-size="10">Patas (4×3)</text>
+                                <text x="290" y="165" fill="#FF6B35" font-size="10">Brazos (2×3)</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 4: HARDWARE DETALLADO -->
+    <section id="hardware" class="py-20 bg-slate-900/50">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="font-tech text-4xl text-center mb-12 text-cyan-400">ESPECIFICACIONES HARDWARE</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- CPU -->
+                <div class="glass-panel rounded-xl p-6 border border-cyan-400/20 hover:border-cyan-400/60 transition-all group">
+                    <div class="h-32 flex items-center justify-center mb-4 bg-gradient-to-b from-cyan-900/20 to-transparent rounded-lg">
+                        <svg class="w-16 h-16 text-cyan-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-tech text-lg text-cyan-400 mb-2">Procesador Central</h3>
+                    <p class="text-3xl font-bold text-white mb-1">64 bit</p>
+                    <p class="text-sm text-gray-400">Arquitectura RISC</p>
+                    <p class="text-xs text-gray-500 mt-2">Control de 18 servomotores en tiempo real</p>
+                </div>
+
+                <!-- Memoria -->
+                <div class="glass-panel rounded-xl p-6 border border-purple-400/20 hover:border-purple-400/60 transition-all group">
+                    <div class="h-32 flex items-center justify-center mb-4 bg-gradient-to-b from-purple-900/20 to-transparent rounded-lg">
+                        <svg class="w-16 h-16 text-purple-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-tech text-lg text-purple-400 mb-2">Almacenamiento</h3>
+                    <p class="text-3xl font-bold text-white mb-1">Memory Stick</p>
+                    <p class="text-sm text-gray-400">Sony Memory Stick</p>
+                    <p class="text-xs text-gray-500 mt-2">Almacenamiento del "alma digital" y programas</p>
+                </div>
+
+                <!-- Sensores -->
+                <div class="glass-panel rounded-xl p-6 border border-orange-400/20 hover:border-orange-400/60 transition-all group">
+                    <div class="h-32 flex items-center justify-center mb-4 bg-gradient-to-b from-orange-900/20 to-transparent rounded-lg">
+                        <svg class="w-16 h-16 text-orange-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-tech text-lg text-orange-400 mb-2">Sensores</h3>
+                    <p class="text-3xl font-bold text-white mb-1">7 Tipos</p>
+                    <p class="text-sm text-gray-400">Acústicos, Táctiles, Visuales</p>
+                    <p class="text-xs text-gray-500 mt-2">Giroscopio, acelerómetro, sensores de patas</p>
+                </div>
+
+                <!-- Movimiento -->
+                <div class="glass-panel rounded-xl p-6 border border-green-400/20 hover:border-green-400/60 transition-all group">
+                    <div class="h-32 flex items-center justify-center mb-4 bg-gradient-to-b from-green-900/20 to-transparent rounded-lg">
+                        <svg class="w-16 h-16 text-green-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-tech text-lg text-green-400 mb-2">Actuación</h3>
+                    <p class="text-3xl font-bold text-white mb-1">18 DOF</p>
+                    <p class="text-sm text-gray-400">Grados de Libertad</p>
+                    <p class="text-xs text-gray-500 mt-2">3 cabeza + 4×3 patas + 2×3 brazos</p>
+                </div>
+            </div>
+
+            <!-- Arquitectura del sistema -->
+            <div class="mt-12 glass-panel rounded-xl p-8 border border-gray-700">
+                <h3 class="font-tech text-2xl text-center mb-8 text-white">ARQUITECTURA DEL SISTEMA DE INTELIGENCIA</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-800 p-4 rounded-lg border border-cyan-400/30">
+                        <h4 class="text-cyan-400 font-bold mb-3 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-cyan-400/20 flex items-center justify-center text-sm">1</span>
+                            Capa de Percepción
+                        </h4>
+                        <p class="text-sm text-gray-300">Procesamiento de entradas sensoriales: imagen de la cámara (30fps), audio estéreo, aceleración 3-ejes y estados táctiles.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border border-purple-400/30">
+                        <h4 class="text-purple-400 font-bold mb-3 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-purple-400/20 flex items-center justify-center text-sm">2</span>
+                            Motor de Emociones
+                        </h4>
+                        <p class="text-sm text-gray-300">Máquina de estados finitos que modela 6 emociones básicas y 5 instintos. Utiliza lógica difusa para transiciones suaves entre estados.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border border-orange-400/30">
+                        <h4 class="text-orange-400 font-bold mb-3 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-orange-400/20 flex items-center justify-center text-sm">3</span>
+                            Control de Actuación
+                        </h4>
+                        <p class="text-sm text-gray-300">Interpolación de movimientos, generación de trayectorias y control PID para mantener el equilibrio dinámico.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 5: SIMULADOR DIDÁCTICO INTERACTIVO -->
+    <section id="simulador" class="py-20 relative overflow-hidden">
+        <div class="absolute inset-0 tech-grid opacity-10"></div>
+        
+        <div class="max-w-6xl mx-auto px-4 relative z-10">
+            <h2 class="font-tech text-4xl text-center mb-4 text-cyan-400">SIMULADOR DIDÁCTICO AIBO</h2>
+            <p class="text-center text-gray-400 mb-12 max-w-2xl mx-auto">
+                Experimenta cómo el AIBO procesaba estímulos y modificaba su comportamiento mediante 
+                <span class="text-cyan-400">aprendizaje por refuerzo</span>.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Panel de Control -->
+                <div class="glass-panel rounded-xl p-6 border border-cyan-400/30">
+                    <h3 class="font-tech text-xl text-cyan-400 mb-6 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                        PANEL DE INTERACCIÓN
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <button onclick="aiboSimulator.interact('pet')" class="w-full py-3 px-4 bg-gradient-to-r from-pink-600 to-pink-500 hover:from-pink-500 hover:to-pink-400 rounded-lg flex items-center gap-3 transition-all transform hover:scale-102 group">
+                            <span class="text-2xl group-hover:animate-bounce">✋</span>
+                            <div class="text-left">
+                                <div class="font-bold">Acariciar</div>
+                                <div class="text-xs opacity-75">Refuerza conductas positivas</div>
+                            </div>
+                        </button>
+
+                        <button onclick="aiboSimulator.interact('call')" class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 rounded-lg flex items-center gap-3 transition-all group">
+                            <span class="text-2xl group-hover:animate-pulse">📢</span>
+                            <div class="text-left">
+                                <div class="font-bold">Llamar por nombre</div>
+                                <div class="text-xs opacity-75">Activa instinto de búsqueda</div>
+                            </div>
+                        </button>
+
+                        <button onclick="aiboSimulator.interact('treat')" class="w-full py-3 px-4 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 rounded-lg flex items-center gap-3 transition-all group">
+                            <span class="text-2xl group-hover:animate-bounce">🦴</span>
+                            <div class="text-left">
+                                <div class="font-bold">Dar premio</div>
+                                <div class="text-xs opacity-75">Satisface hambre y aumenta amor</div>
+                            </div>
+                        </button>
+
+                        <button onclick="aiboSimulator.interact('ignore')" class="w-full py-3 px-4 bg-gradient-to-r from-gray-600 to-gray-500 hover:from-gray-500 hover:to-gray-400 rounded-lg flex items-center gap-3 transition-all group">
+                            <span class="text-2xl">🚫</span>
+                            <div class="text-left">
+                                <div class="font-bold">Ignorar</div>
+                                <div class="text-xs opacity-75">Genera tristeza o sueño</div>
+                            </div>
+                        </button>
+
+                        <button onclick="aiboSimulator.interact('threat')" class="w-full py-3 px-4 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 rounded-lg flex items-center gap-3 transition-all group">
+                            <span class="text-2xl group-hover:animate-pulse">⚠️</span>
+                            <div class="text-left">
+                                <div class="font-bold">Amenaza</div>
+                                <div class="text-xs opacity-75">Dispara respuesta de miedo/ira</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-gray-700">
+                        <button onclick="aiboSimulator.reset()" class="w-full py-2 border border-cyan-400 text-cyan-400 hover:bg-cyan-400/10 rounded transition-colors text-sm">
+                            Reiniciar Simulación
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visualización del Robot -->
+                <div class="glass-panel rounded-xl p-6 border border-cyan-400/30 relative min-h-[400px] flex flex-col items-center justify-center bg-gradient-to-b from-slate-800 to-slate-900">
+                    <div class="absolute top-4 left-4 text-xs text-gray-500 font-mono">ESTADO_ACTUAL.exe</div>
+                    
+                    <!-- Representación visual del AIBO -->
+                    <div id="aibo-visual" class="relative w-48 h-48 transition-all duration-500">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-32 h-24 bg-gradient-to-br from-gray-300 to-gray-500 rounded-3xl shadow-2xl relative border-2 border-gray-400" id="aibo-body">
+                                <!-- Cabeza -->
+                                <div id="aibo-head" class="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-16 bg-gradient-to-b from-gray-200 to-gray-400 rounded-t-2xl border-2 border-gray-400 transition-transform duration-300">
+                                    <div class="absolute top-3 left-2 w-4 h-3 bg-cyan-400 rounded-full opacity-80" id="eye-left"></div>
+                                    <div class="absolute top-3 right-2 w-4 h-3 bg-cyan-400 rounded-full opacity-80" id="eye-right"></div>
+                                </div>
+                                <!-- Cola -->
+                                <div id="aibo-tail" class="absolute -right-6 top-2 w-8 h-2 bg-gray-400 rounded-full origin-left transition-transform duration-300"></div>
+                                <!-- Patas -->
+                                <div class="absolute -bottom-4 left-2 w-4 h-8 bg-gray-400 rounded-full"></div>
+                                <div class="absolute -bottom-4 right-2 w-4 h-8 bg-gray-400 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emoción actual -->
+                    <div class="mt-8 text-center">
+                        <div class="text-gray-400 text-sm mb-1">EMOCIÓN DOMINANTE</div>
+                        <div id="current-emotion" class="font-tech text-3xl text-cyan-400 emotion-pulse">NEUTRAL</div>
+                        <div id="emotion-desc" class="text-xs text-gray-500 mt-2">Esperando estímulos...</div>
+                    </div>
+
+                    <!-- Respuesta visual -->
+                    <div id="response-bubble" class="absolute top-20 right-4 bg-white text-black px-3 py-1 rounded-lg text-sm opacity-0 transition-opacity duration-300 font-bold">
+                        ¡Guau!
+                    </div>
+                </div>
+
+                <!-- Monitor de Estados -->
+                <div class="glass-panel rounded-xl p-6 border border-cyan-400/30">
+                    <h3 class="font-tech text-xl text-cyan-400 mb-6">MONITOR INTERNO</h3>
+                    
+                    <!-- 6 Emociones -->
+                    <div class="mb-6">
+                        <h4 class="text-xs text-gray-500 mb-3 uppercase tracking-wider">Estados Emocionales</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs w-16">Alegría</span>
+                                <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-joy" class="h-full bg-yellow-400 instinct-bar" style="width: 20%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs w-16">Tristeza</span>
+                                <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-sadness" class="h-full bg-blue-400 instinct-bar" style="width: 10%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs w-16">Ira</span>
+                                <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-anger" class="h-full bg-red-500 instinct-bar" style="width: 5%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs w-16">Sorpresa</span>
+                                <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-surprise" class="h-full bg-purple-400 instinct-bar" style="width: 15%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs w-16">Miedo</span>
+                                <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-fear" class="h-full bg-green-400 instinct-bar" style="width: 10%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs w-16">Disgusto</span>
+                                <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-disgust" class="h-full bg-orange-400 instinct-bar" style="width: 5%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5 Instintos -->
+                    <div>
+                        <h4 class="text-xs text-gray-500 mb-3 uppercase tracking-wider">Niveles de Instinto</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Amor/Afecto</span>
+                                    <span id="val-love" class="text-pink-400">20%</span>
+                                </div>
+                                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-love" class="h-full bg-pink-500 instinct-bar" style="width: 20%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Búsqueda</span>
+                                    <span id="val-search" class="text-blue-400">30%</span>
+                                </div>
+                                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-search" class="h-full bg-blue-500 instinct-bar" style="width: 30%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Movimiento</span>
+                                    <span id="val-move" class="text-green-400">25%</span>
+                                </div>
+                                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-move" class="h-full bg-green-500 instinct-bar" style="width: 25%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Hambre</span>
+                                    <span id="val-hunger" class="text-orange-400">40%</span>
+                                </div>
+                                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-hunger" class="h-full bg-orange-500 instinct-bar" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Sueño</span>
+                                    <span id="val-sleep" class="text-indigo-400">10%</span>
+                                </div>
+                                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div id="bar-sleep" class="h-full bg-indigo-500 instinct-bar" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-3 bg-black/30 rounded border border-gray-700 font-mono text-xs text-green-400">
+                        > Sistema: Activo<br>
+                        > IA: Aprendizaje por refuerzo<br>
+                        > Memoria: <span id="memory-count">0</span> interacciones
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 6: LEGADO -->
+    <section id="legado" class="py-20 bg-slate-900/50">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="font-tech text-4xl text-center mb-12 text-cyan-400">LEGADO E IMPACTO</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-panel p-8 rounded-xl border border-cyan-400/20 text-center hover:transform hover:-translate-y-2 transition-all">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-cyan-400/10 rounded-full flex items-center justify-center">
+                        <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                    </div>
+                    <h3 class="font-tech text-xl text-white mb-3">Pionero en IA Doméstica</h3>
+                    <p class="text-gray-400 text-sm">Demostró que la robótica social era viable comercialmente, abriendo el camino para asistentes virtuales y robots de compañía modernos.</p>
+                </div>
+
+                <div class="glass-panel p-8 rounded-xl border border-purple-400/20 text-center hover:transform hover:-translate-y-2 transition-all">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-purple-400/10 rounded-full flex items-center justify-center">
+                        <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </div>
+                    <h3 class="font-tech text-xl text-white mb-3">Comunidad Hacker</h3>
+                    <p class="text-gray-400 text-sm">Tras el cese en 2006, comunidades como AiboHack desarrollaron software alternativo, extendiendo la vida útil de los robots décadas después.</p>
+                </div>
+
+                <div class="glass-panel p-8 rounded-xl border border-orange-400/20 text-center hover:transform hover:-translate-y-2 transition-all">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-orange-400/10 rounded-full flex items-center justify-center">
+                        <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="font-tech text-xl text-white mb-3">Revolución 2018</h3>
+                    <p class="text-gray-400 text-sm">El relanzamiento con cloud AI y aprendizaje profundo demostró la visión original perfeccionada, conectando generaciones de tecnología.</p>
+                </div>
+            </div>
+
+            <div class="mt-16 glass-panel rounded-xl p-8 border border-gray-700">
+                <h3 class="font-tech text-2xl text-center mb-6 text-white">USO DIDÁCTICO RECOMENDADO</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-cyan-400 font-bold mb-3">En Educación STEM:</h4>
+                        <ul class="space-y-2 text-gray-300 text-sm">
+                            <li class="flex items-start gap-2"><span class="text-cyan-400">▸</span> Demostración práctica de sistemas embebidos y control en tiempo real</li>
+                            <li class="flex items-start gap-2"><span class="text-cyan-400">▸</span> Modelado de máquinas de estados finitos (emociones)</li>
+                            <li class="flex items-start gap-2"><span class="text-cyan-400">▸</span> Visión por computadora básica (segmentación de color)</li>
+                            <li class="flex items-start gap-2"><span class="text-cyan-400">▸</span> Cinemática de robots cuadrúpedos</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-orange-400 font-bold mb-3">En Psicología y Ética:</h4>
+                        <ul class="space-y-2 text-gray-300 text-sm">
+                            <li class="flex items-start gap-2"><span class="text-orange-400">▸</span> Antropomorfización de máquinas</li>
+                            <li class="flex items-start gap-2"><span class="text-orange-400">▸</span> Vínculos emocionales humano-robot</li>
+                            <li class="flex items-start gap-2"><span class="text-orange-400">▸</span> Ética en IA y "derechos" de robots</li>
+                            <li class="flex items-start gap-2"><span class="text-orange-400">▸</span> Estudio del apego a tecnología obsoleta</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-gray-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-500 text-sm">
+                Proyecto Didáctico AIBO ERS-110 (1999) | Documentación técnica para fines educativos
+            </p>
+            <p class="text-cyan-400/50 text-xs mt-2 font-mono">
+                Sistema operativo: OPEN-R | Procesador: 64-bit RISC | Memoria: 16MB RAM
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Simulador AIBO Interactivo
+        class AiboSimulator {
+            constructor() {
+                this.emotions = {
+                    joy: 20,
+                    sadness: 10,
+                    anger: 5,
+                    surprise: 15,
+                    fear: 10,
+                    disgust: 5
+                };
+                this.instincts = {
+                    love: 20,
+                    search: 30,
+                    move: 25,
+                    hunger: 40,
+                    sleep: 10
+                };
+                this.memory = 0;
+                this.currentEmotion = 'NEUTRAL';
+                this.updateUI();
+            }
+
+            interact(type) {
+                this.memory++;
+                
+                switch(type) {
+                    case 'pet':
+                        this.emotions.joy = Math.min(100, this.emotions.joy + 15);
+                        this.emotions.sadness = Math.max(0, this.emotions.sadness - 10);
+                        this.instincts.love = Math.min(100, this.instincts.love + 20);
+                        this.instincts.move = Math.min(100, this.instincts.move + 10);
+                        this.showResponse('♥ Feliz');
+                        this.animateAibo('happy');
+                        break;
+                        
+                    case 'call':
+                        this.emotions.surprise = Math.min(100, this.emotions.surprise + 20);
+                        this.instincts.search = Math.min(100, this.instincts.search + 30);
+                        this.instincts.move = Math.min(100, this.instincts.move + 20);
+                        this.showResponse('¿Buscas?');
+                        this.animateAibo('alert');
+                        break;
+                        
+                    case 'treat':
+                        this.emotions.joy = Math.min(100, this.emotions.joy + 10);
+                        this.instincts.hunger = Math.max(0, this.instincts.hunger - 30);
+                        this.instincts.love = Math.min(100, this.instincts.love + 10);
+                        this.showResponse('¡Ñam!');
+                        this.animateAibo('eat');
+                        break;
+                        
+                    case 'ignore':
+                        this.emotions.sadness = Math.min(100, this.emotions.sadness + 20);
+                        this.instincts.sleep = Math.min(100, this.instincts.sleep + 15);
+                        this.instincts.love = Math.max(0, this.instincts.love - 10);
+                        this.showResponse('...');
+                        this.animateAibo('sad');
+                        break;
+                        
+                    case 'threat':
+                        this.emotions.fear = Math.min(100, this.emotions.fear + 30);
+                        this.emotions.anger = Math.min(100, this.emotions.anger + 20);
+                        this.instincts.move = Math.min(100, this.instincts.move + 25);
+                        this.showResponse('¡Grrr!');
+                        this.animateAibo('scared');
+                        break;
+                }
+
+                // Decaimiento natural
+                this.decay();
+                this.calculateDominantEmotion();
+                this.updateUI();
+            }
+
+            decay() {
+                // Los instintos naturales cambian con el tiempo
+                this.instincts.hunger = Math.min(100, this.instincts.hunger + 2);
+                this.instincts.sleep = Math.min(100, this.instincts.sleep + 1);
+                this.instincts.move = Math.max(0, this.instincts.move - 2);
+                
+                // Emociones vuelven a neutralidad
+                Object.keys(this.emotions).forEach(key => {
+                    if (this.emotions[key] > 10) this.emotions[key] -= 2;
+                });
+            }
+
+            calculateDominantEmotion() {
+                let max = 0;
+                let dominant = 'NEUTRAL';
+                const emotionNames = {
+                    joy: 'ALEGRÍA',
+                    sadness: 'TRISTEZA', 
+                    anger: 'IRA',
+                    surprise: 'SORPRESA',
+                    fear: 'MIEDO',
+                    disgust: 'DISGUSTO'
+                };
+                
+                Object.entries(this.emotions).forEach(([key, value]) => {
+                    if (value > max && value > 25) {
+                        max = value;
+                        dominant = emotionNames[key];
+                    }
+                });
+                
+                this.currentEmotion = dominant;
+            }
+
+            animateAibo(state) {
+                const body = document.getElementById('aibo-body');
+                const head = document.getElementById('aibo-head');
+                const tail = document.getElementById('aibo-tail');
+                const eyes = [document.getElementById('eye-left'), document.getElementById('eye-right')];
+                
+                // Reset
+                body.style.transform = 'scale(1)';
+                head.style.transform = 'translateX(-50%) rotate(0deg)';
+                tail.style.transform = 'rotate(0deg)';
+                eyes.forEach(eye => eye.className = "absolute top-3 w-4 h-3 bg-cyan-400 rounded-full opacity-80");
+                
+                switch(state) {
+                    case 'happy':
+                        body.style.transform = 'scale(1.05, 0.95)';
+                        tail.style.transform = 'rotate(20deg)';
+                        head.style.transform = 'translateX(-50%) rotate(-5deg)';
+                        eyes.forEach(eye => eye.classList.add('animate-pulse'));
+                        break;
+                    case 'alert':
+                        head.style.transform = 'translateX(-50%) rotate(0deg) translateY(-5px)';
+                        tail.style.transform = 'rotate(45deg)';
+                        eyes.forEach(eye => eye.style.backgroundColor = '#FF6B35');
+                        break;
+                    case 'scared':
+                        body.style.transform = 'scale(0.95)';
+                        head.style.transform = 'translateX(-50%) rotate(5deg) translateY(3px)';
+                        tail.style.transform = 'rotate(-10deg)';
+                        eyes.forEach(eye => eye.style.backgroundColor = '#EF4444');
+                        break;
+                    case 'sad':
+                        head.style.transform = 'translateX(-50%) rotate(0deg) translateY(5px)';
+                        eyes.forEach(eye => eye.style.opacity = '0.4');
+                        break;
+                    case 'eat':
+                        head.style.transform = 'translateX(-50%) rotate(0deg) translateY(8px)';
+                        body.style.transform = 'scale(1.02, 0.98)';
+                        break;
+                }
+            }
+
+            showResponse(text) {
+                const bubble = document.getElementById('response-bubble');
+                bubble.textContent = text;
+                bubble.style.opacity = '1';
+                setTimeout(() => {
+                    bubble.style.opacity = '0';
+                }, 2000);
+            }
+
+            updateUI() {
+                // Actualizar barras de emoción
+                Object.keys(this.emotions).forEach(key => {
+                    const bar = document.getElementById(`bar-${key}`);
+                    if (bar) bar.style.width = this.emotions[key] + '%';
+                });
+                
+                // Actualizar barras de instinto
+                Object.keys(this.instincts).forEach(key => {
+                    const bar = document.getElementById(`bar-${key}`);
+                    const val = document.getElementById(`val-${key}`);
+                    if (bar) bar.style.width = this.instincts[key] + '%';
+                    if (val) val.textContent = Math.round(this.instincts[key]) + '%';
+                });
+                
+                // Actualizar texto de emoción
+                document.getElementById('current-emotion').textContent = this.currentEmotion;
+                document.getElementById('memory-count').textContent = this.memory;
+                
+                // Color según emoción
+                const emotionColors = {
+                    'NEUTRAL': 'text-gray-400',
+                    'ALEGRÍA': 'text-yellow-400',
+                    'TRISTEZA': 'text-blue-400',
+                    'IRA': 'text-red-500',
+                    'SORPRESA': 'text-purple-400',
+                    'MIEDO': 'text-green-400',
+                    'DISGUSTO': 'text-orange-400'
+                };
+                
+                const emotionEl = document.getElementById('current-emotion');
+                emotionEl.className = `font-tech text-3xl emotion-pulse ${emotionColors[this.currentEmotion] || 'text-gray-400'}`;
+            }
+
+            reset() {
+                this.emotions = { joy: 20, sadness: 10, anger: 5, surprise: 15, fear: 10, disgust: 5 };
+                this.instincts = { love: 20, search: 30, move: 25, hunger: 40, sleep: 10 };
+                this.memory = 0;
+                this.currentEmotion = 'NEUTRAL';
+                this.animateAibo('neutral');
+                this.updateUI();
+            }
+        }
+
+        // Inicializar simulador
+        const aiboSimulator = new AiboSimulator();
+
+        // Efectos de scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.aibo-3d-container');
+            if (parallax) {
+                parallax.style.transform = `translateY(${scrolled * 0.5}px) rotateY(${scrolled * 0.05}deg)`;
+            }
+        });
+    </script>
+</body>
+</html>
